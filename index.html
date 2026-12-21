@@ -943,6 +943,41 @@
           .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       }
 
+      function expandScientific(val) {
+        var s = String(val == null ? '' : val).trim();
+        if (!s) return '';
+        // Match scientific notation like 3.50000000000001E+14 or 3,5e+14 or 8.955E+19
+        var m = s.match(/^([+-]?)(\d+)(?:[.,](\d+))?[eE]([+-]?\d+)$/);
+        if (!m) return s;
+        var sign = m[1] === '-' ? '-' : '';
+        var intPart = m[2];
+        var fracPart = m[3] || '';
+        var exp = parseInt(m[4], 10);
+        if (isNaN(exp) || exp > 100 || exp < -100) return s;
+        var digits = intPart + fracPart;
+        var decPos = intPart.length + exp;
+        if (decPos >= digits.length) {
+          return sign + digits + '0'.repeat(decPos - digits.length);
+        } else if (decPos <= 0) {
+          return sign + '0.' + '0'.repeat(-decPos) + digits;
+        } else {
+          return sign + digits.slice(0, decPos) + '.' + digits.slice(decPos);
+        }
+      }
+
+      // Converte qualquer célula da planilha (XLSX/CSV) em string sem notação científica
+      function cellToExactString(cell) {
+        if (!cell) return '';
+        if (cell.t === 'n' && typeof cell.v === 'number') {
+          if (Math.abs(cell.v) >= 1e6 || (cell.w && /[eE][+-]?\d+/.test(cell.w))) {
+            return expandScientific(cell.v.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 20 }));
+          }
+          return String(cell.v);
+        }
+        var raw = cell.w != null ? String(cell.w) : (cell.v != null ? String(cell.v) : '');
+        return expandScientific(raw);
+      }
+
       function today() {
         var d = new Date();
         return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -979,6 +1014,16 @@
       }
 
       var state = loadState();
+      // Corrige automaticamente números já salvos em notação científica (IMEI, ICCID, S/N, Patrimônio)
+      (state.schools || []).forEach(function (sch) {
+        (sch.equipments || []).forEach(function (eq) {
+          if (eq.imei) eq.imei = expandScientific(eq.imei);
+          if (eq.iccid) eq.iccid = expandScientific(eq.iccid);
+          if (eq.serial) eq.serial = expandScientific(eq.serial);
+          if (eq.patrimony) eq.patrimony = expandScientific(eq.patrimony);
+          if (eq.line) eq.line = expandScientific(eq.line);
+        });
+      });
       function save() {
         try { localStorage.setItem(KEY, JSON.stringify(state)); }
         catch (e) { alert('Limite de armazenamento local atingido. Remova fotos muito grandes.'); }
@@ -1644,9 +1689,28 @@
         var r = new FileReader();
         r.onload = function (ev) {
           try {
-            var wb = XLSX.read(ev.target.result, { type: 'array' });
+            var wb = XLSX.read(ev.target.result, { type: 'array', raw: false, cellText: true, cellNF: false });
             var sheet = wb.Sheets[wb.SheetNames[0]];
-            var rows = XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false });
+            var rows = XLSX.utils.sheet_to_json(sheet, { defval: '', raw: true }).map(function (r, rowIdx) {
+              var out = {};
+              var range = sheet['!ref'] ? XLSX.utils.decode_range(sheet['!ref']) : null;
+              var headerMap = {};
+              if (range) {
+                for (var C = range.s.c; C <= range.e.c; C++) {
+                  var hCell = sheet[XLSX.utils.encode_cell({ r: range.s.r, c: C })];
+                  if (hCell) headerMap[C] = String(hCell.w || hCell.v || '').trim();
+                }
+                for (var C2 = range.s.c; C2 <= range.e.c; C2++) {
+                  var hName = headerMap[C2];
+                  if (!hName) continue;
+                  var dCell = sheet[XLSX.utils.encode_cell({ r: range.s.r + 1 + rowIdx, c: C2 })];
+                  out[hName] = cellToExactString(dCell);
+                }
+                return out;
+              }
+              Object.keys(r).forEach(function (k) { out[k] = expandScientific(r[k]); });
+              return out;
+            });
 
             function normKey(k) {
               return String(k || '')
@@ -1680,11 +1744,11 @@
               var tipo = pick(row, ['EQUIPAMENTO', 'TIPO', 'CATEGORIA', 'APARELHO']);
               var marca = pick(row, ['MARCA', 'FABRICANTE']);
               var modelo = pick(row, ['MODELO', 'DESC', 'DESCRICAO']);
-              var serial = pick(row, ['N SERIE', 'NO SERIE', 'NUM SERIE', 'NUMERO DE SERIE', 'SERIE', 'SN', 'S/N']);
-              var imei = pick(row, ['IMEI']);
-              var iccid = pick(row, ['ICCID', 'CHIP']);
-              var linha = pick(row, ['LINHA', 'TELEFONE', 'CELULAR']);
-              var pat = pick(row, ['PATRIMONIO', 'PATR', 'TOMBAMENTO']);
+              var serial = expandScientific(pick(row, ['N SERIE', 'NO SERIE', 'NUM SERIE', 'NUMERO DE SERIE', 'SERIE', 'SN', 'S/N']));
+              var imei = expandScientific(pick(row, ['IMEI']));
+              var iccid = expandScientific(pick(row, ['ICCID', 'CHIP']));
+              var linha = expandScientific(pick(row, ['LINHA', 'TELEFONE', 'CELULAR']));
+              var pat = expandScientific(pick(row, ['PATRIMONIO', 'PATR', 'TOMBAMENTO']));
               var num = pick(row, ['N', 'NO', 'NUM', 'NUMERO', 'ID']);
               var statusRaw = pick(row, ['STATUS', 'SITUACAO']).toLowerCase();
               var dept = pick(row, ['DEPARTAMENTO', 'DEPTO', 'SETOR', 'LOCAL', 'SALA']);
@@ -1822,7 +1886,7 @@
             if (replaceStu) cls.students = [];
             var added = 0, skippedInactive = 0;
             rows.forEach(function (c, i) {
-              var n = String(c[0] || '').trim(), ra = String(c[1] || '').trim(), em = String(c[2] || '').trim();
+              var n = String(c[0] || '').trim(), ra = expandScientific(c[1] || ''), em = String(c[2] || '').trim();
               var sit = String(c[3] || 'ATIVO').trim().toUpperCase();
               if (!n || !ra || (i === 0 && /nome|aluno/i.test(n))) return;
               if (sit && sit !== 'ATIVO' && sit !== 'ATIVA' && /INATIV|TRANSF|ABAND|REMANEJ|ENCERR|CANCEL|BAIXA|DESIST/.test(sit)) {
@@ -2019,8 +2083,8 @@
 
       window.downloadEquipTemplate = function () {
         var csv = 'N°;EQUIPAMENTO;MARCA;MODELO;N° SÉRIE;IMEI;ICCID;LINHA;PATRIMÔNIO;STATUS;DEPARTAMENTO\n' +
-                  '1;CHROMEBOOK;SAMSUNG;XE501C13;SN00012345;; ; ;100201;DISPONIVEL;SALA DE INFORMATICA\n' +
-                  '2;TABLET;POSITIVO;T810;SN00067890;350000000000001;8955000000000001;(11) 90000-0001;100202;DISPONIVEL;CARRINHO 1\n';
+                  '1;CHROMEBOOK;SAMSUNG;XE501C13;SN00012345;;;;100201;DISPONIVEL;SALA DE INFORMATICA\n' +
+                  '2;TABLET;POSITIVO;T810;SN00067890;="350000000000001";="8955000000000001";(11) 90000-0001;100202;DISPONIVEL;CARRINHO 1\n';
         downloadCsv('modelo-equipamentos-sigetech.csv', csv);
       };
 
