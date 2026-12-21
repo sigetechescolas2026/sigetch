@@ -637,11 +637,18 @@
       <!-- EQUIPAMENTOS (CADASTRO + CSV/XLS) -->
       <section id="tab-equipments" class="panel">
         <div class="page-header">
-          <div><h2>💻 Equipamentos</h2><p>Cadastro completo e importação CSV/XLS (MARCA, MODELO, N° SÉRIE, IMEI, ICCID, LINHA, PATRIMÔNIO, N°, STATUS, EQUIPAMENTO, DEPARTAMENTO)</p></div>
-          <label class="btn btn-success" style="cursor:pointer;">
-            📥 Importar CSV / XLSX
-            <input type="file" id="importEquipFile" accept=".csv,.xlsx,.xls,.txt" style="display:none;" />
-          </label>
+          <div><h2>💻 Equipamentos</h2><p>Cadastro completo, planilha modelo, substituição sem duplicidade, bloqueio de S/N repetido e exclusão em lote</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="downloadEquipTemplate()">⬇️ Planilha Modelo (CSV)</button>
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer;background:#fff7ed;border:1px solid #fed7aa;padding:6px 10px;border-radius:7px;color:#9a3412;">
+              <input type="checkbox" id="equipReplaceMode" /> Substituir lista ao importar
+            </label>
+            <label class="btn btn-success btn-sm" style="cursor:pointer;">
+              📥 Importar CSV / XLSX
+              <input type="file" id="importEquipFile" accept=".csv,.xlsx,.xls,.txt" style="display:none;" />
+            </label>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteSelectedEquipments()">🗑️ Excluir Selecionados (Lote)</button>
+          </div>
         </div>
         <div class="card">
           <form id="equipForm" class="form-grid">
@@ -707,10 +714,14 @@
       <!-- TURMAS & ALUNOS -->
       <section id="tab-classes" class="panel">
         <div class="page-header">
-          <div><h2>👥 Turmas &amp; Alunos</h2><p>Cadastre turmas e importe listas via CSV/XLSX</p></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" onclick="addClassPrompt()">+ Nova Turma</button>
-            <label class="btn btn-success" style="cursor:pointer;">
+          <div><h2>👥 Turmas &amp; Alunos</h2><p>Cadastre turmas, importe listas ignorando alunos inativos e substitua a turma sem duplicidade</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="addClassPrompt()">+ Nova Turma</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="downloadStudentsTemplate()">⬇️ Modelo (CSV)</button>
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer;background:#fff7ed;border:1px solid #fed7aa;padding:6px 10px;border-radius:7px;color:#9a3412;">
+              <input type="checkbox" id="stuReplaceMode" checked /> Substituir turma ao importar
+            </label>
+            <label class="btn btn-success btn-sm" style="cursor:pointer;">
               📥 Importar CSV/XLSX
               <input type="file" id="importStudentsFile" accept=".csv,.xlsx,.xls,.txt" style="display:none;" />
             </label>
@@ -796,7 +807,28 @@
       <!-- ADMINISTRAÇÃO -->
       <section id="tab-admin" class="panel">
         <div class="page-header">
-          <div><h2>⚙️ Administração — Escolas &amp; Equipe</h2><p>Campos em branco com placeholders de exemplo, brasão da escola e cadastro de perfis</p></div>
+          <div><h2>⚙️ Administração — Escolas &amp; Equipe</h2><p>Campos em branco com placeholders de exemplo, brasão/logo da escola visível e cadastro de perfis</p></div>
+        </div>
+
+        <div class="card" id="activeSchoolCrestCard">
+          <h3 style="font-size:15px;margin-bottom:12px;">Brasão / Logo da Escola Ativa</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;">
+            <div id="activeCrestPreviewBox" style="width:96px;height:96px;border-radius:10px;border:2px dashed #cbd5e1;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;text-align:center;font-size:11px;color:#64748b;padding:4px;">
+              Sem logo
+            </div>
+            <div style="flex:1;min-width:220px;">
+              <div id="activeCrestSchoolName" style="font-size:15px;font-weight:800;color:var(--navy-dark);margin-bottom:4px;">Nenhuma escola ativa</div>
+              <p class="muted" id="activeCrestStatus" style="margin-bottom:12px;">Cadastre ou selecione uma escola para visualizar e gerenciar o brasão ou logo.</p>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                  🖼️ Incluir / Alterar Brasão ou Logo
+                  <input type="file" id="activeSchoolCrestInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none;" />
+                </label>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="useOfficialSpCrest()">🏛️ Usar Brasão Oficial SP</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="removeActiveSchoolCrest()">🗑️ Excluir Brasão / Logo</button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="card">
@@ -838,8 +870,26 @@
           <div class="table-wrap" id="schoolsTableWrap"></div>
         </div>
 
+        <div class="card" id="archivedSchoolsCard">
+          <h3 style="font-size:15px;margin-bottom:10px;">Escolas Arquivadas (Dados Preservados)</h3>
+          <p class="muted" style="margin-bottom:8px;">Quando uma escola é excluída, seus dados (equipamentos, turmas, empréstimos, termos e reservas) ficam preservados aqui e podem ser restaurados a qualquer momento.</p>
+          <div class="table-wrap" id="archivedSchoolsWrap"></div>
+        </div>
+
         <div class="card">
-          <h3 style="font-size:15px;margin-bottom:12px;">Equipe Escolar &amp; Perfis de Acesso</h3>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <h3 style="font-size:15px;">Equipe Escolar &amp; Perfis de Acesso</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="downloadTeamTemplate()">⬇️ Modelo Equipe (CSV)</button>
+              <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer;background:#fff7ed;border:1px solid #fed7aa;padding:6px 10px;border-radius:7px;color:#9a3412;">
+                <input type="checkbox" id="teamReplaceMode" /> Substituir equipe ao importar
+              </label>
+              <label class="btn btn-success btn-sm" style="cursor:pointer;">
+                📥 Importar Equipe CSV / XLSX
+                <input type="file" id="importTeamFile" accept=".csv,.xlsx,.xls,.txt" style="display:none;" />
+              </label>
+            </div>
+          </div>
           <form id="userForm" class="form-grid">
             <div class="field"><label>Nome Completo *</label><input type="text" id="usrName" placeholder="Ex: Prof. Carlos Lima" required /></div>
             <div class="field"><label>Usuário / E-mail *</label><input type="text" id="usrLogin" placeholder="Ex: carlos@escola.sp.gov.br" required /></div>
@@ -860,6 +910,7 @@
   </div>
 
   <input type="file" id="photoInput" accept="image/*" style="display:none;" />
+  <input type="file" id="rowCrestInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none;" />
 
   <script>
     (function () {
@@ -1033,9 +1084,9 @@
           return (e.num + ' ' + e.patrimony + ' ' + e.brand + ' ' + (e.model || '') + ' ' + e.serial + ' ' + (e.imei || '') + ' ' + e.category + ' ' + (e.dept || '')).toLowerCase().indexOf(q) !== -1;
         });
         if (!list.length) { wrap.innerHTML = '<p class="muted">Nenhum equipamento cadastrado.</p>'; return; }
-        wrap.innerHTML = '<table><thead><tr><th>Nº</th><th>Tipo</th><th>Marca / Modelo</th><th>S/N • IMEI</th><th>Patrimônio</th><th>Depto.</th><th>Status</th><th>Ação</th></tr></thead><tbody>' +
+        wrap.innerHTML = '<table><thead><tr><th><input type="checkbox" id="chkAllEq" onchange="toggleAllEquipments(this.checked)"></th><th>Nº</th><th>Tipo</th><th>Marca / Modelo</th><th>S/N • IMEI</th><th>Patrimônio</th><th>Depto.</th><th>Status</th><th>Ação</th></tr></thead><tbody>' +
           list.map(function (e) {
-            return '<tr><td><strong>#' + String(e.num).padStart(2, '0') + '</strong></td><td>' + esc(e.category) + '</td><td>' + esc(e.brand || '-') + '<br><small class="muted">' + esc(e.model || '') + '</small></td><td><code>' + esc(e.serial || '-') + '</code>' + (e.imei ? '<br><small>IMEI: ' + esc(e.imei) + '</small>' : '') + '</td><td>' + esc(e.patrimony || '-') + '</td><td>' + esc(e.dept || '-') + '</td><td>' +
+            return '<tr><td><input type="checkbox" class="chk-eq" value="' + esc(e.id) + '"></td><td><strong>#' + String(e.num).padStart(2, '0') + '</strong></td><td>' + esc(e.category) + '</td><td>' + esc(e.brand || '-') + '<br><small class="muted">' + esc(e.model || '') + '</small></td><td><code>' + esc(e.serial || '-') + '</code>' + (e.imei ? '<br><small>IMEI: ' + esc(e.imei) + '</small>' : '') + '</td><td>' + esc(e.patrimony || '-') + '</td><td>' + esc(e.dept || '-') + '</td><td>' +
               '<select data-eq-st="' + esc(e.id) + '" style="width:auto;padding:4px;font-size:11.5px;">' +
               '<option value="disponivel"' + (e.status === 'disponivel' ? ' selected' : '') + '>Disponível</option>' +
               '<option value="em_uso"' + (e.status === 'em_uso' ? ' selected' : '') + '>Em Uso</option>' +
@@ -1389,6 +1440,7 @@
           state.schools.map(function (s) {
             return '<tr><td>' + (s.crestUrl ? '<img src="' + s.crestUrl + '" onerror="this.style.display=\'none\'" style="height:28px;width:auto;object-fit:contain;">' : '<span class="muted">Sem logo</span>') + '</td><td><strong>' + esc(s.name) + '</strong><br><small class="muted">' + esc(s.de || '') + '</small></td><td>' + esc(s.cie || '-') + '</td><td>' + esc(s.city || '-') + '</td><td>' +
               '<button class="btn btn-secondary btn-sm" data-use-sch="' + esc(s.id) + '">Ativar</button> ' +
+              '<button class="btn btn-primary btn-sm" data-ch-crest="' + esc(s.id) + '">Alterar Logo</button> ' +
               '<button class="btn btn-warning btn-sm" data-rm-crest="' + esc(s.id) + '">Excluir Brasão</button> ' +
               '<button class="btn btn-danger btn-sm" data-del-sch="' + esc(s.id) + '">Excluir</button></td></tr>';
           }).join('') + '</tbody></table>';
@@ -1399,7 +1451,10 @@
         wrap.innerHTML = '<table><thead><tr><th>Nome</th><th>Usuário / E-mail</th><th>Perfil</th><th>Ação</th></tr></thead><tbody>' +
           (state.users || []).map(function (u) {
             return '<tr><td><strong>' + esc(u.name) + '</strong></td><td>' + esc(u.login) + '</td><td><span class="badge b-info">' + esc(ROLE_LABELS[u.role] || u.role) + '</span></td><td>' +
-              (u.id === 'u_admin' ? '<span class="muted">Sistema</span>' : '<button class="btn btn-danger btn-sm" data-del-usr="' + esc(u.id) + '">Remover</button>') + '</td></tr>';
+              (u.id === 'u_admin'
+                ? '<span class="muted">Sistema</span>'
+                : '<button class="btn btn-secondary btn-sm" data-edit-usr="' + esc(u.id) + '">✏️ Substituir/Editar</button> ' +
+                  '<button class="btn btn-danger btn-sm" data-del-usr="' + esc(u.id) + '">Remover</button>') + '</td></tr>';
           }).join('') + '</tbody></table>';
       }
 
@@ -1417,7 +1472,9 @@
         renderCards();
         renderLabels();
         renderAudit();
+        renderActiveSchoolCrest();
         renderSchools();
+        renderArchivedSchools();
         renderUsers();
       }
 
@@ -1559,6 +1616,16 @@
       document.getElementById('equipForm').addEventListener('submit', function (e) {
         e.preventDefault();
         var s = getSchool(); if (!s) { alert('Cadastre uma escola primeiro.'); return; }
+        var snInput = document.getElementById('eqSerial').value.trim();
+        if (snInput) {
+          var dup = (s.equipments || []).find(function (x) {
+            return String(x.serial || '').trim().toLowerCase() === snInput.toLowerCase();
+          });
+          if (dup) {
+            alert('Já existe um equipamento cadastrado com o Número de Série (S/N) "' + snInput + '" (#' + dup.num + ' ' + dup.category + ').');
+            return;
+          }
+        }
         s.equipments.push({
           id: 'eq_' + Date.now(), num: Number(document.getElementById('eqNum').value || 1),
           category: document.getElementById('eqCat').value, brand: document.getElementById('eqBrand').value.trim(),
@@ -1605,7 +1672,10 @@
               return '';
             }
 
-            var added = 0;
+            var replaceEq = (document.getElementById('equipReplaceMode') || {}).checked;
+            if (replaceEq) s.equipments = [];
+            var existingSerials = new Set((s.equipments || []).map(function (x) { return String(x.serial || '').trim().toLowerCase(); }).filter(Boolean));
+            var added = 0, skippedDup = 0;
             rows.forEach(function (row, i) {
               var tipo = pick(row, ['EQUIPAMENTO', 'TIPO', 'CATEGORIA', 'APARELHO']);
               var marca = pick(row, ['MARCA', 'FABRICANTE']);
@@ -1620,6 +1690,8 @@
               var dept = pick(row, ['DEPARTAMENTO', 'DEPTO', 'SETOR', 'LOCAL', 'SALA']);
 
               if (!tipo && !marca && !modelo && !serial && !pat && !imei) return;
+              if (serial && existingSerials.has(serial.toLowerCase())) { skippedDup++; return; }
+              if (serial) existingSerials.add(serial.toLowerCase());
 
               var stMapped = 'disponivel';
               if (statusRaw.indexOf('uso') !== -1) stMapped = 'em_uso';
@@ -1646,7 +1718,7 @@
 
             logAudit(added + ' equipamento(s) importado(s) via CSV/XLSX');
             save(); refreshAll();
-            alert(added + ' equipamento(s) importado(s) com sucesso!');
+            alert(added + ' equipamento(s) importado(s) com sucesso!' + (skippedDup ? ' (' + skippedDup + ' ignorado(s) por S/N duplicado)' : ''));
           } catch (err) {
             alert('Erro ao importar planilha: ' + err.message);
           } finally {
@@ -1746,15 +1818,22 @@
           try {
             var wb = XLSX.read(ev.target.result, { type: 'array' });
             var rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
-            var added = 0;
+            var replaceStu = (document.getElementById('stuReplaceMode') || {}).checked;
+            if (replaceStu) cls.students = [];
+            var added = 0, skippedInactive = 0;
             rows.forEach(function (c, i) {
               var n = String(c[0] || '').trim(), ra = String(c[1] || '').trim(), em = String(c[2] || '').trim();
+              var sit = String(c[3] || 'ATIVO').trim().toUpperCase();
               if (!n || !ra || (i === 0 && /nome|aluno/i.test(n))) return;
+              if (sit && sit !== 'ATIVO' && sit !== 'ATIVA' && /INATIV|TRANSF|ABAND|REMANEJ|ENCERR|CANCEL|BAIXA|DESIST/.test(sit)) {
+                skippedInactive++; return;
+              }
               cls.students.push({ id: 'st_' + Date.now() + '_' + i, name: n, ra: ra.toUpperCase(), email: em, photo: '' });
               added++;
             });
-            logAudit(added + ' alunos importados em ' + cls.name);
-            save(); refreshAll(); alert(added + ' aluno(s) importado(s)!');
+            logAudit(added + ' alunos importados em ' + cls.name + (replaceStu ? ' (substituição)' : ''));
+            save(); refreshAll();
+            alert(added + ' aluno(s) importado(s)!' + (skippedInactive ? ' (' + skippedInactive + ' inativo(s) ignorado(s))' : ''));
           } catch (err) { alert('Erro ao importar: ' + err.message); }
           finally { e.target.value = ''; }
         };
@@ -1818,13 +1897,43 @@
       document.addEventListener('click', function (e) {
         var s = getSchool(), b;
         if ((b = e.target.closest('[data-use-sch]'))) { state.activeSchoolId = b.dataset.useSch; save(); refreshAll(); switchTab('dashboard'); }
-        else if ((b = e.target.closest('[data-rm-crest]'))) {
+        else if ((b = e.target.closest('[data-ch-crest]'))) {
+          pendingCrestSchoolId = b.dataset.chCrest;
+          document.getElementById('rowCrestInput').click();
+        } else if ((b = e.target.closest('[data-rm-crest]'))) {
           var sch = state.schools.find(function (x) { return x.id === b.dataset.rmCrest; });
           if (sch) { sch.crestUrl = ''; logAudit('Brasão removido da escola ' + sch.name); save(); refreshAll(); }
         } else if ((b = e.target.closest('[data-del-sch]'))) {
-          if (!confirm('Excluir esta escola?')) return;
+          if (!confirm('Arquivar esta escola? Todos os dados (equipamentos, turmas, empréstimos e termos) serão PRESERVADOS em "Escolas Arquivadas" e poderão ser restaurados depois.')) return;
+          var targetSch = state.schools.find(function (x) { return x.id === b.dataset.delSch; });
+          if (targetSch) {
+            if (!Array.isArray(state.archivedSchools)) state.archivedSchools = [];
+            targetSch.archivedAt = new Date().toLocaleString('pt-BR');
+            state.archivedSchools.unshift(targetSch);
+            logAudit('Escola arquivada (dados preservados): ' + targetSch.name);
+          }
           state.schools = state.schools.filter(function (x) { return x.id !== b.dataset.delSch; });
           if (state.activeSchoolId === b.dataset.delSch) state.activeSchoolId = state.schools[0] ? state.schools[0].id : null;
+          save(); refreshAll();
+        } else if ((b = e.target.closest('[data-restore-sch]'))) {
+          var archSch = (state.archivedSchools || []).find(function (x) { return x.id === b.dataset.restoreSch; });
+          if (archSch) {
+            delete archSch.archivedAt;
+            state.schools.push(archSch);
+            state.archivedSchools = state.archivedSchools.filter(function (x) { return x.id !== b.dataset.restoreSch; });
+            state.activeSchoolId = archSch.id;
+            logAudit('Escola restaurada: ' + archSch.name);
+            save(); refreshAll();
+          }
+        } else if ((b = e.target.closest('[data-edit-usr]'))) {
+          var usrEd = (state.users || []).find(function (x) { return x.id === b.dataset.editUsr; });
+          if (!usrEd) return;
+          var nName = (prompt('Nome completo:', usrEd.name) || '').trim(); if (!nName) return;
+          var nLogin = (prompt('Usuário / E-mail:', usrEd.login) || '').trim().toLowerCase(); if (!nLogin) return;
+          var nRole = (prompt('Perfil (gestao, adm ou professor):', usrEd.role) || usrEd.role).trim().toLowerCase();
+          if (['gestao', 'adm', 'professor'].indexOf(nRole) === -1) nRole = usrEd.role;
+          usrEd.name = nName; usrEd.login = nLogin; usrEd.role = nRole;
+          logAudit('Usuário substituído/atualizado: ' + nName);
           save(); refreshAll();
         } else if ((b = e.target.closest('[data-del-usr]'))) {
           state.users = state.users.filter(function (x) { return x.id !== b.dataset.delUsr; }); save(); renderUsers();
@@ -1896,6 +2005,180 @@
           var st2 = c2 && c2.students.find(function (x) { return x.id === b.dataset.rmPh; });
           if (st2) { st2.photo = ''; save(); renderCards(); }
         }
+      });
+
+
+      // === NOVAS FUNÇÕES: MODELOS CSV, EXCLUSÃO EM LOTE, ARQUIVO DE ESCOLAS E IMPORTAÇÃO DE EQUIPE ===
+      function downloadCsv(filename, csvContent) {
+        var blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+      }
+
+      window.downloadEquipTemplate = function () {
+        var csv = 'N°;EQUIPAMENTO;MARCA;MODELO;N° SÉRIE;IMEI;ICCID;LINHA;PATRIMÔNIO;STATUS;DEPARTAMENTO\n' +
+                  '1;CHROMEBOOK;SAMSUNG;XE501C13;SN00012345;; ; ;100201;DISPONIVEL;SALA DE INFORMATICA\n' +
+                  '2;TABLET;POSITIVO;T810;SN00067890;350000000000001;8955000000000001;(11) 90000-0001;100202;DISPONIVEL;CARRINHO 1\n';
+        downloadCsv('modelo-equipamentos-sigetech.csv', csv);
+      };
+
+      window.downloadStudentsTemplate = function () {
+        var csv = 'NOME;RA;EMAIL;SITUACAO\n' +
+                  'MARIA SOUZA;114816877 / SP;maria@al.educacao.sp.gov.br;ATIVO\n' +
+                  'JOAO SILVA;114816878 / SP;joao@al.educacao.sp.gov.br;TRANSFERIDO\n';
+        downloadCsv('modelo-turma-sigetech.csv', csv);
+      };
+
+      window.downloadTeamTemplate = function () {
+        var csv = 'NOME;USUARIO_EMAIL;PERFIL;SENHA\n' +
+                  'Prof. Carlos Lima;carlos@escola.sp.gov.br;professor;Escola@2026\n' +
+                  'Ana Diretora;ana.dir@escola.sp.gov.br;gestao;Gestao@2026\n';
+        downloadCsv('modelo-equipe-sigetech.csv', csv);
+      };
+
+      window.toggleAllEquipments = function (checked) {
+        document.querySelectorAll('.chk-eq').forEach(function (c) { c.checked = checked; });
+      };
+
+      window.deleteSelectedEquipments = function () {
+        var s = getSchool(); if (!s) return;
+        var ids = Array.from(document.querySelectorAll('.chk-eq:checked')).map(function (c) { return c.value; });
+        if (!ids.length) { alert('Selecione ao menos um equipamento para excluir.'); return; }
+        if (!confirm('Excluir ' + ids.length + ' equipamento(s) selecionado(s)?')) return;
+        s.equipments = (s.equipments || []).filter(function (e) { return ids.indexOf(e.id) === -1; });
+        ids.forEach(function (id) { selectedLabelIds.delete(id); });
+        logAudit('Exclusão em lote de ' + ids.length + ' equipamento(s)');
+        save(); refreshAll();
+      };
+
+      function renderArchivedSchools() {
+        var wrap = document.getElementById('archivedSchoolsWrap');
+        if (!wrap) return;
+        var arch = state.archivedSchools || [];
+        if (!arch.length) { wrap.innerHTML = '<p class="muted">Nenhuma escola arquivada.</p>'; return; }
+        wrap.innerHTML = '<table><thead><tr><th>Escola</th><th>CIE</th><th>Arquivada em</th><th>Dados Preservados</th><th>Ação</th></tr></thead><tbody>' +
+          arch.map(function (s) {
+            var info = (s.equipments || []).length + ' equip. • ' + (s.classes || []).length + ' turma(s) • ' + (s.loans || []).length + ' empr.';
+            return '<tr><td><strong>' + esc(s.name) + '</strong></td><td>' + esc(s.cie || '-') + '</td><td>' + esc(s.archivedAt || '-') + '</td><td>' + esc(info) + '</td><td>' +
+              '<button type="button" class="btn btn-success btn-sm" data-restore-sch="' + esc(s.id) + '">♻️ Restaurar</button></td></tr>';
+          }).join('') + '</tbody></table>';
+      }
+
+      document.getElementById('importTeamFile').addEventListener('change', function (e) {
+        var file = e.target.files[0]; if (!file) return;
+        var replace = (document.getElementById('teamReplaceMode') || {}).checked;
+        var r = new FileReader();
+        r.onload = function (ev) {
+          try {
+            var wb = XLSX.read(ev.target.result, { type: 'array' });
+            var rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+            if (replace) {
+              state.users = (state.users || []).filter(function (u) { return u.id === 'u_admin'; });
+            }
+            var added = 0, updated = 0;
+            rows.forEach(function (c, i) {
+              var nome = String(c[0] || '').trim();
+              var login = String(c[1] || '').trim().toLowerCase();
+              var roleRaw = String(c[2] || 'professor').trim().toLowerCase();
+              var pass = String(c[3] || 'Escola@2026').trim();
+              if (!nome || !login || (i === 0 && /nome|usuario/i.test(nome))) return;
+              if (pass.length < 8) pass = 'Escola@2026';
+              var role = 'professor';
+              if (roleRaw.indexOf('gest') !== -1 || roleRaw.indexOf('dir') !== -1) role = 'gestao';
+              else if (roleRaw.indexOf('adm') !== -1 || roleRaw.indexOf('pedag') !== -1) role = 'adm';
+
+              var existing = state.users.find(function (u) { return u.login.toLowerCase() === login; });
+              if (existing && existing.id !== 'u_admin') {
+                existing.name = nome; existing.role = role; existing.pass = pass; updated++;
+              } else if (!existing) {
+                state.users.push({ id: 'u_' + Date.now() + '_' + i, name: nome, login: login, role: role, pass: pass });
+                added++;
+              }
+            });
+            logAudit('Importação equipe: ' + added + ' adicionado(s), ' + updated + ' atualizado(s)' + (replace ? ' (substituição)' : ''));
+            save(); refreshAll();
+            alert('Equipe importada! ' + added + ' novo(s), ' + updated + ' atualizado(s).');
+          } catch (err) { alert('Erro ao importar equipe: ' + err.message); }
+          finally { e.target.value = ''; }
+        };
+        r.readAsArrayBuffer(file);
+      });
+
+
+      // === GERENCIAMENTO VISÍVEL DO BRASÃO / LOGO DA ESCOLA NA ADMINISTRAÇÃO ===
+      var pendingCrestSchoolId = null;
+
+      function renderActiveSchoolCrest() {
+        var s = getSchool();
+        var box = document.getElementById('activeCrestPreviewBox');
+        var nameEl = document.getElementById('activeCrestSchoolName');
+        var stEl = document.getElementById('activeCrestStatus');
+        if (!box || !nameEl || !stEl) return;
+        if (!s) {
+          box.innerHTML = '<span>Sem logo</span>';
+          nameEl.textContent = 'Nenhuma escola ativa';
+          stEl.textContent = 'Cadastre ou selecione uma unidade escolar abaixo para gerenciar o brasão ou logo.';
+          return;
+        }
+        nameEl.textContent = s.name + (s.cie ? ' (CIE: ' + s.cie + ')' : '');
+        if (s.crestUrl) {
+          box.innerHTML = '<img src="' + s.crestUrl + '" alt="Brasão/Logo da Escola" onerror="this.parentElement.innerHTML='<span>Imagem não encontrada</span>'" style="width:100%;height:100%;object-fit:contain;background:#fff;" />';
+          stEl.textContent = s.crestMode === 'custom'
+            ? 'Exibindo brasão/logo personalizado da escola. Você pode alterar ou excluir a qualquer momento.'
+            : 'Exibindo o Brasão Oficial de São Paulo. Você pode enviar um logo próprio ou excluir.';
+        } else {
+          box.innerHTML = '<span>Sem brasão<br>ou logo</span>';
+          stEl.textContent = 'Nenhum brasão/logo definido para esta escola. Clique em "Incluir / Alterar Brasão ou Logo" para adicionar.';
+        }
+      }
+
+      window.useOfficialSpCrest = function () {
+        var s = getSchool(); if (!s) { alert('Cadastre uma escola primeiro.'); return; }
+        s.crestMode = 'sp_official';
+        s.crestUrl = SP_CREST_FALLBACK;
+        logAudit('Brasão oficial SP aplicado à escola ' + s.name);
+        save(); refreshAll();
+      };
+
+      window.removeActiveSchoolCrest = function () {
+        var s = getSchool(); if (!s) { alert('Cadastre uma escola primeiro.'); return; }
+        if (!s.crestUrl) { alert('Esta escola já está sem brasão/logo.'); return; }
+        if (!confirm('Excluir o brasão/logo da escola "' + s.name + '"?')) return;
+        s.crestUrl = '';
+        s.crestMode = 'none';
+        logAudit('Brasão/logo removido da escola ' + s.name);
+        save(); refreshAll();
+      };
+
+      document.getElementById('activeSchoolCrestInput').addEventListener('change', function (e) {
+        var file = e.target.files[0]; if (!file) return;
+        var s = getSchool(); if (!s) { alert('Cadastre uma escola primeiro.'); e.target.value = ''; return; }
+        var r = new FileReader();
+        r.onload = function (ev) {
+          s.crestMode = 'custom';
+          s.crestUrl = ev.target.result;
+          logAudit('Brasão/logo personalizado atualizado para ' + s.name);
+          save(); refreshAll();
+        };
+        r.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('rowCrestInput').addEventListener('change', function (e) {
+        var file = e.target.files[0]; if (!file || !pendingCrestSchoolId) return;
+        var sch = state.schools.find(function (x) { return x.id === pendingCrestSchoolId; });
+        if (!sch) return;
+        var r = new FileReader();
+        r.onload = function (ev) {
+          sch.crestMode = 'custom';
+          sch.crestUrl = ev.target.result;
+          logAudit('Brasão/logo personalizado atualizado para ' + sch.name);
+          save(); refreshAll();
+        };
+        r.readAsDataURL(file);
+        e.target.value = '';
       });
 
       if (state.session) {
