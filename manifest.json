@@ -1,0 +1,19 @@
+{
+  "name": "SIGE-Tech • Gestão Escolar",
+  "short_name": "SIGE-Tech",
+  "description": "Sistema Integrado de Gestão Escolar e Tecnológica",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f2438",
+  "theme_color": "#0f2438",
+  "icons": [
+    {
+      "src": "icon-app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
