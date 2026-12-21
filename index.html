@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIGE-Tech • Gestão Escolar Responsiva</title>
+
+  <!-- SheetJS (CSV/XLSX) e QRCode.js -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --navy-dark: #06223b;
+      --navy-mid: #0d4375;
+      --navy-light: #1665ad;
+      --accent: #facc15;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra Superior */
+    .topbar {
+      background: linear-gradient(90deg, var(--navy-dark), var(--navy-mid));
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 3px solid var(--accent);
+    }
+
+    .topbar-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .topbar-sub {
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topbar select {
+      background: #0f2942;
+      color: #fff;
+      border: 1px solid #64748b;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    /* Layout Principal */
+    .workspace {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      flex: 1;
+    }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .module-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .module-card:hover,
+    .module-card.active {
+      border-color: var(--navy-light);
+      box-shadow: 0 6px 18px rgba(6, 34, 59, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .module-card .icon { font-size: 24px; margin-bottom: 6px; }
+    .module-card .title { font-size: 15px; font-weight: 800; color: var(--navy-dark); }
+    .module-card .desc { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+
+    /* Painéis */
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    .panel.active { display: block; }
+
+    .panel-header {
+      background: var(--navy-dark);
+      color: #fff;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--accent);
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+
+    .panel-body { padding: 18px; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 190px;
+      flex: 1;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy-dark);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="date"],
+    select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+      width: 100%;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-primary { background: var(--navy-mid); color: #fff; }
+    .btn-primary:hover { background: var(--navy-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Tabelas */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--navy-dark);
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-use { background: #fef3c7; color: #92400e; }
+
+    /* Carteirinhas CR-80 */
+    .card-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+    }
+
+    .card-item-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .cr80-pair {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .cr80 {
+      width: 324px;
+      height: 204px;
+      border: 1px solid #94a3b8;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.1);
+    }
+
+    .muted { color: var(--muted); font-size: 13px; }
+
+    @media (max-width: 640px) {
+      .workspace { padding: 12px; }
+      .cr80 { width: 100%; max-width: 324px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div>
+      <div class="topbar-title">SIGE-Tech</div>
+      <div class="topbar-sub">Gestão de Turmas, Carteirinhas CR-80 e Controle em Sala</div>
+    </div>
+    <div class="topbar-actions">
+      <select id="topSchoolSelect" aria-label="Unidade Escolar"></select>
+      <button type="button" class="btn btn-success btn-sm" onclick="addSchoolPrompt()">+ Escola</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Atalhos -->
+    <section class="modules-grid">
+      <div class="module-card active" data-tab="turmas" onclick="switchPanel('turmas')">
+        <div class="icon">🎓</div>
+        <div class="title">Turmas &amp; Alunos</div>
+        <div class="desc">Cadastre turmas, adicione alunos manualmente ou importe listas CSV/XLSX.</div>
+      </div>
+      <div class="module-card" data-tab="carteirinhas" onclick="switchPanel('carteirinhas')">
+        <div class="icon">🪪</div>
+        <div class="title">Carteirinhas CR-80</div>
+        <div class="desc">Frente e verso com foto 3x4, QR Code real e impressão em folha A4.</div>
+      </div>
+      <div class="module-card" data-tab="controle" onclick="switchPanel('controle')">
+        <div class="icon">💻</div>
+        <div class="title">Controle em Sala</div>
+        <div class="desc">Registre empréstimos e devoluções de equipamentos por turma e aula.</div>
+      </div>
+    </section>
+
+    <!-- Painel 1: Turmas & Alunos -->
+    <section id="panel-turmas" class="panel active">
+      <div class="panel-header">
+        <span>🎓 Turmas &amp; Alunos</span>
+      </div>
+      <div class="panel-body">
+        <div class="toolbar">
+          <div class="field">
+            <label for="studentsClassSelect">Turma Selecionada</label>
+            <select id="studentsClassSelect"></select>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn btn-primary" onclick="addClassPrompt()">+ Nova Turma</button>
+            <label class="btn btn-success" style="cursor:pointer;">
+              📥 Importar CSV/XLSX
+              <input type="file" id="importStudentsFile" accept=".csv,.xlsx,.xls,.txt" style="display:none;" />
+            </label>
+          </div>
+        </div>
+
+        <form id="addStudentForm" class="toolbar" style="background:#fff;">
+          <div class="field">
+            <label for="stuNameInput">Nome do Estudante</label>
+            <input type="text" id="stuNameInput" placeholder="Ex: Maria Souza" required />
+          </div>
+          <div class="field" style="max-width:170px;">
+            <label for="stuRaInput">RA (com dígito)</label>
+            <input type="text" id="stuRaInput" placeholder="Ex: 000123456-7" required />
+          </div>
+          <div class="field">
+            <label for="stuEmailInput">E-mail (opcional)</label>
+            <input type="email" id="stuEmailInput" placeholder="aluno@al.educacao.sp.gov.br" />
+          </div>
+          <button type="submit" class="btn btn-primary">+ Adicionar Aluno</button>
+        </form>
+
+        <div class="table-wrap" id="studentsTableContainer"></div>
+      </div>
+    </section>
+
+    <!-- Painel 2: Carteirinhas -->
+    <section id="panel-carteirinhas" class="panel">
+      <div class="panel-header">
+        <span>🪪 Carteirinhas Estudantis (Padrão CR-80)</span>
+      </div>
+      <div class="panel-body">
+        <div class="toolbar">
+          <div class="field">
+            <label for="cardsClassSelect">Turma para Impressão</label>
+            <select id="cardsClassSelect"></select>
+          </div>
+          <button type="button" class="btn btn-success" onclick="printCards()">🖨️ Imprimir Carteirinhas (A4)</button>
+        </div>
+        <div id="cardsPreviewContainer"></div>
+      </div>
+    </section>
+
+    <!-- Painel 3: Controle em Sala -->
+    <section id="panel-controle" class="panel">
+      <div class="panel-header">
+        <span>💻 Controle em Sala</span>
+      </div>
+      <div class="panel-body">
+        <form id="loanForm" class="toolbar">
+          <div class="field">
+            <label for="loanClassSelect">Turma</label>
+            <select id="loanClassSelect"></select>
+          </div>
+          <div class="field">
+            <label for="loanStudentSelect">Aluno</label>
+            <select id="loanStudentSelect"></select>
+          </div>
+          <div class="field" style="max-width:160px;">
+            <label for="loanEquipInput">Equipamento / Nº</label>
+            <input type="text" id="loanEquipInput" placeholder="Ex: #05 ou Patrim." required />
+          </div>
+          <div class="field" style="max-width:130px;">
+            <label for="loanSlotSelect">Aula</label>
+            <select id="loanSlotSelect">
+              <option>1ª Aula</option>
+              <option>2ª Aula</option>
+              <option>3ª Aula</option>
+              <option>4ª Aula</option>
+              <option>5ª Aula</option>
+              <option>6ª Aula</option>
+              <option>7ª Aula</option>
+            </select>
+          </div>
+          <div class="field" style="max-width:155px;">
+            <label for="loanDateInput">Data</label>
+            <input type="date" id="loanDateInput" required />
+          </div>
+          <button type="submit" class="btn btn-primary">Registrar Retirada</button>
+        </form>
+
+        <div class="table-wrap" id="loansTableContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <input type="file" id="globalPhotoInput" accept="image/*" style="display:none;" />
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'sigetech_pages_v1';
+      let pendingPhotoTarget = null;
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function todayIso() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.schools) && parsed.schools.length) {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return {
+          activeSchoolId: 'esc_1',
+          schools: [{
+            id: 'esc_1',
+            name: 'UNIDADE ESCOLAR DEMONSTRAÇÃO',
+            cie: '000000',
+            classes: [],
+            loans: []
+          }]
+        };
+      }
+
+      const state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          alert('Aviso: limite de armazenamento local atingido. Remova fotos grandes se necessário.');
+        }
+      }
+
+      function getSchool() {
+        return state.schools.find(s => s.id === state.activeSchoolId) || state.schools[0];
+      }
+
+      function buildQrDataUrl(text) {
+        const clean = String(text || '000000000-0').trim().toUpperCase();
+        if (typeof window.QRCode === 'function') {
+          try {
+            const box = document.createElement('div');
+            box.style.cssText = 'position:fixed;left:-9999px;top:-9999px;';
+            document.body.appendChild(box);
+            new window.QRCode(box, {
+              text: clean,
+              width: 180,
+              height: 180,
+              colorDark: '#06223b',
+              colorLight: '#ffffff',
+              correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : 0
+            });
+            const canvas = box.querySelector('canvas');
+            const img = box.querySelector('img');
+            const url = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+            box.remove();
+            if (url && url.startsWith('data:')) return url;
+          } catch (e) {}
+        }
+        return 'data:image/svg+xml;utf8,' + encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><rect width="180" height="180" fill="#fff"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="monospace" font-size="14" fill="#06223b">${escapeHtml(clean)}</text></svg>`
+        );
+      }
+
+      function renderSchoolSelect() {
+        const sel = document.getElementById('topSchoolSelect');
+        sel.innerHTML = state.schools.map(s =>
+          `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} (CIE:${escapeHtml(s.cie || '-')})</option>`
+        ).join('');
+        sel.value = state.activeSchoolId;
+      }
+
+      function populateClassSelect(selectId, selectedId) {
+        const school = getSchool();
+        const sel = document.getElementById(selectId);
+        const classes = school.classes || [];
+        if (!classes.length) {
+          sel.innerHTML = '<option value="">Nenhuma turma cadastrada</option>';
+          return '';
+        }
+        sel.innerHTML = classes.map(c =>
+          `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} (${escapeHtml(c.period \vert{}\vert{} 'Manhã')} • ${(c.students || []).length} alunos)</option>`
+        ).join('');
+        const target = classes.some(c => c.id === selectedId) ? selectedId : classes[0].id;
+        sel.value = target;
+        return target;
+      }
+
+      function renderStudents() {
+        const school = getSchool();
+        const prev = document.getElementById('studentsClassSelect').value;
+        const classId = populateClassSelect('studentsClassSelect', prev);
+        const container = document.getElementById('studentsTableContainer');
+
+        const cls = (school.classes || []).find(c => c.id === classId);
+        if (!cls || !(cls.students || []).length) {
+          container.innerHTML = '<p class="muted">Nenhum aluno cadastrado nesta turma. Adicione manualmente ou importe uma planilha CSV/XLSX.</p>';
+          return;
+        }
+
+        container.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Nº</th>
+                <th>Nome</th>
+                <th>RA</th>
+                <th>E-mail</th>
+                <th>Foto</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${cls.students.map((st, idx) => `
+                <tr>
+                  <td>${idx + 1}</td>
+                  <td><strong>${escapeHtml(st.name)}</strong></td>
+                  <td><code>${escapeHtml(st.ra)}</code></td>
+                  <td>${escapeHtml(st.email || '-')}</td>
+                  <td>${st.photo ? '✅ Sim' : '⚪ Não'}</td>
+                  <td>
+                    <button type="button" class="btn btn-danger btn-sm" data-del-stu="${escapeHtml(st.id)}" data-cls="${escapeHtml(cls.id)}">Remover</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      function buildCardPairHtml(st, cls, school, isPrint) {
+        const year = new Date().getFullYear();
+        const qrSrc = buildQrDataUrl(st.ra);
+        const photoHtml = st.photo
+          ? `<img src="${st.photo}" alt="Foto" style="width:100%;height:100%;object-fit:cover;display:block;" />`
+          : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#e2e8f0;color:#64748b;font-size:9px;font-weight:700;text-align:center;">FOTO<br>3x4</div>`;
+
+        const boxStyle = isPrint
+          ? 'width:85.6mm;height:54mm;border:0.3mm solid #94a3b8;border-radius:3mm;overflow:hidden;background:#fff;display:flex;flex-direction:column;page-break-inside:avoid;'
+          : '';
+
+        const front = `
+          <div class="${isPrint ? '' : 'cr80'}" style="${boxStyle}">
+            <div style="background:#06223b;color:#fff;padding:6px 10px;border-bottom:3px solid #facc15;line-height:1.15;">
+              <div style="font-size:7.5px;color:#facc15;font-weight:800;">IDENTIFICAÇÃO ESTUDANTIL • ${year}</div>
+              <div style="font-size:9.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(school.name)}</div>
+              <div style="font-size:7.5
