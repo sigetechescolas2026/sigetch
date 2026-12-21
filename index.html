@@ -2124,7 +2124,13 @@
         }
         nameEl.textContent = s.name + (s.cie ? ' (CIE: ' + s.cie + ')' : '');
         if (s.crestUrl) {
-          box.innerHTML = '<img src="' + s.crestUrl + '" alt="Brasão/Logo da Escola" onerror="this.parentElement.innerHTML='<span>Imagem não encontrada</span>'" style="width:100%;height:100%;object-fit:contain;background:#fff;" />';
+          box.innerHTML = '';
+          var crestImg = document.createElement('img');
+          crestImg.src = s.crestUrl;
+          crestImg.alt = 'Brasão/Logo da Escola';
+          crestImg.style.cssText = 'width:100%;height:100%;object-fit:contain;background:#fff;';
+          crestImg.onerror = function () { box.innerHTML = '<span>Imagem não encontrada</span>'; };
+          box.appendChild(crestImg);
           stEl.textContent = s.crestMode === 'custom'
             ? 'Exibindo brasão/logo personalizado da escola. Você pode alterar ou excluir a qualquer momento.'
             : 'Exibindo o Brasão Oficial de São Paulo. Você pode enviar um logo próprio ou excluir.';
