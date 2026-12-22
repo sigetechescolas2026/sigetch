@@ -790,11 +790,41 @@
 
       <!-- RELATÓRIOS & PDF -->
       <section id="tab-reports" class="panel">
-        <div class="page-header"><div><h2>📄 Relatórios &amp; PDF</h2><p>Exporte backup local ou gere relatórios gerenciais</p></div></div>
-        <div class="card" style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" onclick="exportBackupJson()">⬇️ Exportar Backup (JSON)</button>
-          <button type="button" class="btn btn-success" onclick="printParkReport()">📦 Relatório Parque Tecnológico</button>
-          <button type="button" class="btn btn-secondary" onclick="printLoansByClassReport()">🖥️ Relatório Uso por Turma</button>
+        <div class="page-header"><div><h2>📄 Relatórios &amp; PDF</h2><p>Filtre por status (equipamentos) ou por turma (uso em sala), visualize os dados e imprima/salve em PDF</p></div></div>
+        <div class="card">
+          <div class="form-grid">
+            <div class="field" style="max-width:260px;">
+              <label for="repEquipStatus">Filtrar Equipamentos por Status</label>
+              <select id="repEquipStatus">
+                <option value="all">Todos os Status</option>
+                <option value="disponivel">Disponível</option>
+                <option value="em_uso">Em Uso</option>
+                <option value="danificado">Danificado</option>
+                <option value="manutencao">Em Manutenção</option>
+                <option value="extraviado">Extraviado</option>
+                <option value="emprestimo_escola">Emprestado (Outra Escola)</option>
+              </select>
+            </div>
+            <div class="field" style="max-width:260px;">
+              <label for="repClassFilter">Filtrar Uso em Sala por Turma</label>
+              <select id="repClassFilter">
+                <option value="all">Todas as Turmas</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+              <button type="button" class="btn btn-success" onclick="printParkReport()">📦 Imprimir Equipamentos</button>
+              <button type="button" class="btn btn-secondary" onclick="printLoansByClassReport()">🖥️ Imprimir Uso por Turma</button>
+              <button type="button" class="btn btn-primary" onclick="exportBackupJson()">⬇️ Exportar Backup (JSON)</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:14.5px;margin-bottom:10px;">Pré-visualização — Equipamentos</h3>
+          <div class="table-wrap" id="repEquipPreviewWrap"></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:14.5px;margin-bottom:10px;">Pré-visualização — Uso por Turma</h3>
+          <div class="table-wrap" id="repLoansPreviewWrap"></div>
         </div>
       </section>
 
@@ -994,6 +1024,12 @@
         return parts.join(' ') + (meta.length ? ' | ' + meta.join(' | ') : '');
       }
 
+      function buildEquipShortLabel(eq) {
+        var parts = ['#' + String(eq.num).padStart(2, '0') + ' ' + (eq.category || 'EQUIP.')];
+        if (eq.model) parts.push(eq.model);
+        return parts.join(' ');
+      }
+
       function loadState() {
         try {
           var raw = localStorage.getItem(KEY) || localStorage.getItem('sigetech_pwa_v3');
@@ -1048,14 +1084,21 @@
             var box = document.createElement('div');
             box.style.cssText = 'position:fixed;left:-9999px;top:-9999px;';
             document.body.appendChild(box);
-            new window.QRCode(box, { text: clean, width: 180, height: 180, colorDark: '#06223b', colorLight: '#ffffff', correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : 0 });
+            new window.QRCode(box, {
+              text: clean,
+              width: 180,
+              height: 180,
+              colorDark: '#06223b',
+              colorLight: '#ffffff',
+              correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.L : 1
+            });
             var c = box.querySelector('canvas'), i = box.querySelector('img');
             var url = c ? c.toDataURL('image/png') : (i ? i.src : '');
             box.remove();
-            if (url && url.startsWith('data:')) return url;
+            if (url && url.indexOf('data:image') === 0) return url;
           } catch (e) {}
         }
-        return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="160" height="160" fill="#fff"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="monospace" font-size="11">QR</text></svg>');
+        return 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&color=06223b&bgcolor=ffffff&data=' + encodeURIComponent(clean);
       }
 
       function applyRoleUI() {
@@ -1161,7 +1204,7 @@
 
         var avail = eq.filter(function (e) { return e.status === 'disponivel'; });
         document.getElementById('isEquipSel').innerHTML = avail.length
-          ? avail.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(buildEquipLabel(e)) + '</option>'; }).join('')
+          ? avail.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(buildEquipShortLabel(e)) + '</option>'; }).join('')
           : '<option value="">Nenhum disponível</option>';
 
         var list = s.interSchool || [];
@@ -1182,7 +1225,7 @@
         populateTeacherSelect('loanTeacherSel');
         var avail = (s.equipments || []).filter(function (e) { return e.status === 'disponivel'; });
         document.getElementById('loanEquipSel').innerHTML = avail.length
-          ? avail.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(buildEquipLabel(e)) + '</option>'; }).join('')
+          ? avail.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(buildEquipShortLabel(e)) + '</option>'; }).join('')
           : '<option value="">Nenhum disponível</option>';
         var clsId = populateClassSelect('loanClassSel');
         var cls = (s.classes || []).find(function (c) { return c.id === clsId; });
@@ -1300,7 +1343,7 @@
         var reservedIds = (s.bookings || []).filter(function (b) { return b.date === d && b.slot === sl; }).map(function (b) { return b.equipId; });
         var avail = (s.equipments || []).filter(function (e) { return e.status === 'disponivel' && reservedIds.indexOf(e.id) === -1; });
         document.getElementById('bkEquipSel').innerHTML = avail.length
-          ? avail.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(buildEquipLabel(e)) + '</option>'; }).join('')
+          ? avail.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(buildEquipShortLabel(e)) + '</option>'; }).join('')
           : '<option value="">Nenhum livre neste horário</option>';
 
         var list = s.bookings || [];
@@ -1319,7 +1362,7 @@
         if (!s) { wrap.innerHTML = '<p class="muted">Nenhuma escola ativa.</p>'; return; }
         var avail = (s.equipments || []).filter(function (e) { return e.status === 'disponivel'; });
         document.getElementById('cusEquipSel').innerHTML = avail.length
-          ? avail.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(buildEquipLabel(e)) + '</option>'; }).join('')
+          ? avail.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(buildEquipShortLabel(e)) + '</option>'; }).join('')
           : '<option value="">Nenhum disponível</option>';
         var list = s.custodies || [];
         if (!list.length) { wrap.innerHTML = '<p class="muted">Nenhum termo emitido.</p>'; return; }
@@ -1372,7 +1415,7 @@
           '<div class="cr80-side-wrap">' + (isPrint ? '' : '<div class="cr80-label-title">FRENTE</div><div class="cr80-label-sub">Frente da Carteirinha</div>') +
           '<div class="cr80-final">' +
             '<div class="cr80-final-head"><div class="cr80-final-school"><img src="' + crest + '" onerror="this.style.display=\'none\'" alt="Brasão"><div style="min-width:0;"><div class="cr80-school-name">' + esc(s.name) + '</div><div class="cr80-school-sub">IDENTIFICAÇÃO ESTUDANTIL • CIE: ' + esc(s.cie || '-') + ' • ' + yr + '</div></div></div>' + actionsHtml + '</div>' +
-            '<div class="cr80-final-body"><div class="cr80-photo-box">' + ph + photoOverlay + '</div><div class="cr80-stu-info"><div class="cr80-stu-name">' + esc(st.name) + '</div><div class="cr80-stu-line"><strong>Turma:</strong> ' + esc(cls.name) + ' - ' + esc(cls.period || 'Manhã') + '</div><div class="cr80-stu-line"><strong>Nº:</strong> ' + esc(numAluno) + '</div><div class="cr80-stu-line"><strong>RA:</strong> ' + esc(st.ra) + '</div></div><div class="cr80-qr-box"><img src="' + qr + '" alt="QR"></div></div>' +
+            '<div class="cr80-final-body"><div class="cr80-photo-box">' + ph + photoOverlay + '</div><div class="cr80-stu-info"><div class="cr80-stu-name">' + esc(st.name) + '</div><div class="cr80-stu-line"><strong>Turma:</strong> ' + esc(cls.name) + ' - ' + esc(cls.period || 'Manhã') + '</div><div class="cr80-stu-line"><strong>RA:</strong> ' + esc(st.ra) + '</div></div><div class="cr80-qr-box"><img src="' + qr + '" alt="QR"></div></div>' +
             footerHtml + '</div></div>';
         var back =
           '<div class="cr80-side-wrap">' + (isPrint ? '' : '<div class="cr80-label-title">VERSO</div><div class="cr80-label-sub">Verso da Carteirinha</div>') +
@@ -1516,6 +1559,7 @@
         renderClasses();
         renderCards();
         renderLabels();
+        renderReports();
         renderAudit();
         renderActiveSchoolCrest();
         renderSchools();
@@ -1564,23 +1608,68 @@
         w.document.close();
       };
 
+      function renderReports() {
+        var s = getSchool();
+        var eqWrap = document.getElementById('repEquipPreviewWrap');
+        var lnWrap = document.getElementById('repLoansPreviewWrap');
+        var clsSel = document.getElementById('repClassFilter');
+        var stSel = document.getElementById('repEquipStatus');
+        if (!eqWrap || !lnWrap || !clsSel || !stSel) return;
+        if (!s) {
+          eqWrap.innerHTML = '<p class="muted">Nenhuma escola ativa.</p>';
+          lnWrap.innerHTML = '<p class="muted">Nenhuma escola ativa.</p>';
+          return;
+        }
+        var prevCls = clsSel.value || 'all';
+        clsSel.innerHTML = '<option value="all">Todas as Turmas</option>' + (s.classes || []).map(function (c) {
+          return '<option value="' + esc(c.name) + '">' + esc(c.name) + ' (' + esc(c.period || 'Manhã') + ')</option>';
+        }).join('');
+        clsSel.value = (prevCls === 'all' || (s.classes || []).some(function (c) { return c.name === prevCls; })) ? prevCls : 'all';
+
+        var stVal = stSel.value || 'all';
+        var eqList = (s.equipments || []).filter(function (e) { return stVal === 'all' || e.status === stVal; });
+        eqWrap.innerHTML = eqList.length
+          ? '<table><thead><tr><th>Nº</th><th>Tipo</th><th>Marca / Modelo</th><th>S/N</th><th>IMEI</th><th>Patrimônio</th><th>Depto.</th><th>Status</th></tr></thead><tbody>' +
+            eqList.map(function (e) {
+              return '<tr><td>#' + e.num + '</td><td>' + esc(e.category) + '</td><td>' + esc((e.brand || '') + ' ' + (e.model || '')) + '</td><td>' + esc(e.serial || '-') + '</td><td>' + esc(e.imei || '-') + '</td><td>' + esc(e.patrimony || '-') + '</td><td>' + esc(e.dept || '-') + '</td><td>' + esc(e.status) + '</td></tr>';
+            }).join('') + '</tbody></table>'
+          : '<p class="muted">Nenhum equipamento encontrado para o status selecionado.</p>';
+
+        var lnVal = clsSel.value || 'all';
+        var lnList = (s.loans || []).filter(function (l) { return lnVal === 'all' || l.className === lnVal; });
+        lnWrap.innerHTML = lnList.length
+          ? '<table><thead><tr><th>Data</th><th>Turma</th><th>Professor</th><th>Equipamento</th><th>Aulas</th><th>Obs./Pane</th></tr></thead><tbody>' +
+            lnList.map(function (l) {
+              return '<tr><td>' + esc(l.date) + '</td><td>' + esc(l.className) + '</td><td>' + esc(l.teacher || '-') + '</td><td>' + esc(l.equipLabel) + '</td><td>' + esc(l.slots || l.slot) + '</td><td>' + esc(l.obs || l.incident || '-') + '</td></tr>';
+            }).join('') + '</tbody></table>'
+          : '<p class="muted">Nenhum registro de uso encontrado para a turma selecionada.</p>';
+      }
+
       window.printParkReport = function () {
         var s = getSchool(); if (!s) return;
+        var stSel = document.getElementById('repEquipStatus');
+        var stVal = stSel ? stSel.value : 'all';
+        var stLabel = stSel ? stSel.options[stSel.selectedIndex].text : 'Todos';
+        var list = (s.equipments || []).filter(function (e) { return stVal === 'all' || e.status === stVal; });
         var w = window.open('', '_blank', 'width=960,height=740'); if (!w) return;
-        var rows = (s.equipments || []).map(function (e) {
+        var rows = list.map(function (e) {
           return '<tr><td>#' + e.num + '</td><td>' + esc(e.category) + '</td><td>' + esc((e.brand || '') + ' ' + (e.model || '')) + '</td><td>' + esc(e.serial || '-') + '</td><td>' + esc(e.imei || '-') + '</td><td>' + esc(e.patrimony || '-') + '</td><td>' + esc(e.dept || '-') + '</td><td>' + esc(e.status) + '</td></tr>';
         }).join('');
-        w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatório do Parque</title><style>body{font-family:Arial,sans-serif;padding:24px;}table{width:100%;border-collapse:collapse;font-size:11.5px;}th,td{border:1px solid #cbd5e1;padding:6px;text-align:left;}@media print{.no-p{display:none;}}</style></head><body><button class="no-p" onclick="window.print()" style="margin-bottom:12px;padding:8px 16px;">🖨️ Imprimir</button><h2>Relatório do Parque Tecnológico — ' + esc(s.name) + '</h2><p>Total: ' + (s.equipments || []).length + ' equipamento(s) • Data: ' + today() + '</p><table><thead><tr><th>Nº</th><th>Tipo</th><th>Marca / Modelo</th><th>S/N</th><th>IMEI</th><th>Patrimônio</th><th>Depto.</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></body></html>');
+        w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatório do Parque</title><style>body{font-family:Arial,sans-serif;padding:24px;}table{width:100%;border-collapse:collapse;font-size:11.5px;}th,td{border:1px solid #cbd5e1;padding:6px;text-align:left;}@media print{.no-p{display:none;}}</style></head><body><button class="no-p" onclick="window.print()" style="margin-bottom:12px;padding:8px 16px;">🖨️ Imprimir</button><h2>Relatório do Parque Tecnológico — ' + esc(s.name) + '</h2><p>Filtro: <strong>' + esc(stLabel) + '</strong> • Total: ' + list.length + ' equipamento(s) • Data: ' + today() + '</p><table><thead><tr><th>Nº</th><th>Tipo</th><th>Marca / Modelo</th><th>S/N</th><th>IMEI</th><th>Patrimônio</th><th>Depto.</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></body></html>');
         w.document.close();
       };
 
       window.printLoansByClassReport = function () {
         var s = getSchool(); if (!s) return;
+        var clsSel = document.getElementById('repClassFilter');
+        var clsVal = clsSel ? clsSel.value : 'all';
+        var clsLabel = clsSel ? clsSel.options[clsSel.selectedIndex].text : 'Todas as Turmas';
+        var list = (s.loans || []).filter(function (l) { return clsVal === 'all' || l.className === clsVal; });
         var w = window.open('', '_blank', 'width=960,height=740'); if (!w) return;
-        var rows = (s.loans || []).map(function (l) {
+        var rows = list.map(function (l) {
           return '<tr><td>' + esc(l.date) + '</td><td>' + esc(l.className) + '</td><td>' + esc(l.teacher || '-') + '</td><td>' + esc(l.equipLabel) + '</td><td>' + esc(l.slots || l.slot) + '</td><td>' + esc(l.obs || l.incident || '-') + '</td></tr>';
         }).join('');
-        w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatório de Uso por Turma</title><style>body{font-family:Arial,sans-serif;padding:24px;}table{width:100%;border-collapse:collapse;font-size:12px;}th,td{border:1px solid #cbd5e1;padding:6px;text-align:left;}@media print{.no-p{display:none;}}</style></head><body><button class="no-p" onclick="window.print()" style="margin-bottom:12px;padding:8px 16px;">🖨️ Imprimir</button><h2>Relatório de Uso por Turma — ' + esc(s.name) + '</h2><table><thead><tr><th>Data</th><th>Turma</th><th>Professor</th><th>Equipamento</th><th>Aulas</th><th>Obs./Pane</th></tr></thead><tbody>' + rows + '</tbody></table></body></html>');
+        w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatório de Uso por Turma</title><style>body{font-family:Arial,sans-serif;padding:24px;}table{width:100%;border-collapse:collapse;font-size:12px;}th,td{border:1px solid #cbd5e1;padding:6px;text-align:left;}@media print{.no-p{display:none;}}</style></head><body><button class="no-p" onclick="window.print()" style="margin-bottom:12px;padding:8px 16px;">🖨️ Imprimir</button><h2>Relatório de Uso por Turma — ' + esc(s.name) + '</h2><p>Turma: <strong>' + esc(clsLabel) + '</strong> • Total: ' + list.length + ' registro(s) • Data: ' + today() + '</p><table><thead><tr><th>Data</th><th>Turma</th><th>Professor</th><th>Equipamento</th><th>Aulas</th><th>Obs./Pane</th></tr></thead><tbody>' + rows + '</tbody></table></body></html>');
         w.document.close();
       };
 
@@ -1949,6 +2038,8 @@
       document.getElementById('stuClassSel').addEventListener('change', renderClasses);
       document.getElementById('cardsClassSel').addEventListener('change', renderCards);
       document.getElementById('labelFormat').addEventListener('change', renderLabels);
+      document.getElementById('repEquipStatus').addEventListener('change', renderReports);
+      document.getElementById('repClassFilter').addEventListener('change', renderReports);
 
       document.addEventListener('change', function (e) {
         var stSel = e.target.closest('[data-eq-st]');
