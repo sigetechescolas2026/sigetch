@@ -979,8 +979,8 @@
       var pendingPhoto = null;
       var selectedLabelIds = new Set();
       var SP_CREST_FALLBACK = "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'%3E%3Crect width='120' height='140' rx='10' fill='%23ffffff'/%3E%3Cpath d='M20 18h80v58c0 30-22 46-40 52-18-6-40-22-40-52V18z' fill='%23b91c1c' stroke='%230f172a' stroke-width='4'/%3E%3Cpath d='M24 22h72v52c0 27-20 41-36 47-16-6-36-20-36-47V22z' fill='none' stroke='%23facc15' stroke-width='2.5'/%3E%3Ctext x='60' y='54' font-family='Arial,sans-serif' font-size='26' font-weight='900' fill='%23ffffff' text-anchor='middle'%3ESP%3C/text%3E%3Cline x1='32' y1='64' x2='88' y2='64' stroke='%23facc15' stroke-width='3'/%3E%3Ctext x='60' y='83' font-family='Arial,sans-serif' font-size='11' font-weight='800' fill='%23facc15' text-anchor='middle'%3ES%C3%83O PAULO%3C/text%3E%3Ctext x='60' y='99' font-family='Arial,sans-serif' font-size='8' font-weight='700' fill='%23ffffff' text-anchor='middle'%3ESEDUC-SP%3C/text%3E%3C/svg%3E";
-      var SEDUC_LOGO = 'seduc-sp.png';
-      var SALA_LOGO = 'sala-do-futuro.png';
+      var SEDUC_LOGO = "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 32'%3E%3Crect width='120' height='32' rx='4' fill='%23b91c1c'/%3E%3Ctext x='60' y='21' font-family='Arial,sans-serif' font-size='13' font-weight='800' fill='%23ffffff' text-anchor='middle'%3ESEDUC-SP%3C/text%3E%3C/svg%3E";
+      var SALA_LOGO = "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 32'%3E%3Crect width='120' height='32' rx='4' fill='%230d4375' stroke='%23facc15' stroke-width='2'/%3E%3Ctext x='60' y='20' font-family='Arial,sans-serif' font-size='11' font-weight='800' fill='%23facc15' text-anchor='middle'%3ESALA DO FUTURO%3C/text%3E%3C/svg%3E";
 
       var ROLE_LABELS = {
         admin: 'Administrador Geral',
@@ -1280,8 +1280,16 @@
           : '<option value="">Nenhum disponível</option>';
         var clsId = populateClassSelect('loanClassSel');
         var cls = (s.classes || []).find(function (c) { return c.id === clsId; });
-        document.getElementById('loanStudentSel').innerHTML = (cls && (cls.students || []).length)
-          ? '<option value="">Uso coletivo</option>' + cls.students.map(function (st) { return '<option value="' + esc(st.id) + '">' + esc(st.name) + ' (' + esc(st.ra) + ')</option>'; }).join('')
+        var activeLoans = (s.loans || []).filter(function (l) { return l.status === 'ativo'; });
+        var busyStudentIds = new Set(activeLoans.map(function (l) { return l.studentId; }).filter(Boolean));
+        var busyStudentNames = new Set(activeLoans.filter(function (l) { return l.studentName && l.studentName !== 'Uso Coletivo'; }).map(function (l) { return l.studentName.trim().toLowerCase(); }));
+        var availStudents = (cls && (cls.students || []).length)
+          ? cls.students.filter(function (st) {
+              return !busyStudentIds.has(st.id) && !busyStudentNames.has(String(st.name || '').trim().toLowerCase());
+            })
+          : [];
+        document.getElementById('loanStudentSel').innerHTML = availStudents.length
+          ? '<option value="">Uso coletivo</option>' + availStudents.map(function (st) { return '<option value="' + esc(st.id) + '">' + esc(st.name) + ' (' + esc(st.ra) + ')</option>'; }).join('')
           : '<option value="">Uso coletivo</option>';
         var list = s.loans || [];
         if (!list.length) { wrap.innerHTML = '<p class="muted">Nenhum empréstimo registrado.</p>'; return; }
@@ -2084,9 +2092,22 @@
         var slots = Array.from(document.querySelectorAll('#loanSlotsBox input:checked')).map(function (c) { return c.value; });
         if (!eq || !cls || !slots.length) { alert('Selecione equipamento, turma e pelo menos uma aula.'); return; }
         var st = (cls.students || []).find(function (x) { return x.id === document.getElementById('loanStudentSel').value; });
+        if (st) {
+          var alreadyHas = (s.loans || []).find(function (l) {
+            return l.status === 'ativo' && (
+              (l.studentId && l.studentId === st.id) ||
+              (l.studentName && l.studentName.trim().toLowerCase() === st.name.trim().toLowerCase())
+            );
+          });
+          if (alreadyHas) {
+            alert('O aluno "' + st.name + '" já está vinculado ao equipamento ' + alreadyHas.equipLabel + '. Faça a devolução antes de entregar outro.');
+            return;
+          }
+        }
         s.loans.unshift({
           id: 'ln_' + Date.now(), equipId: eq.id, equipLabel: buildEquipLabel(eq),
           teacher: document.getElementById('loanTeacherSel').value, className: cls.name,
+          studentId: st ? st.id : '',
           studentName: st ? st.name : 'Uso Coletivo', slots: slots.join(', '),
           date: document.getElementById('loanDate').value, obs: document.getElementById('loanObs').value.trim(), status: 'ativo', incident: ''
         });
@@ -2355,7 +2376,7 @@
           var eNew = avail[0]; eNew.status = 'em_uso';
           s.loans.unshift({
             id: 'ln_' + Date.now(), equipId: eNew.id, equipLabel: buildEquipLabel(eNew),
-            teacher: lnSub.teacher, className: lnSub.className, studentName: lnSub.studentName,
+            teacher: lnSub.teacher, className: lnSub.className, studentId: lnSub.studentId || '', studentName: lnSub.studentName,
             slots: lnSub.slots, date: lnSub.date, obs: 'Substituiu ' + lnSub.equipLabel, status: 'ativo', incident: ''
           });
           logAudit('Substituição: ' + lnSub.equipLabel + ' → #' + eNew.num);
