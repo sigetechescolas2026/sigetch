@@ -655,14 +655,19 @@
           <form id="equipForm" class="form-grid">
             <div class="field" style="max-width:85px;"><label>Nº</label><input type="number" id="eqNum" min="1" placeholder="1" required /></div>
             <div class="field"><label>Equipamento (Tipo)</label>
-              <select id="eqCat"><option>NOTEBOOK</option><option>CHROMEBOOK</option><option>TABLET</option><option>CELULAR</option><option>PROJETOR</option><option>CARRINHO</option></select>
+              <select id="eqCat" onchange="autoToggleChipByCategory()"><option>NOTEBOOK</option><option>CHROMEBOOK</option><option>TABLET</option><option>CELULAR</option><option>PROJETOR</option><option>CARRINHO</option></select>
             </div>
             <div class="field"><label>Marca</label><input type="text" id="eqBrand" placeholder="Ex: Samsung / Positivo" /></div>
             <div class="field"><label>Modelo</label><input type="text" id="eqModel" placeholder="Ex: Galaxy Tab A9" /></div>
             <div class="field"><label>Nº Série (S/N)</label><input type="text" id="eqSerial" placeholder="Ex: SN000123" /></div>
-            <div class="field"><label>IMEI</label><input type="text" id="eqImei" placeholder="Ex: 350000000000000" /></div>
-            <div class="field"><label>ICCID</label><input type="text" id="eqIccid" placeholder="Chip ICCID" /></div>
-            <div class="field"><label>Linha</label><input type="text" id="eqLine" placeholder="Ex: (11) 90000-0000" /></div>
+            <div class="field" style="max-width:130px;justify-content:center;">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin-top:16px;">
+                <input type="checkbox" id="eqHasChip" onchange="toggleChipFields()" /> Com chip?
+              </label>
+            </div>
+            <div class="field chip-field hidden"><label>IMEI</label><input type="text" id="eqImei" placeholder="Ex: 350000000000000" /></div>
+            <div class="field chip-field hidden"><label>ICCID</label><input type="text" id="eqIccid" placeholder="Chip ICCID" /></div>
+            <div class="field chip-field hidden"><label>Linha</label><input type="text" id="eqLine" placeholder="Ex: (11) 90000-0000" /></div>
             <div class="field"><label>Patrimônio</label><input type="text" id="eqPat" placeholder="Ex: 123456" /></div>
             <div class="field"><label>Departamento</label><input type="text" id="eqDept" placeholder="Ex: Sala de Informática" /></div>
             <button type="submit" class="btn btn-primary">+ Cadastrar</button>
@@ -1841,6 +1846,31 @@
         save(); e.target.reset(); renderUsers(); populateTeacherSelect('bkTeacher'); populateTeacherSelect('loanTeacherSel');
       });
 
+      
+      window.toggleChipFields = function () {
+        var hasChip = document.getElementById('eqHasChip') && document.getElementById('eqHasChip').checked;
+        document.querySelectorAll('.chip-field').forEach(function (el) {
+          el.classList.toggle('hidden', !hasChip);
+        });
+        if (!hasChip) {
+          var i = document.getElementById('eqImei'); if (i) i.value = '';
+          var c = document.getElementById('eqIccid'); if (c) c.value = '';
+          var l = document.getElementById('eqLine'); if (l) l.value = '';
+        }
+      };
+
+      window.autoToggleChipByCategory = function () {
+        var cat = (document.getElementById('eqCat').value || '').toUpperCase();
+        var chk = document.getElementById('eqHasChip');
+        if (!chk) return;
+        if (cat.indexOf('CELULAR') !== -1 || cat.indexOf('SMARTPHONE') !== -1) {
+          chk.checked = true;
+        } else {
+          chk.checked = false;
+        }
+        window.toggleChipFields();
+      };
+
       document.getElementById('equipForm').addEventListener('submit', function (e) {
         e.preventDefault();
         var s = getSchool(); if (!s) { alert('Cadastre uma escola primeiro.'); return; }
@@ -1858,12 +1888,15 @@
           id: 'eq_' + Date.now(), num: Number(document.getElementById('eqNum').value || 1),
           category: document.getElementById('eqCat').value, brand: document.getElementById('eqBrand').value.trim(),
           model: document.getElementById('eqModel').value.trim(), serial: document.getElementById('eqSerial').value.trim(),
-          imei: document.getElementById('eqImei').value.trim(), iccid: document.getElementById('eqIccid').value.trim(),
-          line: document.getElementById('eqLine').value.trim(), patrimony: document.getElementById('eqPat').value.trim(),
+          hasChip: !!(document.getElementById('eqHasChip') && document.getElementById('eqHasChip').checked),
+          imei: (document.getElementById('eqHasChip') && document.getElementById('eqHasChip').checked) ? document.getElementById('eqImei').value.trim() : '',
+          iccid: (document.getElementById('eqHasChip') && document.getElementById('eqHasChip').checked) ? document.getElementById('eqIccid').value.trim() : '',
+          line: (document.getElementById('eqHasChip') && document.getElementById('eqHasChip').checked) ? document.getElementById('eqLine').value.trim() : '',
+          patrimony: document.getElementById('eqPat').value.trim(),
           dept: document.getElementById('eqDept').value.trim(), status: 'disponivel'
         });
         logAudit('Equipamento cadastrado: #' + document.getElementById('eqNum').value);
-        save(); e.target.reset(); refreshAll();
+        save(); e.target.reset(); window.toggleChipFields(); refreshAll();
       });
 
       document.getElementById('importEquipFile').addEventListener('change', function (e) {
@@ -1928,9 +1961,17 @@
               var marca = pick(row, ['MARCA', 'FABRICANTE']);
               var modelo = pick(row, ['MODELO', 'DESC', 'DESCRICAO']);
               var serial = expandScientific(pick(row, ['N SERIE', 'NO SERIE', 'NUM SERIE', 'NUMERO DE SERIE', 'SERIE', 'SN', 'S/N']));
-              var imei = expandScientific(pick(row, ['IMEI']));
-              var iccid = expandScientific(pick(row, ['ICCID', 'CHIP']));
-              var linha = expandScientific(pick(row, ['LINHA', 'TELEFONE', 'CELULAR']));
+              var imeiRaw = expandScientific(pick(row, ['IMEI']));
+              var iccidRaw = expandScientific(pick(row, ['ICCID', 'CHIP']));
+              var linhaRaw = expandScientific(pick(row, ['LINHA', 'TELEFONE', 'CELULAR']));
+              var comChipCol = pick(row, ['COM CHIP', 'POSSUI CHIP', 'CHIP SIM']).toUpperCase();
+              var tipoUpper = (tipo || '').toUpperCase();
+              var isChipEquip = (iccidRaw !== '') || (linhaRaw !== '') ||
+                (tipoUpper.indexOf('CELULAR') !== -1) || (tipoUpper.indexOf('SMARTPHONE') !== -1) ||
+                (comChipCol === 'SIM' || comChipCol === 'S' || comChipCol === 'TRUE' || comChipCol === '1');
+              var imei = isChipEquip ? imeiRaw : '';
+              var iccid = isChipEquip ? iccidRaw : '';
+              var linha = isChipEquip ? linhaRaw : '';
               var pat = expandScientific(pick(row, ['PATRIMONIO', 'PATR', 'TOMBAMENTO']));
               var num = pick(row, ['N', 'NO', 'NUM', 'NUMERO', 'ID']);
               var statusRaw = pick(row, ['STATUS', 'SITUACAO']).toLowerCase();
