@@ -367,17 +367,18 @@
     .cr80-stu-line { font-size: 8.2px; color: #e2e8f0; }
     .cr80-stu-line strong { color: #ffffff; }
     .cr80-qr-box {
-      width: 62px;
-      height: 62px;
+      width: 74px;
+      height: 74px;
       background: #ffffff;
-      border-radius: 5px;
-      padding: 2.5px;
+      border-radius: 8px;
+      padding: 4px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
     }
-    .cr80-qr-box img { width: 57px; height: 57px; display: block; }
+    .cr80-qr-box img { width: 66px; height: 66px; display: block; }
     .cr80-back-head {
       display: flex;
       align-items: center;
@@ -999,11 +1000,18 @@
       function cellToExactString(cell) {
         if (!cell) return '';
         if (cell.t === 's') return cleanTextValue(cell.v);
+        // Prefer cell.w ONLY when it is not in scientific notation
+        if (cell.w != null) {
+          var wStr = String(cell.w).trim();
+          if (wStr !== '' && !/[eE][+-]?\d+$/.test(wStr)) return cleanTextValue(wStr);
+        }
         if (cell.t === 'n' && typeof cell.v === 'number') {
-          if (Number.isInteger(cell.v)) {
+          if (Math.abs(cell.v) >= 1e6 && Number.isInteger(cell.v)) {
+            try { return BigInt(cell.v).toString(); } catch (e) {}
             return expandScientific(cell.v.toLocaleString('fullwide', { useGrouping: false }));
           }
-          return expandScientific(String(cell.v));
+          if (Number.isInteger(cell.v)) return String(cell.v);
+          return expandScientific(cell.v.toFixed(0));
         }
         if (cell.w != null && String(cell.w).trim() !== '') return expandScientific(cell.w);
         if (cell.v != null) return expandScientific(cell.v);
@@ -1431,7 +1439,7 @@
           '<div class="cr80-side-wrap">' + (isPrint ? '' : '<div class="cr80-label-title">FRENTE</div><div class="cr80-label-sub">Frente da Carteirinha</div>') +
           '<div class="cr80-final">' +
             '<div class="cr80-final-head"><div class="cr80-final-school"><img src="' + crest + '" onerror="this.style.display=\'none\'" alt="Brasão"><div style="min-width:0;"><div class="cr80-school-name">' + esc(s.name) + '</div><div class="cr80-school-sub">IDENTIFICAÇÃO ESTUDANTIL • CIE: ' + esc(s.cie || '-') + ' • ' + yr + '</div></div></div>' + actionsHtml + '</div>' +
-            '<div class="cr80-final-body"><div class="cr80-photo-box">' + ph + photoOverlay + '</div><div class="cr80-stu-info"><div class="cr80-stu-name">' + esc(st.name) + '</div><div class="cr80-stu-line"><strong>Turma:</strong> ' + esc(cls.name) + ' - ' + esc(cls.period || 'Manhã') + '</div><div class="cr80-stu-line"><strong>RA:</strong> ' + esc(st.ra) + '</div>' + (stEmail ? '<div class="cr80-stu-line" style="font-size:8px;font-weight:600;word-break:break-all;margin-top:2px;color:#f8fafc;">' + esc(stEmail) + '</div>' : '') + (stEmail2 ? '<div class="cr80-stu-line" style="font-size:8px;font-weight:600;word-break:break-all;margin-top:1px;color:#facc15;">' + esc(stEmail2) + '</div>' : '') + '</div><div class="cr80-qr-box"><img src="' + qr + '" alt="QR"></div></div>' +
+            '<div class="cr80-final-body"><div class="cr80-photo-box">' + ph + photoOverlay + '</div><div class="cr80-stu-info"><div class="cr80-stu-name">' + esc(st.name) + '</div><div class="cr80-stu-line"><strong style="color:#facc15;">Turma:</strong> ' + esc(cls.name) + ' - ' + esc(cls.period || 'Manhã') + ' • <strong style="color:#facc15;">Nº:</strong> ' + (idx + 1) + '</div><div class="cr80-stu-line"><strong style="color:#facc15;">RA:</strong> ' + esc(st.ra) + '</div>' + (stEmail ? '<div class="cr80-stu-line" style="font-size:6.4px;line-height:1.15;word-break:break-all;overflow-wrap:anywhere;margin-top:1.5px;color:#f8fafc;"><strong style="color:#facc15;">Google:</strong> ' + esc(stEmail) + '</div>' : '') + (stEmail2 ? '<div class="cr80-stu-line" style="font-size:6.4px;line-height:1.15;word-break:break-all;overflow-wrap:anywhere;margin-top:1px;color:#f8fafc;"><strong style="color:#facc15;">Microsoft:</strong> ' + esc(stEmail2) + '</div>' : '') + '</div><div class="cr80-qr-box"><img src="' + qr + '" alt="QR"></div></div>' +
             footerHtml + '</div></div>';
         var back =
           '<div class="cr80-side-wrap">' + (isPrint ? '' : '<div class="cr80-label-title">VERSO</div><div class="cr80-label-sub">Verso da Carteirinha</div>') +
@@ -1679,13 +1687,83 @@
         var s = getSchool(); if (!s) return;
         var clsSel = document.getElementById('repClassFilter');
         var clsVal = clsSel ? clsSel.value : 'all';
-        var clsLabel = clsSel ? clsSel.options[clsSel.selectedIndex].text : 'Todas as Turmas';
+        var clsLabel = clsSel ? clsSel.options[clsSel.selectedIndex].text : 'Todas';
         var list = (s.loans || []).filter(function (l) { return clsVal === 'all' || l.className === clsVal; });
-        var w = window.open('', '_blank', 'width=960,height=740'); if (!w) return;
-        var rows = list.map(function (l) {
-          return '<tr><td>' + esc(l.date) + '</td><td>' + esc(l.className) + '</td><td>' + esc(l.teacher || '-') + '</td><td>' + esc(l.equipLabel) + '</td><td>' + esc(l.slots || l.slot) + '</td><td>' + esc(l.obs || l.incident || '-') + '</td></tr>';
+        var totalStudents = 0;
+        (s.classes || []).forEach(function (c) {
+          if (clsVal === 'all' || c.name === clsVal) totalStudents += (c.students || []).length;
+        });
+        var emUso = list.filter(function (l) { return l.status === 'ativo'; }).length;
+        var devolvidos = list.length - emUso;
+        var nowStr = new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        var teacherName = list.length && list[0].teacher ? list[0].teacher : (state.session ? state.session.name : 'Professor / Responsável');
+        var slotsSet = [];
+        list.forEach(function (l) {
+          String(l.slots || l.slot || '').split(',').forEach(function (sl) {
+            var t = sl.trim();
+            if (t && slotsSet.indexOf(t) === -1) slotsSet.push(t);
+          });
+        });
+        var rows = list.map(function (l, i) {
+          var eq = (s.equipments || []).find(function (e) { return e.id === l.equipId; });
+          var eqTipo = eq ? (eq.category || 'Equip.') : (l.equipLabel || '-');
+          var eqMarca = eq ? (eq.brand || '-') : '';
+          var eqNumSn = eq ? ('Nº ' + String(eq.num).padStart(2, '0') + (eq.serial ? '<br>SN: ' + esc(eq.serial) : '') + (eq.imei ? '<br>IMEI: ' + esc(expandScientific(eq.imei)) : '')) : '-';
+          var stBadge = l.status === 'ativo'
+            ? '<span style="background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:4px;font-weight:700;font-size:9px;">EM USO</span>'
+            : '<span style="background:#dcfce7;color:#166534;padding:2px 6px;border-radius:4px;font-weight:700;font-size:9px;">DEVOLVIDO</span>';
+          var retStr = 'Ret: ' + esc(l.date || '-');
+          var devStr = l.status === 'ativo' ? '<br>Dev: -' : '<br>Dev: ' + esc(l.returnedAt || l.date || '-');
+          return '<tr>' +
+            '<td style="text-align:center;">' + (i + 1) + '</td>' +
+            '<td><strong>' + esc(l.studentName || 'Uso Coletivo') + '</strong></td>' +
+            '<td>' + esc(l.className || '-') + '<br><small>' + esc(l.slots || l.slot || '-') + '</small></td>' +
+            '<td><strong>' + esc(eqTipo) + '</strong><br><small>' + esc(eqMarca) + '</small></td>' +
+            '<td style="font-size:10px;white-space:nowrap;">' + eqNumSn + '</td>' +
+            '<td style="font-size:10px;white-space:nowrap;">' + retStr + devStr + '</td>' +
+            '<td style="text-align:center;">' + stBadge + '</td>' +
+            '<td style="min-width:85px;"></td>' +
+            '</tr>';
         }).join('');
-        w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatório de Uso por Turma</title><style>body{font-family:Arial,sans-serif;padding:24px;}table{width:100%;border-collapse:collapse;font-size:12px;}th,td{border:1px solid #cbd5e1;padding:6px;text-align:left;}@media print{.no-p{display:none;}}</style></head><body><button class="no-p" onclick="window.print()" style="margin-bottom:12px;padding:8px 16px;">🖨️ Imprimir</button><h2>Relatório de Uso por Turma — ' + esc(s.name) + '</h2><p>Turma: <strong>' + esc(clsLabel) + '</strong> • Total: ' + list.length + ' registro(s) • Data: ' + today() + '</p><table><thead><tr><th>Data</th><th>Turma</th><th>Professor</th><th>Equipamento</th><th>Aulas</th><th>Obs./Pane</th></tr></thead><tbody>' + rows + '</tbody></table></body></html>');
+        var w = window.open('', '_blank', 'width=1024,height=780'); if (!w) return;
+        w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>SIGETECH_Relatorio_' + today() + '</title>' +
+          '<style>' +
+          '@page{size:A4 portrait;margin:12mm;}' +
+          'body{font-family:Arial,sans-serif;color:#0f172a;margin:0;padding:12px;}' +
+          '.hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f2438;padding-bottom:8px;margin-bottom:10px;}' +
+          '.brand{font-size:18px;font-weight:900;color:#0f2438;letter-spacing:0.5px;}' +
+          '.sub{font-size:9px;color:#475569;text-transform:uppercase;}' +
+          '.title{font-size:13px;font-weight:800;text-align:right;color:#0f2438;}' +
+          '.meta{display:flex;justify-content:space-between;font-size:10px;color:#334155;margin-bottom:10px;background:#f8fafc;padding:6px 8px;border:1px solid #cbd5e1;border-radius:4px;}' +
+          '.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}' +
+          '.kpi{border:1px solid #cbd5e1;border-radius:6px;padding:7px;text-align:center;background:#fff;}' +
+          '.kpi .lbl{font-size:8.5px;color:#64748b;font-weight:700;text-transform:uppercase;}' +
+          '.kpi .val{font-size:17px;font-weight:900;color:#0f2438;margin-top:2px;}' +
+          'table{width:100%;border-collapse:collapse;font-size:10.5px;}' +
+          'th{background:#0f2438;color:#fff;padding:6px 5px;font-size:9px;text-transform:uppercase;text-align:left;border:1px solid #0f2438;}' +
+          'td{border:1px solid #cbd5e1;padding:6px 5px;vertical-align:middle;}' +
+          '.obs{margin-top:12px;border:1px solid #cbd5e1;border-radius:4px;padding:8px;min-height:46px;font-size:10px;}' +
+          '.sig{margin-top:34px;text-align:center;font-size:10.5px;}' +
+          '.sig-line{width:280px;border-top:1px solid #0f172a;margin:0 auto 4px;}' +
+          '.foot{margin-top:16px;font-size:8.5px;color:#64748b;text-align:center;border-top:1px solid #e2e8f0;padding-top:6px;}' +
+          '@media print{.no-p{display:none;}}' +
+          '</style></head><body>' +
+          '<button class="no-p" onclick="window.print()" style="margin-bottom:12px;padding:8px 16px;background:#0f2438;color:#fff;border:none;border-radius:6px;cursor:pointer;">🖨️ Imprimir / Salvar PDF</button>' +
+          '<div class="hdr"><div><div class="brand">SIGETECH</div><div class="sub">Sistema de Gestão Tecnológica Escolar • ' + esc(s.name) + '</div></div>' +
+          '<div><div class="title">Relatório de Empréstimo e Conferência de Equipamentos</div><div class="sub" style="text-align:right;">Documento: Controle de Sala / Laboratório</div></div></div>' +
+          '<div class="meta"><div><strong>Turma:</strong> ' + esc(clsLabel) + ' &nbsp;|&nbsp; <strong>Aulas:</strong> ' + esc(slotsSet.join(', ') || 'Todas') + '</div><div><strong>Emissão:</strong> ' + nowStr + '</div></div>' +
+          '<div class="kpis">' +
+            '<div class="kpi"><div class="lbl">Alunos Listados</div><div class="val">' + totalStudents + '</div></div>' +
+            '<div class="kpi"><div class="lbl">Total de Registros</div><div class="val">' + list.length + '</div></div>' +
+            '<div class="kpi"><div class="lbl">Em Uso (Pendentes)</div><div class="val" style="color:#d97706;">' + emUso + '</div></div>' +
+            '<div class="kpi"><div class="lbl">Devolvidos</div><div class="val" style="color:#16a34a;">' + devolvidos + '</div></div>' +
+          '</div>' +
+          '<table><thead><tr><th style="text-align:center;width:28px;">Nº</th><th>Aluno / RA</th><th>Turma / Período / Aulas</th><th>Equipamento / Marca</th><th>Nº / SN</th><th>Retirada / Devolução</th><th style="text-align:center;">Status</th><th>Assinatura / Conf.</th></tr></thead>' +
+          '<tbody>' + (rows || '<tr><td colspan="8" style="text-align:center;color:#64748b;">Nenhum registro encontrado.</td></tr>') + '</tbody></table>' +
+          '<div class="obs"><strong>Observações da Aula / Ocorrências:</strong></div>' +
+          '<div class="sig"><div class="sig-line"></div><strong>' + esc(teacherName) + '</strong> — Professor / Responsável</div>' +
+          '<div class="foot">Documento gerado eletronicamente pelo SIGETECH</div>' +
+          '</body></html>');
         w.document.close();
       };
 
