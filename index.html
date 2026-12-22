@@ -107,6 +107,17 @@
     .badge-use { background: #fef3c7; color: #92400e; }
     .badge-err { background: #fee2e2; color: #991b1b; }
 
+    /* ================= RELATÓRIO GERENCIAL ================= */
+    .report-sheet { background: #fff; border: 1px solid var(--sige-border); border-radius: 12px; padding: 20px; margin-top: 14px; }
+    .report-sheet-header { border-bottom: 3px solid var(--sige-navy); padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .report-sheet-header h3 { margin: 0 0 4px; color: var(--sige-navy); font-size: 18px; }
+    .report-sheet-header p { margin: 0; font-size: 12.5px; color: #475569; }
+    .report-kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .report-kpi-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; text-align: center; background: #f8fafc; }
+    .report-kpi-box span { display: block; font-size: 11px; color: #475569; font-weight: 600; }
+    .report-kpi-box strong { display: block; font-size: 20px; color: var(--sige-navy); margin-top: 2px; }
+    .report-section-title { margin: 16px 0 8px; font-size: 14px; color: var(--sige-navy); border-left: 3px solid var(--sige-gold); padding-left: 8px; }
+
     /* ================= CARTEIRINHAS CR80 ================= */
     .cr80-pair { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; margin-top: 12px; }
     .cr80-card { width: 420px; min-height: 256px; border-radius: 14px; overflow: hidden; background: linear-gradient(155deg, #0d3a66 0%, #092b4c 60%, #061d35 100%); color: #fff; box-shadow: 0 12px 24px rgba(6,24,44,0.28); display: flex; flex-direction: column; justify-content: space-between; }
@@ -119,9 +130,20 @@
     .cr80-student-data strong { display: block; font-size: 14px; margin-bottom: 6px; }
     .cr80-student-data span { display: block; font-size: 11px; color: #e2e8f0; line-height: 1.45; }
     .cr80-qr-box { width: 78px; height: 78px; background: #fff; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #0f172a; font-size: 10px; font-weight: 800; }
-    .cr80-back-body { padding: 14px 18px; font-size: 11px; line-height: 1.5; }
     .cr80-footer { background: #06182c; padding: 8px 14px; font-size: 8.5px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
-    @media print { .sidebar, .topbar, .no-print, .loading-overlay { display: none !important; } .content-area { padding: 0; } }
+
+    /* ================= IMPRESSÃO ISOLADA ================= */
+    @media print {
+      body { background: #fff !important; }
+      .sidebar, .topbar, .no-print, .loading-overlay, .auth-overlay { display: none !important; }
+      .content-area { padding: 0 !important; }
+      body.printing-report .app-view { display: none !important; }
+      body.printing-report #view-reports { display: block !important; }
+      body.printing-report #reportsPreviewContainer { display: block !important; }
+      body.printing-report .report-sheet { border: none !important; padding: 0 !important; margin: 0 !important; }
+      body.printing-cards .app-view { display: none !important; }
+      body.printing-cards #view-cards { display: block !important; }
+    }
   </style>
 </head>
 <body>
@@ -137,7 +159,7 @@
       <div class="auth-header-v2">
         <h1>💻 SIGE-Tech</h1>
         <p>Gestão Inteligente de Equipamentos Escolares</p>
-        <span class="auth-pill-badge">GitHub Pages • Todos os Módulos Restaurados</span>
+        <span class="auth-pill-badge">GitHub Pages • Relatórios &amp; Módulos Corrigidos</span>
       </div>
       <div class="auth-body-v2">
         <div id="authFeedback" class="auth-feedback hidden"></div>
@@ -171,7 +193,7 @@
 
   <!-- APP -->
   <div id="appWrapper" class="app-wrapper hidden">
-    <header class="topbar">
+    <header class="topbar no-print">
       <div class="topbar-left">
         <div class="topbar-logo">ST</div>
         <div>
@@ -195,7 +217,7 @@
     </header>
 
     <div class="main-layout">
-      <aside class="sidebar">
+      <aside class="sidebar no-print">
         <input type="search" class="sidebar-search" placeholder="🔍 Buscar módulo..." oninput="filterSidebar(this.value)" />
         <nav class="sidebar-nav" id="sidebarNavList">
           <button type="button" class="nav-item active" data-view="dashboard" onclick="navigateTo('dashboard')">🏠 Painel Geral</button>
@@ -338,11 +360,11 @@
           </div>
         </section>
 
-        <!-- CARTEIRINHAS (RESTAURADO) -->
+        <!-- CARTEIRINHAS -->
         <section id="view-cards" class="app-view hidden">
-          <div class="section-header">
+          <div class="section-header no-print">
             <h2>🪪 Carteirinhas Estudantis (CR80)</h2>
-            <button type="button" class="btn btn-primary btn-sm no-print" onclick="printStudentCards()">🖨️ Imprimir</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="printStudentCards()">🖨️ Imprimir</button>
           </div>
           <div class="card-box no-print" style="margin-bottom:14px;">
             <div class="form-row">
@@ -354,9 +376,9 @@
           <div id="cardsPreviewContainer"></div>
         </section>
 
-        <!-- RELATÓRIOS & PDF (RESTAURADO + BACKUP) -->
+        <!-- RELATÓRIOS & PDF (COM CONTAINER DEDICADO) -->
         <section id="view-reports" class="app-view hidden">
-          <div class="section-header">
+          <div class="section-header no-print">
             <h2>📑 Relatórios &amp; PDF</h2>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-secondary btn-sm" onclick="printCleanManagementReport()">🖨️ Relatório PDF</button>
@@ -365,10 +387,7 @@
               <button type="button" class="btn btn-warning btn-sm" onclick="exportFullReportExcel()">📊 Exportar Excel</button>
             </div>
           </div>
-          <div class="card-box" style="margin-bottom:14px;">
-            <p class="muted-hint">Gere relatórios em PDF, exporte Excel (.xlsx) ou envie o resumo via WhatsApp/E-mail.</p>
-          </div>
-          <div class="card-box">
+          <div class="card-box no-print" style="margin-bottom:14px;">
             <strong style="display:block;margin-bottom:10px;">💾 Backup Local (GitHub Pages)</strong>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-success btn-sm" onclick="exportBackupJSON()">💾 Exportar Backup (.json)</button>
@@ -378,6 +397,8 @@
               </label>
             </div>
           </div>
+          <!-- ÁREA DEDICADA DO RELATÓRIO GERENCIAL -->
+          <div id="reportsPreviewContainer"></div>
         </section>
 
         <!-- AUDITORIA -->
@@ -449,15 +470,8 @@
     }
 
     window.appState = {
-      db: loadDB(),
-      user: null,
-      activeSchoolId: 1,
-      activeSchool: null,
-      equipments: [],
-      classes: [],
-      loans: [],
-      custody: [],
-      audit: []
+      db: loadDB(), user: null, activeSchoolId: 1,
+      activeSchool: null, equipments: [], classes: [], loans: [], custody: [], audit: []
     };
 
     function syncActiveSlice() {
@@ -475,7 +489,6 @@
       window.appState.audit = db.audit || [];
     }
 
-    // Ponte de compatibilidade para service-cards.js e service-reports.js
     window.getSchool = function () {
       syncActiveSlice();
       const sc = window.appState.activeSchool;
@@ -499,7 +512,7 @@
       if (el) el.classList.add('hidden');
     };
 
-    function withLoading(message, fn, delay = 280) {
+    function withLoading(message, fn, delay = 260) {
       window.showLoading(message);
       setTimeout(() => {
         try { fn(); } finally { window.hideLoading(); }
@@ -540,7 +553,7 @@
         window.appState.user = user;
         localStorage.setItem(SESSION_KEY, JSON.stringify(user));
         enterApp();
-      }, 400);
+      }, 360);
       return false;
     }
 
@@ -557,7 +570,7 @@
         saveDB(window.appState.db);
         showAuthFeedback('Cadastro realizado com sucesso! Faça login.', false);
         switchAuthTab('login');
-      }, 360);
+      }, 320);
       return false;
     }
 
@@ -567,7 +580,7 @@
         window.appState.user = null;
         document.getElementById('appWrapper').classList.add('hidden');
         document.getElementById('authOverlay').classList.remove('hidden');
-      }, 260);
+      }, 240);
     }
 
     function enterApp() {
@@ -584,7 +597,7 @@
       withLoading('Atualizando dados...', () => {
         window.appState.db = loadDB();
         renderAll();
-      }, 320);
+      }, 300);
     }
 
     function switchSchool(id) {
@@ -592,7 +605,7 @@
       withLoading('Carregando unidade escolar...', () => {
         window.appState.activeSchoolId = Number(id);
         renderAll();
-      }, 250);
+      }, 240);
     }
 
     function filterSidebar(q) {
@@ -602,12 +615,15 @@
       });
     }
 
+    function showViewInstant(view) {
+      document.querySelectorAll('.app-view').forEach(s => s.classList.toggle('hidden', s.id !== 'view-' + view));
+      document.querySelectorAll('.sidebar-nav .nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+      if (view === 'cards' && typeof window.renderCardsView === 'function') window.renderCardsView();
+      if (view === 'reports') renderManagementReport();
+    }
+
     function navigateTo(view) {
-      withLoading('Abrindo módulo...', () => {
-        document.querySelectorAll('.app-view').forEach(s => s.classList.toggle('hidden', s.id !== 'view-' + view));
-        document.querySelectorAll('.sidebar-nav .nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view));
-        if (view === 'cards' && typeof window.renderCardsView === 'function') window.renderCardsView();
-      }, 200);
+      withLoading('Abrindo módulo...', () => showViewInstant(view), 180);
     }
 
     function renderAll() {
@@ -658,6 +674,75 @@
           schools.map(s => `<tr><td><strong>${s.name}</strong></td><td>${s.cie}</td><td>${s.city || '-'}</td><td>${s.year}</td></tr>`).join('') +
           `</tbody></table>`
         : '<p class="muted-hint">Nenhuma unidade escolar cadastrada ainda.</p>';
+
+      renderManagementReport();
+    }
+
+    function renderManagementReport() {
+      const container = document.getElementById('reportsPreviewContainer');
+      if (!container) return;
+      syncActiveSlice();
+      const sc = window.appState.activeSchool;
+      const eqs = window.appState.equipments;
+      const loans = window.appState.loans;
+      const custody = window.appState.custody;
+      const inUse = eqs.filter(e => e.status === 'em_uso').length;
+      const avail = eqs.filter(e => e.status === 'disponivel').length;
+      const maint = eqs.filter(e => e.status === 'defeito' || e.status === 'manutencao').length;
+
+      container.innerHTML = `
+        <div class="report-sheet">
+          <div class="report-sheet-header">
+            <div>
+              <h3>Relatório Gerencial — ${sc?.name || 'SIGE-Tech'}</h3>
+              <p>CIE: ${sc?.cie || '-'} • ${sc?.city || '-'} • Ano Letivo: ${sc?.year || '2026'}</p>
+            </div>
+            <div style="text-align:right;font-size:11.5px;color:#475569;">
+              <strong>Emitido em:</strong><br/>${new Date().toLocaleString('pt-BR')}
+            </div>
+          </div>
+
+          <div class="report-kpi-row">
+            <div class="report-kpi-box"><span>Total</span><strong>${eqs.length}</strong></div>
+            <div class="report-kpi-box"><span>Em Uso</span><strong>${inUse}</strong></div>
+            <div class="report-kpi-box"><span>Disponíveis</span><strong>${avail}</strong></div>
+            <div class="report-kpi-box"><span>Manut. / Defeito</span><strong>${maint}</strong></div>
+          </div>
+
+          <h4 class="report-section-title">1. Inventário de Equipamentos (${eqs.length})</h4>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>Nº</th><th>Patrimônio</th><th>Categoria</th><th>Marca / Modelo</th><th>Série (S/N)</th><th>Status</th></tr></thead>
+              <tbody>
+                ${eqs.length ? eqs.map(e => `<tr><td>${e.num}</td><td>${e.asset_tag}</td><td>${e.category}</td><td>${e.brand}</td><td>${e.serial}</td><td>${e.status}</td></tr>`).join('')
+                  : '<tr><td colspan="6" class="muted-hint">Nenhum equipamento cadastrado.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+
+          <h4 class="report-section-title">2. Empréstimos em Sala (${loans.length})</h4>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>Equipamento</th><th>Aluno</th><th>Turma</th><th>Aula</th><th>Status</th></tr></thead>
+              <tbody>
+                ${loans.length ? loans.map(l => `<tr><td>${l.equip_label}</td><td>${l.student_name}</td><td>${l.class_name}</td><td>${l.slot}</td><td>${l.returned_at ? 'DEVOLVIDO' : 'EM USO'}</td></tr>`).join('')
+                  : '<tr><td colspan="5" class="muted-hint">Nenhum empréstimo registrado.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+
+          <h4 class="report-section-title">3. Termos de Posse (${custody.length})</h4>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>Equipamento</th><th>Responsável</th><th>Data</th><th>Status</th></tr></thead>
+              <tbody>
+                ${custody.length ? custody.map(c => `<tr><td>${c.equip_label}</td><td>${c.responsible}</td><td>${c.start_date}</td><td>${c.status}</td></tr>`).join('')
+                  : '<tr><td colspan="4" class="muted-hint">Nenhum termo emitido.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
     }
 
     function renderStudentsTable() {
@@ -755,7 +840,6 @@
       withLoading('Registrando movimentação...', () => {
         const code = document.getElementById('loanEquipCode').value.trim();
         const codeLow = code.toLowerCase();
-        // Atualiza status do equipamento automaticamente
         const eq = window.appState.db.equipments.find(item =>
           item.school_id === window.appState.activeSchoolId &&
           (String(item.num).toLowerCase() === codeLow ||
@@ -853,7 +937,7 @@
       reader.readAsText(file);
     }
 
-    /* ================= FALLBACKS RESTAURADOS (CARDS & REPORTS) ================= */
+    /* ================= CARTEIRINHAS & RELATÓRIOS (ISOLADOS) ================= */
     window.uploadCardLogo = window.uploadCardLogo || function (event, side) {
       const file = event.target.files?.[0];
       if (!file) return;
@@ -905,8 +989,26 @@
       `).join('');
     };
 
-    window.printStudentCards = window.printStudentCards || function () { window.print(); };
-    window.printCleanManagementReport = window.printCleanManagementReport || function () { window.print(); };
+    window.printStudentCards = function () {
+      showViewInstant('cards');
+      document.body.classList.remove('printing-report');
+      document.body.classList.add('printing-cards');
+      setTimeout(() => {
+        window.print();
+        document.body.classList.remove('printing-cards');
+      }, 150);
+    };
+
+    window.printCleanManagementReport = function () {
+      showViewInstant('reports');
+      renderManagementReport();
+      document.body.classList.remove('printing-cards');
+      document.body.classList.add('printing-report');
+      setTimeout(() => {
+        window.print();
+        document.body.classList.remove('printing-report');
+      }, 150);
+    };
 
     window.sendReportWhatsApp = window.sendReportWhatsApp || function () {
       const sc = window.appState.activeSchool;
