@@ -948,7 +948,7 @@
       var KEY = 'sigetech_pwa_v4';
       var pendingPhoto = null;
       var selectedLabelIds = new Set();
-      var SP_CREST_FALLBACK = 'brasao-sp.jpg';
+      var SP_CREST_FALLBACK = "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'%3E%3Crect width='120' height='140' rx='10' fill='%23ffffff'/%3E%3Cpath d='M20 18h80v58c0 30-22 46-40 52-18-6-40-22-40-52V18z' fill='%23b91c1c' stroke='%230f172a' stroke-width='4'/%3E%3Cpath d='M24 22h72v52c0 27-20 41-36 47-16-6-36-20-36-47V22z' fill='none' stroke='%23facc15' stroke-width='2.5'/%3E%3Ctext x='60' y='54' font-family='Arial,sans-serif' font-size='26' font-weight='900' fill='%23ffffff' text-anchor='middle'%3ESP%3C/text%3E%3Cline x1='32' y1='64' x2='88' y2='64' stroke='%23facc15' stroke-width='3'/%3E%3Ctext x='60' y='83' font-family='Arial,sans-serif' font-size='11' font-weight='800' fill='%23facc15' text-anchor='middle'%3ES%C3%83O PAULO%3C/text%3E%3Ctext x='60' y='99' font-family='Arial,sans-serif' font-size='8' font-weight='700' fill='%23ffffff' text-anchor='middle'%3ESEDUC-SP%3C/text%3E%3C/svg%3E";
       var SEDUC_LOGO = 'seduc-sp.png';
       var SALA_LOGO = 'sala-do-futuro.png';
 
@@ -1390,7 +1390,8 @@
       function buildCardPair(st, cls, s, isPrint, idx) {
         var yr = new Date().getFullYear();
         var crest = (s && s.crestUrl) ? s.crestUrl : SP_CREST_FALLBACK;
-        var qrPayload = 'NOME: ' + String(st.name || '').trim().toUpperCase() + '\nTURMA: ' + String(cls.name || '').trim() + ' - ' + String(cls.period || '').trim() + '\nRA: ' + String(st.ra || '').trim().toUpperCase();
+        var stEmail = String(st.email || '').trim().toLowerCase();
+        var qrPayload = 'NOME: ' + String(st.name || '').trim().toUpperCase() + '\nTURMA: ' + String(cls.name || '').trim() + ' - ' + String(cls.period || '').trim() + '\nRA: ' + String(st.ra || '').trim().toUpperCase() + (stEmail ? '\nE-MAIL: ' + stEmail : '');
         var qr = qrUrl(qrPayload);
         var ph = st.photo ? '<img src="' + st.photo + '" alt="Foto 3x4">' : 'FOTO<br>3x4';
         var actionsHtml = isPrint ? '' :
@@ -1414,7 +1415,7 @@
           '<div class="cr80-side-wrap">' + (isPrint ? '' : '<div class="cr80-label-title">FRENTE</div><div class="cr80-label-sub">Frente da Carteirinha</div>') +
           '<div class="cr80-final">' +
             '<div class="cr80-final-head"><div class="cr80-final-school"><img src="' + crest + '" onerror="this.style.display=\'none\'" alt="Brasão"><div style="min-width:0;"><div class="cr80-school-name">' + esc(s.name) + '</div><div class="cr80-school-sub">IDENTIFICAÇÃO ESTUDANTIL • CIE: ' + esc(s.cie || '-') + ' • ' + yr + '</div></div></div>' + actionsHtml + '</div>' +
-            '<div class="cr80-final-body"><div class="cr80-photo-box">' + ph + photoOverlay + '</div><div class="cr80-stu-info"><div class="cr80-stu-name">' + esc(st.name) + '</div><div class="cr80-stu-line"><strong>Turma:</strong> ' + esc(cls.name) + ' - ' + esc(cls.period || 'Manhã') + '</div><div class="cr80-stu-line"><strong>RA:</strong> ' + esc(st.ra) + '</div></div><div class="cr80-qr-box"><img src="' + qr + '" alt="QR"></div></div>' +
+            '<div class="cr80-final-body"><div class="cr80-photo-box">' + ph + photoOverlay + '</div><div class="cr80-stu-info"><div class="cr80-stu-name">' + esc(st.name) + '</div><div class="cr80-stu-line"><strong>Turma:</strong> ' + esc(cls.name) + ' - ' + esc(cls.period || 'Manhã') + '</div><div class="cr80-stu-line"><strong>RA:</strong> ' + esc(st.ra) + '</div>' + (stEmail ? '<div class="cr80-stu-line" style="font-size:6.8px;word-break:break-all;margin-top:2px;"><strong>E-mail:</strong> ' + esc(stEmail) + '</div>' : '') + '</div><div class="cr80-qr-box"><img src="' + qr + '" alt="QR"></div></div>' +
             footerHtml + '</div></div>';
         var back =
           '<div class="cr80-side-wrap">' + (isPrint ? '' : '<div class="cr80-label-title">VERSO</div><div class="cr80-label-sub">Verso da Carteirinha</div>') +
@@ -1987,7 +1988,7 @@
                 else if (colRa === -1 && hTxt === 'RA') colRa = C;
                 else if (colDig === -1 && (hTxt.indexOf('DIG') !== -1)) colDig = C;
                 else if (colUf === -1 && hTxt === 'UF') colUf = C;
-                else if (colEmail === -1 && hTxt.indexOf('MAIL') !== -1) colEmail = C;
+                else if (colEmail === -1 && (hTxt.indexOf('MAIL') !== -1 || hTxt.indexOf('GOOGLE') !== -1 || hTxt.indexOf('MICROSOFT') !== -1 || hTxt.indexOf('SEDUC') !== -1 || hTxt.indexOf('CORREIO') !== -1)) colEmail = C;
                 else if (colSit === -1 && hTxt.indexOf('SITUA') !== -1) colSit = C;
               }
               var hasHeader = (colNome !== -1 || colRa !== -1);
@@ -2326,6 +2327,7 @@
         s.crestUrl = SP_CREST_FALLBACK;
         logAudit('Brasão oficial SP aplicado à escola ' + s.name);
         save(); refreshAll();
+        alert('Brasão Oficial SP aplicado à escola "' + s.name + '"!');
       };
 
       window.removeActiveSchoolCrest = function () {
