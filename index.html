@@ -973,39 +973,38 @@
           .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       }
 
-      function expandScientific(val) {
-        var s = String(val == null ? '' : val).trim();
-        if (!s) return '';
-        // Match scientific notation like 3.50000000000001E+14 or 3,5e+14 or 8.955E+19
-        var m = s.match(/^([+-]?)(\d+)(?:[.,](\d+))?[eE]([+-]?\d+)$/);
-        if (!m) return s;
-        var sign = m[1] === '-' ? '-' : '';
-        var intPart = m[2];
-        var fracPart = m[3] || '';
-        var exp = parseInt(m[4], 10);
-        if (isNaN(exp) || exp > 100 || exp < -100) return s;
-        var digits = intPart + fracPart;
-        var decPos = intPart.length + exp;
-        if (decPos >= digits.length) {
-          return sign + digits + '0'.repeat(decPos - digits.length);
-        } else if (decPos <= 0) {
-          return sign + '0.' + '0'.repeat(-decPos) + digits;
-        } else {
-          return sign + digits.slice(0, decPos) + '.' + digits.slice(decPos);
-        }
+      // Lê o valor da célula como TEXTO exato, preservando zeros à esquerda e sem acrescentar zeros artificiais
+      function cleanTextValue(val) {
+        if (val == null) return '';
+        var s = String(val).trim();
+        // Remove wrapper de texto do Excel como ="0012345" ou apóstrofo inicial '0012345
+        if (/^=".*"$/.test(s)) s = s.slice(2, -1);
+        else if (s.charAt(0) === "'") s = s.slice(1);
+        return s.trim();
       }
 
-      // Converte qualquer célula da planilha (XLSX/CSV) em string sem notação científica
+      function expandScientific(val) {
+        return cleanTextValue(val);
+      }
+
       function cellToExactString(cell) {
         if (!cell) return '';
-        if (cell.t === 'n' && typeof cell.v === 'number') {
-          if (Math.abs(cell.v) >= 1e6 || (cell.w && /[eE][+-]?\d+/.test(cell.w))) {
-            return expandScientific(cell.v.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 20 }));
-          }
-          return String(cell.v);
-        }
-        var raw = cell.w != null ? String(cell.w) : (cell.v != null ? String(cell.v) : '');
-        return expandScientific(raw);
+        if (cell.t === 's') return cleanTextValue(cell.v);
+        if (cell.w != null && String(cell.w).trim() !== '') return cleanTextValue(cell.w);
+        if (cell.v != null) return cleanTextValue(cell.v);
+        return '';
+      }
+
+      // Formata RA no padrão texto: zeros à esquerda, dígito e UF (SP)
+      function formatRaSP(rawRa, rawDigit, rawUf) {
+        var r = cleanTextValue(rawRa);
+        var d = cleanTextValue(rawDigit);
+        var uf = cleanTextValue(rawUf) || 'SP';
+        if (!r) return '';
+        // Se já contiver barra ou hífen com UF (ex: 000114816877-9 / SP), apenas normaliza
+        if (r.indexOf('/') !== -1) return r.toUpperCase();
+        if (d) return (r + '-' + d + ' / ' + uf).toUpperCase();
+        return (r + ' / ' + uf).toUpperCase();
       }
 
       function today() {
@@ -1025,7 +1024,8 @@
       }
 
       function buildEquipShortLabel(eq) {
-        var parts = ['#' + String(eq.num).padStart(2, '0') + ' ' + (eq.category || 'EQUIP.')];
+        var parts = ['#' + String(eq.num).padStart(2, '0')];
+        if (eq.brand) parts.push(eq.brand);
         if (eq.model) parts.push(eq.model);
         return parts.join(' ');
       }
@@ -1390,7 +1390,6 @@
       function buildCardPair(st, cls, s, isPrint, idx) {
         var yr = new Date().getFullYear();
         var crest = (s && s.crestUrl) ? s.crestUrl : SP_CREST_FALLBACK;
-        var numAluno = (typeof idx === 'number') ? (idx + 1) : '-';
         var qrPayload = 'NOME: ' + String(st.name || '').trim().toUpperCase() + '\nTURMA: ' + String(cls.name || '').trim() + ' - ' + String(cls.period || '').trim() + '\nRA: ' + String(st.ra || '').trim().toUpperCase();
         var qr = qrUrl(qrPayload);
         var ph = st.photo ? '<img src="' + st.photo + '" alt="Foto 3x4">' : 'FOTO<br>3x4';
@@ -1778,7 +1777,7 @@
         var r = new FileReader();
         r.onload = function (ev) {
           try {
-            var wb = XLSX.read(ev.target.result, { type: 'array', raw: false, cellText: true, cellNF: false });
+            var wb = XLSX.read(ev.target.result, { type: 'array', raw: true, cellText: true, cellNF: true });
             var sheet = wb.Sheets[wb.SheetNames[0]];
             var rows = XLSX.utils.sheet_to_json(sheet, { defval: '', raw: true }).map(function (r, rowIdx) {
               var out = {};
@@ -1969,21 +1968,47 @@
         var r = new FileReader();
         r.onload = function (ev) {
           try {
-            var wb = XLSX.read(ev.target.result, { type: 'array' });
-            var rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+            var wb = XLSX.read(ev.target.result, { type: 'array', raw: true, cellText: true, cellNF: true });
+            var sheet = wb.Sheets[wb.SheetNames[0]];
+            var range = sheet['!ref'] ? XLSX.utils.decode_range(sheet['!ref']) : null;
             var replaceStu = (document.getElementById('stuReplaceMode') || {}).checked;
             if (replaceStu) cls.students = [];
             var added = 0, skippedInactive = 0;
-            rows.forEach(function (c, i) {
-              var n = String(c[0] || '').trim(), ra = expandScientific(c[1] || ''), em = String(c[2] || '').trim();
-              var sit = String(c[3] || 'ATIVO').trim().toUpperCase();
-              if (!n || !ra || (i === 0 && /nome|aluno/i.test(n))) return;
-              if (sit && sit !== 'ATIVO' && sit !== 'ATIVA' && /INATIV|TRANSF|ABAND|REMANEJ|ENCERR|CANCEL|BAIXA|DESIST/.test(sit)) {
-                skippedInactive++; return;
+            if (range) {
+              function normH(v) {
+                return String(v || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[°º.]/g, '').trim();
               }
-              cls.students.push({ id: 'st_' + Date.now() + '_' + i, name: n, ra: ra.toUpperCase(), email: em, photo: '' });
-              added++;
-            });
+              var hRow = range.s.r;
+              var colNome = -1, colRa = -1, colDig = -1, colUf = -1, colEmail = -1, colSit = -1;
+              for (var C = range.s.c; C <= range.e.c; C++) {
+                var hCell = sheet[XLSX.utils.encode_cell({ r: hRow, c: C })];
+                var hTxt = normH(hCell ? (hCell.w || hCell.v) : '');
+                if (colNome === -1 && (hTxt.indexOf('NOME') !== -1 || hTxt.indexOf('ALUNO') !== -1)) colNome = C;
+                else if (colRa === -1 && hTxt === 'RA') colRa = C;
+                else if (colDig === -1 && (hTxt.indexOf('DIG') !== -1)) colDig = C;
+                else if (colUf === -1 && hTxt === 'UF') colUf = C;
+                else if (colEmail === -1 && hTxt.indexOf('MAIL') !== -1) colEmail = C;
+                else if (colSit === -1 && hTxt.indexOf('SITUA') !== -1) colSit = C;
+              }
+              var hasHeader = (colNome !== -1 || colRa !== -1);
+              if (!hasHeader) { colNome = range.s.c; colRa = range.s.c + 1; colEmail = range.s.c + 2; colSit = range.s.c + 3; }
+              var startR = hasHeader ? hRow + 1 : hRow;
+              for (var R = startR; R <= range.e.r; R++) {
+                var n = cellToExactString(sheet[XLSX.utils.encode_cell({ r: R, c: colNome })]);
+                var raRaw = cellToExactString(sheet[XLSX.utils.encode_cell({ r: R, c: colRa })]);
+                var digRaw = colDig !== -1 ? cellToExactString(sheet[XLSX.utils.encode_cell({ r: R, c: colDig })]) : '';
+                var ufRaw = colUf !== -1 ? cellToExactString(sheet[XLSX.utils.encode_cell({ r: R, c: colUf })]) : 'SP';
+                var em = colEmail !== -1 ? cellToExactString(sheet[XLSX.utils.encode_cell({ r: R, c: colEmail })]) : '';
+                var sit = colSit !== -1 ? cellToExactString(sheet[XLSX.utils.encode_cell({ r: R, c: colSit })]).toUpperCase() : 'ATIVO';
+                var raFormatted = formatRaSP(raRaw, digRaw, ufRaw);
+                if (!n || !raFormatted) continue;
+                if (sit && sit !== 'ATIVO' && sit !== 'ATIVA' && /INATIV|TRANSF|ABAND|REMANEJ|ENCERR|CANCEL|BAIXA|DESIST/.test(sit)) {
+                  skippedInactive++; continue;
+                }
+                cls.students.push({ id: 'st_' + Date.now() + '_' + R, name: n, ra: raFormatted, email: em, photo: '' });
+                added++;
+              }
+            }
             logAudit(added + ' alunos importados em ' + cls.name + (replaceStu ? ' (substituição)' : ''));
             save(); refreshAll();
             alert(added + ' aluno(s) importado(s)!' + (skippedInactive ? ' (' + skippedInactive + ' inativo(s) ignorado(s))' : ''));
@@ -2180,9 +2205,9 @@
       };
 
       window.downloadStudentsTemplate = function () {
-        var csv = 'NOME;RA;EMAIL;SITUACAO\n' +
-                  'MARIA SOUZA;114816877 / SP;maria@al.educacao.sp.gov.br;ATIVO\n' +
-                  'JOAO SILVA;114816878 / SP;joao@al.educacao.sp.gov.br;TRANSFERIDO\n';
+        var csv = 'NOME;RA;DIGITO;UF;EMAIL;SITUACAO\n' +
+                  'MARIA SOUZA;="000114816877";9;SP;maria@al.educacao.sp.gov.br;ATIVO\n' +
+                  'JOAO SILVA;="000114816878";2;SP;joao@al.educacao.sp.gov.br;TRANSFERIDO\n';
         downloadCsv('modelo-turma-sigetech.csv', csv);
       };
 
