@@ -450,22 +450,45 @@
           <p class="muted">Sistema Integrado de Gestão Escolar</p>
         </div>
       </div>
-      <div class="auth-hint">
-        <strong>Acesso Administrador Inicial:</strong><br />
-        Usuário: <code>admin@sige-tech.educacao.local</code><br />
-        Senha forte (8+ dígitos): <code>Admin@2026</code>
-      </div>
+
       <div id="authError" class="auth-error hidden"></div>
       <form id="loginForm">
         <div class="field" style="margin-bottom:10px;">
           <label for="loginUser">1º Usuário (E-mail ou Matrícula)</label>
-          <input type="text" id="loginUser" value="admin@sige-tech.educacao.local" placeholder="Digite seu usuário" required />
+          <input type="text" id="loginUser" placeholder="Digite seu e-mail ou matrícula" autocomplete="username" required />
         </div>
         <div class="field" style="margin-bottom:14px;">
           <label for="loginPassword">2º Senha (mín. 8 dígitos)</label>
-          <input type="password" id="loginPassword" value="Admin@2026" minlength="8" placeholder="Senha forte com 8+ dígitos" required />
+          <input type="password" id="loginPassword" minlength="8" placeholder="Digite sua senha (mín. 8 dígitos)" autocomplete="current-password" required />
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:10px;">Entrar no Sistema</button>
+      </form>
+    </div>
+  </section>
+
+
+  <!-- MODAL: TROCA DE SENHA OBRIGATÓRIA (PRIMEIRO ACESSO / RESET) -->
+  <section id="firstAccessModal" class="auth-wrap hidden" style="position:fixed;inset:0;z-index:9999;">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="icon-app.svg" onerror="this.style.display='none'" alt="SIGE-Tech" />
+        <div>
+          <h1>Primeiro Acesso</h1>
+          <p class="muted">Defina uma nova senha pessoal para continuar</p>
+        </div>
+      </div>
+      <p class="muted" id="faUserInfo" style="margin-bottom:12px;"></p>
+      <div id="faError" class="auth-error hidden"></div>
+      <form id="firstAccessForm">
+        <div class="field" style="margin-bottom:10px;">
+          <label for="faNewPass">Nova Senha (mín. 8 dígitos)</label>
+          <input type="password" id="faNewPass" minlength="8" placeholder="Crie uma senha forte" required />
+        </div>
+        <div class="field" style="margin-bottom:14px;">
+          <label for="faConfirmPass">Confirmar Nova Senha</label>
+          <input type="password" id="faConfirmPass" minlength="8" placeholder="Repita a nova senha" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:10px;">Salvar Nova Senha e Entrar</button>
       </form>
     </div>
   </section>
@@ -1070,7 +1093,7 @@
           session: null,
           activeSchoolId: null,
           users: [
-            { id: 'u_admin', name: 'Admin Geral', login: 'admin@sige-tech.educacao.local', pass: 'Admin@2026', role: 'admin', schoolId: null }
+            { id: 'u_admin', name: 'Admin Geral', login: 'admin@sige-tech.educacao.local', pass: 'Admin@2026', role: 'admin', schoolId: null, mustChangePass: true }
           ],
           schools: [],
           audit: []
@@ -1202,7 +1225,7 @@
         if (!list.length) { wrap.innerHTML = '<p class="muted">Nenhum equipamento cadastrado.</p>'; return; }
         wrap.innerHTML = '<table><thead><tr><th><input type="checkbox" id="chkAllEq" onchange="toggleAllEquipments(this.checked)"></th><th>Nº</th><th>Tipo</th><th>Marca / Modelo</th><th>S/N • IMEI</th><th>Patrimônio</th><th>Depto.</th><th>Status</th><th>Ação</th></tr></thead><tbody>' +
           list.map(function (e) {
-            return '<tr><td><input type="checkbox" class="chk-eq" value="' + esc(e.id) + '"></td><td><strong>#' + String(e.num).padStart(2, '0') + '</strong></td><td>' + esc(e.category) + '</td><td>' + esc(e.brand || '-') + '<br><small class="muted">' + esc(e.model || '') + '</small></td><td style="white-space:nowrap;"><code>' + esc(expandScientific(e.serial) || '-') + '</code>' + (e.imei ? '<br><span style="font-size:11.5px;">IMEI: <strong>' + esc(expandScientific(e.imei)) + '</strong></span>' : '') + '</td><td style="white-space:nowrap;"><strong>' + esc(expandScientific(e.patrimony) || '-') + '</strong></td><td>' + esc(e.dept || '-') + '</td><td>' +
+            return '<tr><td><input type="checkbox" class="chk-eq" value="' + esc(e.id) + '"></td><td><strong>#' + String(e.num).padStart(2, '0') + '</strong></td><td>' + esc(e.category) + '</td><td>' + esc(e.brand || '-') + '<br><small class="muted">' + esc(e.model || '') + '</small></td><td style="white-space:nowrap;"><code>' + esc(expandScientific(e.serial) || '-') + '</code>' + ((function(){ var im = expandScientific(e.imei).replace(/^-+$/, '').trim(); var tp = (e.category || '').toUpperCase(); var noChipType = /NOTEBOOK|CHROMEBOOK|PROJETOR|CARRINHO|DESKTOP|MONITOR|IMPRESSORA/.test(tp); return (im && !noChipType && (e.hasChip !== false)) ? '<br><span style="font-size:11.5px;">IMEI: <strong>' + esc(im) + '</strong></span>' : ''; })()) + '</td><td style="white-space:nowrap;"><strong>' + esc(expandScientific(e.patrimony) || '-') + '</strong></td><td>' + esc(e.dept || '-') + '</td><td>' +
               '<select data-eq-st="' + esc(e.id) + '" style="width:auto;padding:4px;font-size:11.5px;">' +
               '<option value="disponivel"' + (e.status === 'disponivel' ? ' selected' : '') + '>Disponível</option>' +
               '<option value="em_uso"' + (e.status === 'em_uso' ? ' selected' : '') + '>Em Uso</option>' +
@@ -1568,8 +1591,9 @@
         wrap.innerHTML = '<table><thead><tr><th>Nome</th><th>Usuário / E-mail</th><th>Perfil</th><th>Ação</th></tr></thead><tbody>' +
           (state.users || []).map(function (u) {
             return '<tr><td><strong>' + esc(u.name) + '</strong></td><td>' + esc(u.login) + '</td><td><span class="badge b-info">' + esc(ROLE_LABELS[u.role] || u.role) + '</span></td><td>' +
+              '<button class="btn btn-warning btn-sm" data-reset-usr="' + esc(u.id) + '">🔑 Resetar Senha</button> ' +
               (u.id === 'u_admin'
-                ? '<span class="muted">Sistema</span>'
+                ? '<span class="muted" style="margin-left:4px;">Sistema</span>'
                 : '<button class="btn btn-secondary btn-sm" data-edit-usr="' + esc(u.id) + '">✏️ Substituir/Editar</button> ' +
                   '<button class="btn btn-danger btn-sm" data-del-usr="' + esc(u.id) + '">Remover</button>') + '</td></tr>';
           }).join('') + '</tbody></table>';
@@ -1799,6 +1823,13 @@
         var found = (state.users || []).find(function (x) { return x.login.toLowerCase() === u && x.pass === p; });
         if (found) {
           err.classList.add('hidden');
+          if (found.mustChangePass) {
+            window._pendingFirstAccessUserId = found.id;
+            document.getElementById('faUserInfo').textContent = 'Usuário: ' + found.name + ' (' + found.login + ')';
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('firstAccessModal').classList.remove('hidden');
+            return;
+          }
           state.session = { id: found.id, name: found.name, login: found.login, role: found.role };
           logAudit('Login realizado (' + (ROLE_LABELS[found.role] || found.role) + ')');
           save();
@@ -1833,6 +1864,28 @@
         } else { finalize(SP_CREST_FALLBACK); }
       });
 
+      
+      document.getElementById('firstAccessForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var np = document.getElementById('faNewPass').value;
+        var cp = document.getElementById('faConfirmPass').value;
+        var faErr = document.getElementById('faError');
+        if (np.length < 8) { faErr.textContent = 'A nova senha deve ter no mínimo 8 dígitos.'; faErr.classList.remove('hidden'); return; }
+        if (np !== cp) { faErr.textContent = 'As senhas não conferem.'; faErr.classList.remove('hidden'); return; }
+        var u = (state.users || []).find(function (x) { return x.id === window._pendingFirstAccessUserId; });
+        if (!u) return;
+        u.pass = np;
+        u.mustChangePass = false;
+        faErr.classList.add('hidden');
+        state.session = { id: u.id, name: u.name, login: u.login, role: u.role };
+        logAudit('Senha alterada no primeiro acesso: ' + u.name);
+        save();
+        document.getElementById('firstAccessForm').reset();
+        document.getElementById('firstAccessModal').classList.add('hidden');
+        document.getElementById('appScreen').classList.remove('hidden');
+        refreshAll();
+      });
+
       document.getElementById('userForm').addEventListener('submit', function (e) {
         e.preventDefault();
         var pass = document.getElementById('usrPass').value;
@@ -1840,7 +1893,7 @@
         state.users.push({
           id: 'u_' + Date.now(), name: document.getElementById('usrName').value.trim(),
           login: document.getElementById('usrLogin').value.trim().toLowerCase(),
-          role: document.getElementById('usrRole').value, pass: pass
+          role: document.getElementById('usrRole').value, pass: pass, mustChangePass: true
         });
         logAudit('Usuário cadastrado: ' + document.getElementById('usrName').value.trim());
         save(); e.target.reset(); renderUsers(); populateTeacherSelect('bkTeacher'); populateTeacherSelect('loanTeacherSel');
@@ -1966,9 +2019,16 @@
               var linhaRaw = expandScientific(pick(row, ['LINHA', 'TELEFONE', 'CELULAR']));
               var comChipCol = pick(row, ['COM CHIP', 'POSSUI CHIP', 'CHIP SIM']).toUpperCase();
               var tipoUpper = (tipo || '').toUpperCase();
-              var isChipEquip = (iccidRaw !== '') || (linhaRaw !== '') ||
+              var cleanDash = function(v) { return (v === '-' || v === '--' || /^n\/?a$/i.test(v)) ? '' : v; };
+              imeiRaw = cleanDash(imeiRaw);
+              iccidRaw = cleanDash(iccidRaw);
+              linhaRaw = cleanDash(linhaRaw);
+              var isNoChipType = /NOTEBOOK|CHROMEBOOK|PROJETOR|CARRINHO|DESKTOP|MONITOR|IMPRESSORA/.test(tipoUpper);
+              var isChipEquip = !isNoChipType && (
+                (iccidRaw !== '') || (linhaRaw !== '') ||
                 (tipoUpper.indexOf('CELULAR') !== -1) || (tipoUpper.indexOf('SMARTPHONE') !== -1) ||
-                (comChipCol === 'SIM' || comChipCol === 'S' || comChipCol === 'TRUE' || comChipCol === '1');
+                (comChipCol === 'SIM' || comChipCol === 'S' || comChipCol === 'TRUE' || comChipCol === '1')
+              );
               var imei = isChipEquip ? imeiRaw : '';
               var iccid = isChipEquip ? iccidRaw : '';
               var linha = isChipEquip ? linhaRaw : '';
@@ -2242,6 +2302,16 @@
             logAudit('Escola restaurada: ' + archSch.name);
             save(); refreshAll();
           }
+        } else if ((b = e.target.closest('[data-reset-usr]'))) {
+          var usrRs = (state.users || []).find(function (x) { return x.id === b.dataset.resetUsr; });
+          if (!usrRs) return;
+          var newTemp = (prompt('Definir senha temporária (mín. 8 dígitos) para ' + usrRs.name + ':', 'Escola@2026') || '').trim();
+          if (!newTemp || newTemp.length < 8) { alert('A senha temporária deve ter no mínimo 8 dígitos.'); return; }
+          usrRs.pass = newTemp;
+          usrRs.mustChangePass = true;
+          logAudit('Reset de senha realizado para: ' + usrRs.name);
+          save();
+          alert('Senha redefinida para "' + usrRs.name + '". No próximo login será exigida a troca de senha.');
         } else if ((b = e.target.closest('[data-edit-usr]'))) {
           var usrEd = (state.users || []).find(function (x) { return x.id === b.dataset.editUsr; });
           if (!usrEd) return;
