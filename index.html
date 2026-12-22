@@ -367,17 +367,17 @@
     .cr80-stu-line { font-size: 8.2px; color: #e2e8f0; }
     .cr80-stu-line strong { color: #ffffff; }
     .cr80-qr-box {
-      width: 78px;
-      height: 78px;
+      width: 62px;
+      height: 62px;
       background: #ffffff;
-      border-radius: 6px;
-      padding: 3px;
+      border-radius: 5px;
+      padding: 2.5px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .cr80-qr-box img { width: 72px; height: 72px; display: block; }
+    .cr80-qr-box img { width: 57px; height: 57px; display: block; }
     .cr80-back-head {
       display: flex;
       align-items: center;
@@ -732,7 +732,8 @@
           <form id="stuForm" class="form-grid">
             <div class="field"><label>Nome Completo</label><input type="text" id="stuName" placeholder="Ex: Maria Souza" required /></div>
             <div class="field" style="max-width:175px;"><label>RA (com dígito)</label><input type="text" id="stuRa" placeholder="Ex: 114816877 / SP" required /></div>
-            <div class="field"><label>E-mail (opcional)</label><input type="email" id="stuEmail" placeholder="aluno@al.educacao.sp.gov.br" /></div>
+            <div class="field"><label>E-mail Google (opcional)</label><input type="email" id="stuEmail" placeholder="aluno@al.educacao.sp.gov.br" /></div>
+            <div class="field"><label>E-mail Microsoft (opcional)</label><input type="email" id="stuEmail2" placeholder="aluno@aluno.educacao.sp.gov.br" /></div>
             <button type="submit" class="btn btn-primary">+ Adicionar Aluno</button>
           </form>
         </div>
@@ -984,14 +985,28 @@
       }
 
       function expandScientific(val) {
-        return cleanTextValue(val);
+        var s = cleanTextValue(val);
+        if (!s) return '';
+        var m = s.match(/^(\d+)(?:[.,](\d+))?[eE]\+?(\d+)$/);
+        if (m) {
+          var intPart = m[1], fracPart = m[2] || '', exp = parseInt(m[3], 10);
+          if (fracPart.length <= exp) return intPart + fracPart + '0'.repeat(exp - fracPart.length);
+          return intPart + fracPart.slice(0, exp) + '.' + fracPart.slice(exp);
+        }
+        return s;
       }
 
       function cellToExactString(cell) {
         if (!cell) return '';
         if (cell.t === 's') return cleanTextValue(cell.v);
-        if (cell.w != null && String(cell.w).trim() !== '') return cleanTextValue(cell.w);
-        if (cell.v != null) return cleanTextValue(cell.v);
+        if (cell.t === 'n' && typeof cell.v === 'number') {
+          if (Number.isInteger(cell.v)) {
+            return expandScientific(cell.v.toLocaleString('fullwide', { useGrouping: false }));
+          }
+          return expandScientific(String(cell.v));
+        }
+        if (cell.w != null && String(cell.w).trim() !== '') return expandScientific(cell.w);
+        if (cell.v != null) return expandScientific(cell.v);
         return '';
       }
 
@@ -1174,7 +1189,7 @@
         if (!list.length) { wrap.innerHTML = '<p class="muted">Nenhum equipamento cadastrado.</p>'; return; }
         wrap.innerHTML = '<table><thead><tr><th><input type="checkbox" id="chkAllEq" onchange="toggleAllEquipments(this.checked)"></th><th>Nº</th><th>Tipo</th><th>Marca / Modelo</th><th>S/N • IMEI</th><th>Patrimônio</th><th>Depto.</th><th>Status</th><th>Ação</th></tr></thead><tbody>' +
           list.map(function (e) {
-            return '<tr><td><input type="checkbox" class="chk-eq" value="' + esc(e.id) + '"></td><td><strong>#' + String(e.num).padStart(2, '0') + '</strong></td><td>' + esc(e.category) + '</td><td>' + esc(e.brand || '-') + '<br><small class="muted">' + esc(e.model || '') + '</small></td><td><code>' + esc(e.serial || '-') + '</code>' + (e.imei ? '<br><small>IMEI: ' + esc(e.imei) + '</small>' : '') + '</td><td>' + esc(e.patrimony || '-') + '</td><td>' + esc(e.dept || '-') + '</td><td>' +
+            return '<tr><td><input type="checkbox" class="chk-eq" value="' + esc(e.id) + '"></td><td><strong>#' + String(e.num).padStart(2, '0') + '</strong></td><td>' + esc(e.category) + '</td><td>' + esc(e.brand || '-') + '<br><small class="muted">' + esc(e.model || '') + '</small></td><td style="white-space:nowrap;"><code>' + esc(expandScientific(e.serial) || '-') + '</code>' + (e.imei ? '<br><span style="font-size:11.5px;">IMEI: <strong>' + esc(expandScientific(e.imei)) + '</strong></span>' : '') + '</td><td style="white-space:nowrap;"><strong>' + esc(expandScientific(e.patrimony) || '-') + '</strong></td><td>' + esc(e.dept || '-') + '</td><td>' +
               '<select data-eq-st="' + esc(e.id) + '" style="width:auto;padding:4px;font-size:11.5px;">' +
               '<option value="disponivel"' + (e.status === 'disponivel' ? ' selected' : '') + '>Disponível</option>' +
               '<option value="em_uso"' + (e.status === 'em_uso' ? ' selected' : '') + '>Em Uso</option>' +
@@ -1381,9 +1396,9 @@
         var clsId = populateClassSelect('stuClassSel');
         var cls = (s.classes || []).find(function (c) { return c.id === clsId; });
         if (!cls || !(cls.students || []).length) { wrap.innerHTML = '<p class="muted">Nenhum aluno nesta turma.</p>'; return; }
-        wrap.innerHTML = '<table><thead><tr><th>Nº</th><th>Nome</th><th>RA</th><th>E-mail</th><th>Ação</th></tr></thead><tbody>' +
+        wrap.innerHTML = '<table><thead><tr><th>Nº</th><th>Nome</th><th>RA</th><th>E-mails Corporativos</th><th>Ação</th></tr></thead><tbody>' +
           cls.students.map(function (st, i) {
-            return '<tr><td>' + (i + 1) + '</td><td><strong>' + esc(st.name) + '</strong></td><td><code>' + esc(st.ra) + '</code></td><td>' + esc(st.email || '-') + '</td><td><button class="btn btn-danger btn-sm" data-del-st="' + esc(st.id) + '" data-cls="' + esc(cls.id) + '">Remover</button></td></tr>';
+            return '<tr><td>' + (i + 1) + '</td><td><strong>' + esc(st.name) + '</strong></td><td><code>' + esc(st.ra) + '</code></td><td style="font-size:11.5px;line-height:1.3;">' + (st.email ? esc(st.email) : '-') + (st.email2 ? '<br>' + esc(st.email2) : '') + '</td><td><button class="btn btn-danger btn-sm" data-del-st="' + esc(st.id) + '" data-cls="' + esc(cls.id) + '">Remover</button></td></tr>';
           }).join('') + '</tbody></table>';
       }
 
@@ -1391,7 +1406,8 @@
         var yr = new Date().getFullYear();
         var crest = (s && s.crestUrl) ? s.crestUrl : SP_CREST_FALLBACK;
         var stEmail = String(st.email || '').trim().toLowerCase();
-        var qrPayload = 'NOME: ' + String(st.name || '').trim().toUpperCase() + '\nTURMA: ' + String(cls.name || '').trim() + ' - ' + String(cls.period || '').trim() + '\nRA: ' + String(st.ra || '').trim().toUpperCase() + (stEmail ? '\nE-MAIL: ' + stEmail : '');
+        var stEmail2 = String(st.email2 || '').trim().toLowerCase();
+        var qrPayload = 'NOME: ' + String(st.name || '').trim().toUpperCase() + '\nTURMA: ' + String(cls.name || '').trim() + ' - ' + String(cls.period || '').trim() + '\nRA: ' + String(st.ra || '').trim().toUpperCase() + (stEmail ? '\nE-MAIL 1: ' + stEmail : '') + (stEmail2 ? '\nE-MAIL 2: ' + stEmail2 : '');
         var qr = qrUrl(qrPayload);
         var ph = st.photo ? '<img src="' + st.photo + '" alt="Foto 3x4">' : 'FOTO<br>3x4';
         var actionsHtml = isPrint ? '' :
@@ -1415,7 +1431,7 @@
           '<div class="cr80-side-wrap">' + (isPrint ? '' : '<div class="cr80-label-title">FRENTE</div><div class="cr80-label-sub">Frente da Carteirinha</div>') +
           '<div class="cr80-final">' +
             '<div class="cr80-final-head"><div class="cr80-final-school"><img src="' + crest + '" onerror="this.style.display=\'none\'" alt="Brasão"><div style="min-width:0;"><div class="cr80-school-name">' + esc(s.name) + '</div><div class="cr80-school-sub">IDENTIFICAÇÃO ESTUDANTIL • CIE: ' + esc(s.cie || '-') + ' • ' + yr + '</div></div></div>' + actionsHtml + '</div>' +
-            '<div class="cr80-final-body"><div class="cr80-photo-box">' + ph + photoOverlay + '</div><div class="cr80-stu-info"><div class="cr80-stu-name">' + esc(st.name) + '</div><div class="cr80-stu-line"><strong>Turma:</strong> ' + esc(cls.name) + ' - ' + esc(cls.period || 'Manhã') + '</div><div class="cr80-stu-line"><strong>RA:</strong> ' + esc(st.ra) + '</div>' + (stEmail ? '<div class="cr80-stu-line" style="font-size:6.8px;word-break:break-all;margin-top:2px;"><strong>E-mail:</strong> ' + esc(stEmail) + '</div>' : '') + '</div><div class="cr80-qr-box"><img src="' + qr + '" alt="QR"></div></div>' +
+            '<div class="cr80-final-body"><div class="cr80-photo-box">' + ph + photoOverlay + '</div><div class="cr80-stu-info"><div class="cr80-stu-name">' + esc(st.name) + '</div><div class="cr80-stu-line"><strong>Turma:</strong> ' + esc(cls.name) + ' - ' + esc(cls.period || 'Manhã') + '</div><div class="cr80-stu-line"><strong>RA:</strong> ' + esc(st.ra) + '</div>' + (stEmail ? '<div class="cr80-stu-line" style="font-size:8px;font-weight:600;word-break:break-all;margin-top:2px;color:#f8fafc;">' + esc(stEmail) + '</div>' : '') + (stEmail2 ? '<div class="cr80-stu-line" style="font-size:8px;font-weight:600;word-break:break-all;margin-top:1px;color:#facc15;">' + esc(stEmail2) + '</div>' : '') + '</div><div class="cr80-qr-box"><img src="' + qr + '" alt="QR"></div></div>' +
             footerHtml + '</div></div>';
         var back =
           '<div class="cr80-side-wrap">' + (isPrint ? '' : '<div class="cr80-label-title">VERSO</div><div class="cr80-label-sub">Verso da Carteirinha</div>') +
@@ -1957,7 +1973,7 @@
         if (!cls) { alert('Crie uma turma primeiro.'); return; }
         cls.students.push({
           id: 'st_' + Date.now(), name: document.getElementById('stuName').value.trim(),
-          ra: document.getElementById('stuRa').value.trim().toUpperCase(), email: document.getElementById('stuEmail').value.trim().toLowerCase(), photo: ''
+          ra: document.getElementById('stuRa').value.trim().toUpperCase(), email: document.getElementById('stuEmail').value.trim().toLowerCase(), email2: document.getElementById('stuEmail2').value.trim().toLowerCase(), photo: ''
         });
         save(); e.target.reset(); refreshAll();
       });
@@ -1980,7 +1996,7 @@
                 return String(v || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[°º.]/g, '').trim();
               }
               var hRow = range.s.r;
-              var colNome = -1, colRa = -1, colDig = -1, colUf = -1, colEmail = -1, colSit = -1;
+              var colNome = -1, colRa = -1, colDig = -1, colUf = -1, colEmail = -1, colEmail2 = -1, colSit = -1;
               for (var C = range.s.c; C <= range.e.c; C++) {
                 var hCell = sheet[XLSX.utils.encode_cell({ r: hRow, c: C })];
                 var hTxt = normH(hCell ? (hCell.w || hCell.v) : '');
@@ -1988,7 +2004,7 @@
                 else if (colRa === -1 && hTxt === 'RA') colRa = C;
                 else if (colDig === -1 && (hTxt.indexOf('DIG') !== -1)) colDig = C;
                 else if (colUf === -1 && hTxt === 'UF') colUf = C;
-                else if (colEmail === -1 && (hTxt.indexOf('MAIL') !== -1 || hTxt.indexOf('GOOGLE') !== -1 || hTxt.indexOf('MICROSOFT') !== -1 || hTxt.indexOf('SEDUC') !== -1 || hTxt.indexOf('CORREIO') !== -1)) colEmail = C;
+                else if (hTxt.indexOf('MAIL') !== -1 || hTxt.indexOf('GOOGLE') !== -1 || hTxt.indexOf('MICROSOFT') !== -1 || hTxt.indexOf('SEDUC') !== -1 || hTxt.indexOf('CORREIO') !== -1) { if (colEmail === -1) colEmail = C; else if (colEmail2 === -1) colEmail2 = C; }
                 else if (colSit === -1 && hTxt.indexOf('SITUA') !== -1) colSit = C;
               }
               var hasHeader = (colNome !== -1 || colRa !== -1);
@@ -2000,13 +2016,14 @@
                 var digRaw = colDig !== -1 ? cellToExactString(sheet[XLSX.utils.encode_cell({ r: R, c: colDig })]) : '';
                 var ufRaw = colUf !== -1 ? cellToExactString(sheet[XLSX.utils.encode_cell({ r: R, c: colUf })]) : 'SP';
                 var em = colEmail !== -1 ? cellToExactString(sheet[XLSX.utils.encode_cell({ r: R, c: colEmail })]) : '';
+                var em2 = colEmail2 !== -1 ? cellToExactString(sheet[XLSX.utils.encode_cell({ r: R, c: colEmail2 })]) : '';
                 var sit = colSit !== -1 ? cellToExactString(sheet[XLSX.utils.encode_cell({ r: R, c: colSit })]).toUpperCase() : 'ATIVO';
                 var raFormatted = formatRaSP(raRaw, digRaw, ufRaw);
                 if (!n || !raFormatted) continue;
                 if (sit && sit !== 'ATIVO' && sit !== 'ATIVA' && /INATIV|TRANSF|ABAND|REMANEJ|ENCERR|CANCEL|BAIXA|DESIST/.test(sit)) {
                   skippedInactive++; continue;
                 }
-                cls.students.push({ id: 'st_' + Date.now() + '_' + R, name: n, ra: raFormatted, email: em, photo: '' });
+                cls.students.push({ id: 'st_' + Date.now() + '_' + R, name: n, ra: raFormatted, email: em, email2: em2, photo: '' });
                 added++;
               }
             }
