@@ -18,31 +18,19 @@
 
     /* ================= TELA DE CARREGAMENTO GLOBAL ================= */
     .loading-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 10000;
-      background: rgba(10, 37, 64, 0.55);
-      backdrop-filter: blur(2px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      color: #fff;
-      font-weight: 700;
-      font-size: 14px;
+      position: fixed; inset: 0; z-index: 10000;
+      background: rgba(10, 37, 64, 0.55); backdrop-filter: blur(2px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; color: #fff; font-weight: 700; font-size: 14px;
     }
     .loading-spinner {
-      width: 44px;
-      height: 44px;
+      width: 44px; height: 44px;
       border: 4px solid rgba(255, 255, 255, 0.25);
       border-top-color: var(--sige-gold);
       border-radius: 50%;
       animation: sige-spin 0.8s linear infinite;
     }
-    @keyframes sige-spin {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes sige-spin { to { transform: rotate(360deg); } }
 
     /* ================= LOGIN ================= */
     .auth-overlay {
@@ -114,7 +102,26 @@
     .data-table th, .data-table td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
     .data-table th { background: #f8fafc; color: #334155; font-weight: 700; }
     .muted-hint { color: var(--sige-muted); font-size: 12.5px; margin: 0; }
-    @media print { .sidebar, .topbar, .no-print, .loading-overlay { display: none !important; } }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-use { background: #fef3c7; color: #92400e; }
+    .badge-err { background: #fee2e2; color: #991b1b; }
+
+    /* ================= CARTEIRINHAS CR80 ================= */
+    .cr80-pair { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; margin-top: 12px; }
+    .cr80-card { width: 420px; min-height: 256px; border-radius: 14px; overflow: hidden; background: linear-gradient(155deg, #0d3a66 0%, #092b4c 60%, #061d35 100%); color: #fff; box-shadow: 0 12px 24px rgba(6,24,44,0.28); display: flex; flex-direction: column; justify-content: space-between; }
+    .cr80-top { padding: 12px 14px 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 2px solid #f59e0b; }
+    .cr80-school-info { flex: 1; }
+    .cr80-school-info strong { display: block; color: #facc15; font-size: 12.5px; }
+    .cr80-school-info small { display: block; color: #e2e8f0; font-size: 9.5px; margin-top: 2px; }
+    .cr80-body { padding: 12px 14px; display: grid; grid-template-columns: 78px 1fr 78px; gap: 12px; align-items: center; }
+    .cr80-photo-box { width: 78px; height: 98px; border-radius: 8px; background: #cbd5e1; color: #334155; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; border: 2px solid #fff; }
+    .cr80-student-data strong { display: block; font-size: 14px; margin-bottom: 6px; }
+    .cr80-student-data span { display: block; font-size: 11px; color: #e2e8f0; line-height: 1.45; }
+    .cr80-qr-box { width: 78px; height: 78px; background: #fff; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #0f172a; font-size: 10px; font-weight: 800; }
+    .cr80-back-body { padding: 14px 18px; font-size: 11px; line-height: 1.5; }
+    .cr80-footer { background: #06182c; padding: 8px 14px; font-size: 8.5px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+    @media print { .sidebar, .topbar, .no-print, .loading-overlay { display: none !important; } .content-area { padding: 0; } }
   </style>
 </head>
 <body>
@@ -130,7 +137,7 @@
       <div class="auth-header-v2">
         <h1>💻 SIGE-Tech</h1>
         <p>Gestão Inteligente de Equipamentos Escolares</p>
-        <span class="auth-pill-badge">Versão Estática • GitHub Pages (Local)</span>
+        <span class="auth-pill-badge">GitHub Pages • Todos os Módulos Restaurados</span>
       </div>
       <div class="auth-body-v2">
         <div id="authFeedback" class="auth-feedback hidden"></div>
@@ -196,7 +203,8 @@
           <button type="button" class="nav-item" data-view="custody" onclick="navigateTo('custody')">📋 Termo de Posse</button>
           <button type="button" class="nav-item" data-view="inventory" onclick="navigateTo('inventory')">💻 Inventário Geral</button>
           <button type="button" class="nav-item" data-view="classes" onclick="navigateTo('classes')">🎓 Turmas &amp; Alunos</button>
-          <button type="button" class="nav-item" data-view="reports" onclick="navigateTo('reports')">📑 Relatórios &amp; Backup</button>
+          <button type="button" class="nav-item" data-view="cards" onclick="navigateTo('cards')">🪪 Carteirinhas</button>
+          <button type="button" class="nav-item" data-view="reports" onclick="navigateTo('reports')">📑 Relatórios &amp; PDF</button>
           <button type="button" class="nav-item" data-view="audit" onclick="navigateTo('audit')">🛡️ Log de Auditoria</button>
           <button type="button" class="nav-item" data-view="admin" onclick="navigateTo('admin')">⚙️ Administração</button>
         </nav>
@@ -209,11 +217,12 @@
             <div class="section-header" style="margin-bottom:0;">
               <div>
                 <h2>Painel de Acesso Rápido — SIGE-Tech</h2>
-                <p>Modo estático (dados salvos localmente no navegador)</p>
+                <p>Versão estática fortalecida (dados salvos localmente no navegador)</p>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">🖨️ Imprimir</button>
-                <button type="button" class="btn btn-success btn-sm" onclick="exportBackupJSON()">💾 Backup JSON</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="printCleanManagementReport()">🖨️ Relatório PDF</button>
+                <button type="button" class="btn btn-success btn-sm" onclick="exportFullReportExcel()">📊 Exportar Excel</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="exportBackupJSON()">💾 Backup JSON</button>
               </div>
             </div>
           </div>
@@ -228,7 +237,8 @@
             <div class="module-tile" onclick="navigateTo('custody')"><span class="m-icon">📋</span><strong>Termo de Posse</strong><small>Responsáveis</small></div>
             <div class="module-tile" onclick="navigateTo('inventory')"><span class="m-icon">💻</span><strong>Inventário Geral</strong><small>Cadastro</small></div>
             <div class="module-tile" onclick="navigateTo('classes')"><span class="m-icon">🎓</span><strong>Turmas &amp; Alunos</strong><small>Listas</small></div>
-            <div class="module-tile" onclick="navigateTo('reports')"><span class="m-icon">📑</span><strong>Relatórios &amp; Backup</strong><small>Exportação / Importação</small></div>
+            <div class="module-tile" onclick="navigateTo('cards')"><span class="m-icon">🪪</span><strong>Carteirinhas</strong><small>Modelo CR80</small></div>
+            <div class="module-tile" onclick="navigateTo('reports')"><span class="m-icon">📑</span><strong>Relatórios &amp; PDF</strong><small>Exportação / Backup</small></div>
             <div class="module-tile" onclick="navigateTo('audit')"><span class="m-icon">🛡️</span><strong>Auditoria</strong><small>Histórico</small></div>
             <div class="module-tile" onclick="navigateTo('admin')"><span class="m-icon">⚙️</span><strong>Administração</strong><small>Escolas</small></div>
           </div>
@@ -328,12 +338,39 @@
           </div>
         </section>
 
-        <!-- RELATÓRIOS & BACKUP -->
+        <!-- CARTEIRINHAS (RESTAURADO) -->
+        <section id="view-cards" class="app-view hidden">
+          <div class="section-header">
+            <h2>🪪 Carteirinhas Estudantis (CR80)</h2>
+            <button type="button" class="btn btn-primary btn-sm no-print" onclick="printStudentCards()">🖨️ Imprimir</button>
+          </div>
+          <div class="card-box no-print" style="margin-bottom:14px;">
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:0;"><label>Turma</label><select id="cardsClassSelect" onchange="renderCardsView()"></select></div>
+              <div class="form-group" style="margin-bottom:0;"><label>Logo Topo (opcional)</label><input type="file" accept="image/*" onchange="uploadCardLogo(event, 'header')" /></div>
+              <div class="form-group" style="margin-bottom:0;"><label>Logo Rodapé (opcional)</label><input type="file" accept="image/*" onchange="uploadCardLogo(event, 'footer')" /></div>
+            </div>
+          </div>
+          <div id="cardsPreviewContainer"></div>
+        </section>
+
+        <!-- RELATÓRIOS & PDF (RESTAURADO + BACKUP) -->
         <section id="view-reports" class="app-view hidden">
           <div class="section-header">
-            <h2>📑 Relatórios &amp; Backup</h2>
+            <h2>📑 Relatórios &amp; PDF</h2>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">🖨️ Imprimir / PDF</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="printCleanManagementReport()">🖨️ Relatório PDF</button>
+              <button type="button" class="btn btn-success btn-sm" onclick="sendReportWhatsApp()">📲 WhatsApp</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="sendReportSchoolEmail()">✉️ E-mail da Escola</button>
+              <button type="button" class="btn btn-warning btn-sm" onclick="exportFullReportExcel()">📊 Exportar Excel</button>
+            </div>
+          </div>
+          <div class="card-box" style="margin-bottom:14px;">
+            <p class="muted-hint">Gere relatórios em PDF, exporte Excel (.xlsx) ou envie o resumo via WhatsApp/E-mail.</p>
+          </div>
+          <div class="card-box">
+            <strong style="display:block;margin-bottom:10px;">💾 Backup Local (GitHub Pages)</strong>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-success btn-sm" onclick="exportBackupJSON()">💾 Exportar Backup (.json)</button>
               <label class="btn btn-warning btn-sm" style="cursor:pointer;">
                 📂 Importar Backup (.json)
@@ -341,7 +378,6 @@
               </label>
             </div>
           </div>
-          <div class="card-box"><p class="muted-hint">Como o GitHub Pages é estático, todos os dados ficam salvos neste navegador. Use o botão <strong>Exportar Backup</strong> para salvar uma cópia de segurança e <strong>Importar Backup</strong> para restaurar com o aviso de carregamento.</p></div>
         </section>
 
         <!-- AUDITORIA -->
@@ -385,17 +421,10 @@
 
     function defaultDB() {
       return {
-        users: [
-          { username: 'admin', email: 'admin@sige-tech.educacao.local', password: 'Admin@2026', name: 'Administrador', role: 'SUPER_ADMIN' }
-        ],
-        schools: [
-          { id: 1, name: 'E.E. Exemplo SIGE-Tech', cie: '000000', city: 'São Paulo / SP', year: '2026' }
-        ],
-        equipments: [],
-        classes: [],
-        loans: [],
-        custody: [],
-        audit: []
+        users: [{ username: 'admin', email: 'admin@sige-tech.educacao.local', password: 'Admin@2026', name: 'Administrador', role: 'SUPER_ADMIN' }],
+        schools: [{ id: 1, name: 'E.E. Exemplo SIGE-Tech', cie: '000000', city: 'São Paulo / SP', year: '2026' }],
+        equipments: [], classes: [], loans: [], custody: [], audit: [],
+        cardLogos: { header: '', footer: '' }
       };
     }
 
@@ -407,7 +436,9 @@
           localStorage.setItem(DB_KEY, JSON.stringify(db));
           return db;
         }
-        return JSON.parse(raw);
+        const parsed = JSON.parse(raw);
+        if (!parsed.cardLogos) parsed.cardLogos = { header: '', footer: '' };
+        return parsed;
       } catch (e) {
         return defaultDB();
       }
@@ -420,7 +451,40 @@
     window.appState = {
       db: loadDB(),
       user: null,
-      activeSchoolId: 1
+      activeSchoolId: 1,
+      activeSchool: null,
+      equipments: [],
+      classes: [],
+      loans: [],
+      custody: [],
+      audit: []
+    };
+
+    function syncActiveSlice() {
+      const db = window.appState.db;
+      const schools = db.schools || [];
+      if (schools.length && !schools.some(s => s.id === window.appState.activeSchoolId)) {
+        window.appState.activeSchoolId = schools[0].id;
+      }
+      const sid = window.appState.activeSchoolId;
+      window.appState.activeSchool = schools.find(s => s.id === sid) || null;
+      window.appState.equipments = (db.equipments || []).filter(e => e.school_id === sid);
+      window.appState.classes = (db.classes || []).filter(c => c.school_id === sid);
+      window.appState.loans = (db.loans || []).filter(l => l.school_id === sid);
+      window.appState.custody = (db.custody || []).filter(c => c.school_id === sid);
+      window.appState.audit = db.audit || [];
+    }
+
+    // Ponte de compatibilidade para service-cards.js e service-reports.js
+    window.getSchool = function () {
+      syncActiveSlice();
+      const sc = window.appState.activeSchool;
+      if (!sc) return null;
+      return Object.assign({}, sc, {
+        classes: window.appState.classes,
+        loans: window.appState.loans,
+        equipments: window.appState.equipments
+      });
     };
 
     window.showLoading = function (message = 'Carregando, aguarde...') {
@@ -435,14 +499,10 @@
       if (el) el.classList.add('hidden');
     };
 
-    function withLoading(message, fn, delay = 320) {
+    function withLoading(message, fn, delay = 280) {
       window.showLoading(message);
       setTimeout(() => {
-        try {
-          fn();
-        } finally {
-          window.hideLoading();
-        }
+        try { fn(); } finally { window.hideLoading(); }
       }, delay);
     }
 
@@ -450,10 +510,7 @@
       const actor = window.appState.user?.name || 'Sistema';
       window.appState.db.audit.unshift({
         created_at: new Date().toLocaleString('pt-BR'),
-        action,
-        asset_tag: assetTag || '-',
-        actor,
-        details: details || ''
+        action, asset_tag: assetTag || '-', actor, details: details || ''
       });
       saveDB(window.appState.db);
     }
@@ -479,14 +536,11 @@
         const user = window.appState.db.users.find(
           u => (u.email.toLowerCase() === login || u.username.toLowerCase() === login) && u.password === pass
         );
-        if (!user) {
-          showAuthFeedback('Usuário ou senha inválidos.', true);
-          return;
-        }
+        if (!user) return showAuthFeedback('Usuário ou senha inválidos.', true);
         window.appState.user = user;
         localStorage.setItem(SESSION_KEY, JSON.stringify(user));
         enterApp();
-      }, 450);
+      }, 400);
       return false;
     }
 
@@ -497,14 +551,13 @@
       const password = document.getElementById('regPasswordInput').value;
       withLoading('Realizando cadastro...', () => {
         if (window.appState.db.users.some(u => u.email.toLowerCase() === email)) {
-          showAuthFeedback('Este e-mail já está cadastrado.', true);
-          return;
+          return showAuthFeedback('Este e-mail já está cadastrado.', true);
         }
         window.appState.db.users.push({ username: email, email, password, name, role: 'OPERADOR' });
         saveDB(window.appState.db);
         showAuthFeedback('Cadastro realizado com sucesso! Faça login.', false);
         switchAuthTab('login');
-      }, 400);
+      }, 360);
       return false;
     }
 
@@ -514,7 +567,7 @@
         window.appState.user = null;
         document.getElementById('appWrapper').classList.add('hidden');
         document.getElementById('authOverlay').classList.remove('hidden');
-      }, 300);
+      }, 260);
     }
 
     function enterApp() {
@@ -531,7 +584,7 @@
       withLoading('Atualizando dados...', () => {
         window.appState.db = loadDB();
         renderAll();
-      }, 350);
+      }, 320);
     }
 
     function switchSchool(id) {
@@ -539,7 +592,7 @@
       withLoading('Carregando unidade escolar...', () => {
         window.appState.activeSchoolId = Number(id);
         renderAll();
-      }, 280);
+      }, 250);
     }
 
     function filterSidebar(q) {
@@ -553,15 +606,14 @@
       withLoading('Abrindo módulo...', () => {
         document.querySelectorAll('.app-view').forEach(s => s.classList.toggle('hidden', s.id !== 'view-' + view));
         document.querySelectorAll('.sidebar-nav .nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view));
-      }, 220);
+        if (view === 'cards' && typeof window.renderCardsView === 'function') window.renderCardsView();
+      }, 200);
     }
 
     function renderAll() {
+      syncActiveSlice();
       const db = window.appState.db;
       const schools = db.schools || [];
-      if (schools.length && !schools.some(s => s.id === window.appState.activeSchoolId)) {
-        window.appState.activeSchoolId = schools[0].id;
-      }
       const sid = window.appState.activeSchoolId;
 
       const sw = document.getElementById('schoolSwitcher');
@@ -569,34 +621,35 @@
         ? schools.map(s => `<option value="${s.id}" ${sid === s.id ? 'selected' : ''}>${s.name} (CIE: ${s.cie})</option>`).join('')
         : '<option value="">Nenhuma escola cadastrada</option>';
 
-      const eqs = (db.equipments || []).filter(e => e.school_id === sid);
+      const eqs = window.appState.equipments;
       document.getElementById('kpiTotalEquip').textContent = eqs.length;
       document.getElementById('kpiInUseEquip').textContent = eqs.filter(e => e.status === 'em_uso').length;
       document.getElementById('kpiAvailEquip').textContent = eqs.filter(e => e.status === 'disponivel').length;
       document.getElementById('kpiMaintEquip').textContent = eqs.filter(e => e.status === 'defeito' || e.status === 'manutencao').length;
 
-      document.getElementById('inventoryTableBody').innerHTML = eqs.map(e => `
-        <tr><td>${e.num}</td><td>${e.asset_tag}</td><td>${e.category}</td><td>${e.brand}</td><td>${e.serial}</td><td>${e.status}</td>
-        <td><button class="btn btn-danger btn-sm" onclick="deleteEquipment(${e.id})">Excluir</button></td></tr>`).join('')
-        || '<tr><td colspan="7" class="muted-hint">Nenhum equipamento cadastrado.</td></tr>';
+      document.getElementById('inventoryTableBody').innerHTML = eqs.map(e => {
+        const cls = e.status === 'em_uso' ? 'badge-use' : (e.status === 'disponivel' ? 'badge-ok' : 'badge-err');
+        return `<tr><td>${e.num}</td><td>${e.asset_tag}</td><td>${e.category}</td><td>${e.brand}</td><td>${e.serial}</td>
+        <td><span class="badge ${cls}">${e.status}</span></td>
+        <td><button class="btn btn-danger btn-sm" onclick="deleteEquipment(${e.id})">Excluir</button></td></tr>`;
+      }).join('') || '<tr><td colspan="7" class="muted-hint">Nenhum equipamento cadastrado.</td></tr>';
 
-      const classes = (db.classes || []).filter(c => c.school_id === sid);
+      const classes = window.appState.classes;
       const classOpts = classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
       document.getElementById('studentsClassSelect').innerHTML = classOpts || '<option value="">Nenhuma turma</option>';
+      document.getElementById('cardsClassSelect').innerHTML = classOpts || '<option value="">Nenhuma turma</option>';
       renderStudentsTable();
 
-      const loans = (db.loans || []).filter(l => l.school_id === sid);
-      document.getElementById('roomLoansTableBody').innerHTML = loans.map(l => `
+      document.getElementById('roomLoansTableBody').innerHTML = window.appState.loans.map(l => `
         <tr><td>${l.equip_label}</td><td>${l.student_name}</td><td>${l.class_name}</td><td>${l.slot}</td>
-        <td>${l.returned_at ? 'DEVOLVIDO' : 'EM USO'}</td></tr>`).join('')
+        <td><span class="badge ${l.returned_at ? 'badge-ok' : 'badge-use'}">${l.returned_at ? 'DEVOLVIDO' : 'EM USO'}</span></td></tr>`).join('')
         || '<tr><td colspan="5" class="muted-hint">Nenhum empréstimo registrado.</td></tr>';
 
-      const custody = (db.custody || []).filter(c => c.school_id === sid);
-      document.getElementById('custodyTableBody').innerHTML = custody.map(c => `
+      document.getElementById('custodyTableBody').innerHTML = window.appState.custody.map(c => `
         <tr><td>${c.equip_label}</td><td>${c.responsible}</td><td>${c.start_date}</td><td>${c.status}</td></tr>`).join('')
         || '<tr><td colspan="4" class="muted-hint">Nenhum termo emitido.</td></tr>';
 
-      document.getElementById('auditLogsTableBody').innerHTML = (db.audit || []).map(a => `
+      document.getElementById('auditLogsTableBody').innerHTML = window.appState.audit.map(a => `
         <tr><td>${a.created_at}</td><td>${a.action}</td><td>${a.asset_tag}</td><td>${a.actor}</td><td>${a.details}</td></tr>`).join('')
         || '<tr><td colspan="5" class="muted-hint">Sem registros.</td></tr>';
 
@@ -609,7 +662,7 @@
 
     function renderStudentsTable() {
       const cid = Number(document.getElementById('studentsClassSelect').value);
-      const cls = (window.appState.db.classes || []).find(c => c.id === cid);
+      const cls = window.appState.classes.find(c => c.id === cid);
       const sts = cls?.students || [];
       document.getElementById('studentsTableBody').innerHTML = sts.map(s => `<tr><td>${s.num}</td><td>${s.name}</td><td>${s.ra}</td></tr>`).join('')
         || '<tr><td colspan="3" class="muted-hint">Nenhum aluno nesta turma.</td></tr>';
@@ -621,8 +674,7 @@
         const id = Date.now();
         const name = document.getElementById('adminSchoolNameInput').value.trim();
         window.appState.db.schools.push({
-          id,
-          name,
+          id, name,
           cie: document.getElementById('adminSchoolCieInput').value.trim(),
           city: document.getElementById('adminSchoolCityInput').value.trim(),
           year: document.getElementById('adminSchoolYearInput').value.trim()
@@ -632,7 +684,7 @@
         saveDB(window.appState.db);
         e.target.reset();
         renderAll();
-      }, 300);
+      });
       return false;
     }
 
@@ -640,8 +692,7 @@
       e.preventDefault();
       withLoading('Salvando equipamento...', () => {
         const eq = {
-          id: Date.now(),
-          school_id: window.appState.activeSchoolId,
+          id: Date.now(), school_id: window.appState.activeSchoolId,
           num: document.getElementById('eqNum').value.trim() || '-',
           asset_tag: document.getElementById('eqAsset').value.trim() || '-',
           category: document.getElementById('eqCategory').value.trim(),
@@ -654,7 +705,7 @@
         saveDB(window.appState.db);
         e.target.reset();
         renderAll();
-      }, 300);
+      });
       return false;
     }
 
@@ -664,31 +715,26 @@
         addAudit('EXCLUSÃO EQUIPAMENTO', String(id), 'Removido do inventário');
         saveDB(window.appState.db);
         renderAll();
-      }, 280);
+      });
     }
 
     function createClass(e) {
       e.preventDefault();
       withLoading('Criando turma...', () => {
         const name = document.getElementById('newClassNameInput').value.trim();
-        window.appState.db.classes.push({
-          id: Date.now(),
-          school_id: window.appState.activeSchoolId,
-          name,
-          students: []
-        });
+        window.appState.db.classes.push({ id: Date.now(), school_id: window.appState.activeSchoolId, name, students: [] });
         addAudit('NOVA TURMA', '-', name);
         saveDB(window.appState.db);
         e.target.reset();
         renderAll();
-      }, 300);
+      });
       return false;
     }
 
     function createStudent(e) {
       e.preventDefault();
       const cid = Number(document.getElementById('studentsClassSelect').value);
-      const cls = (window.appState.db.classes || []).find(c => c.id === cid);
+      const cls = window.appState.db.classes.find(c => c.id === cid);
       if (!cls) return alert('Crie uma turma primeiro.');
       withLoading('Adicionando aluno...', () => {
         cls.students.push({
@@ -700,7 +746,7 @@
         saveDB(window.appState.db);
         e.target.reset();
         renderAll();
-      }, 280);
+      });
       return false;
     }
 
@@ -708,20 +754,29 @@
       e.preventDefault();
       withLoading('Registrando movimentação...', () => {
         const code = document.getElementById('loanEquipCode').value.trim();
+        const codeLow = code.toLowerCase();
+        // Atualiza status do equipamento automaticamente
+        const eq = window.appState.db.equipments.find(item =>
+          item.school_id === window.appState.activeSchoolId &&
+          (String(item.num).toLowerCase() === codeLow ||
+           String(item.asset_tag).toLowerCase() === codeLow ||
+           String(item.serial).toLowerCase() === codeLow)
+        );
+        if (eq) eq.status = 'em_uso';
+
         window.appState.db.loans.unshift({
-          id: Date.now(),
-          school_id: window.appState.activeSchoolId,
+          id: Date.now(), school_id: window.appState.activeSchoolId,
           equip_label: code,
           student_name: document.getElementById('loanStudentName').value.trim() || '-',
           class_name: document.getElementById('loanClassName').value.trim() || '-',
           slot: document.getElementById('loanSlot').value.trim() || '1ª Aula',
           returned_at: null
         });
-        addAudit('EMPRÉSTIMO SALA', code, 'Registrado');
+        addAudit('EMPRÉSTIMO SALA', code, eq ? 'Status atualizado para em_uso' : 'Registrado');
         saveDB(window.appState.db);
         e.target.reset();
         renderAll();
-      }, 300);
+      });
       return false;
     }
 
@@ -729,14 +784,15 @@
       withLoading('Registrando devolução geral...', () => {
         const now = new Date().toLocaleString('pt-BR');
         window.appState.db.loans.forEach(l => {
-          if (l.school_id === window.appState.activeSchoolId && !l.returned_at) {
-            l.returned_at = now;
-          }
+          if (l.school_id === window.appState.activeSchoolId && !l.returned_at) l.returned_at = now;
         });
-        addAudit('DEVOLUÇÃO GERAL', '-', 'Todos os itens devolvidos');
+        window.appState.db.equipments.forEach(eq => {
+          if (eq.school_id === window.appState.activeSchoolId && eq.status === 'em_uso') eq.status = 'disponivel';
+        });
+        addAudit('DEVOLUÇÃO GERAL', '-', 'Todos os itens devolvidos para disponível');
         saveDB(window.appState.db);
         renderAll();
-      }, 350);
+      });
     }
 
     function createCustody(e) {
@@ -745,10 +801,8 @@
         const equip = document.getElementById('custodyEquipInput').value.trim();
         const resp = document.getElementById('custodyRespInput').value.trim();
         window.appState.db.custody.unshift({
-          id: Date.now(),
-          school_id: window.appState.activeSchoolId,
-          equip_label: equip,
-          responsible: resp,
+          id: Date.now(), school_id: window.appState.activeSchoolId,
+          equip_label: equip, responsible: resp,
           start_date: document.getElementById('custodyDateInput').value,
           status: 'ATIVO'
         });
@@ -756,10 +810,11 @@
         saveDB(window.appState.db);
         e.target.reset();
         renderAll();
-      }, 300);
+      });
       return false;
     }
 
+    /* ================= BACKUP JSON ================= */
     function exportBackupJSON() {
       withLoading('Gerando backup...', () => {
         const blob = new Blob([JSON.stringify(window.appState.db, null, 2)], { type: 'application/json' });
@@ -769,7 +824,7 @@
         a.download = 'sigetech-backup-' + new Date().toISOString().slice(0, 10) + '.json';
         a.click();
         URL.revokeObjectURL(url);
-      }, 350);
+      });
     }
 
     function importBackupJSON(event) {
@@ -780,7 +835,10 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (!parsed.schools || !parsed.users) throw new Error('Arquivo de backup inválido.');
+          if (!Array.isArray(parsed.schools) || !Array.isArray(parsed.users)) {
+            throw new Error('Arquivo de backup inválido ou incompatível.');
+          }
+          if (!parsed.cardLogos) parsed.cardLogos = { header: '', footer: '' };
           window.appState.db = parsed;
           saveDB(parsed);
           renderAll();
@@ -795,6 +853,87 @@
       reader.readAsText(file);
     }
 
+    /* ================= FALLBACKS RESTAURADOS (CARDS & REPORTS) ================= */
+    window.uploadCardLogo = window.uploadCardLogo || function (event, side) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        window.appState.db.cardLogos[side] = reader.result;
+        saveDB(window.appState.db);
+        if (typeof window.renderCardsView === 'function') window.renderCardsView();
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.renderCardsView = window.renderCardsView || function () {
+      const container = document.getElementById('cardsPreviewContainer');
+      const cid = Number(document.getElementById('cardsClassSelect').value);
+      const cls = window.appState.classes.find(c => c.id === cid);
+      const sc = window.appState.activeSchool;
+      if (!cls || !cls.students.length) {
+        container.innerHTML = '<div class="card-box"><p class="muted-hint">Selecione uma turma com alunos cadastrados para visualizar as carteirinhas CR80.</p></div>';
+        return;
+      }
+      const headerLogo = window.appState.db.cardLogos?.header
+        ? `<img src="${window.appState.db.cardLogos.header}" style="height:28px;object-fit:contain;" />` : '';
+      const footerLogo = window.appState.db.cardLogos?.footer
+        ? `<img src="${window.appState.db.cardLogos.footer}" style="height:18px;object-fit:contain;" />` : '';
+      container.innerHTML = cls.students.map(st => `
+        <div class="cr80-pair">
+          <div class="cr80-card">
+            <div class="cr80-top">
+              ${headerLogo}
+              <div class="cr80-school-info">
+                <strong>${sc?.name || 'SIGE-Tech'}</strong>
+                <small>CIE: ${sc?.cie || '-'} • ${sc?.city || ''}</small>
+              </div>
+            </div>
+            <div class="cr80-body">
+              <div class="cr80-photo-box">FOTO 3x4</div>
+              <div class="cr80-student-data">
+                <strong>${st.name}</strong>
+                <span><strong>Turma:</strong> ${cls.name}</span>
+                <span><strong>RA:</strong> ${st.ra}</span>
+                <span><strong>Ano Letivo:</strong> ${sc?.year || '2026'}</span>
+              </div>
+              <div class="cr80-qr-box">QR ${st.ra}</div>
+            </div>
+            <div class="cr80-footer"><span>CARTEIRINHA ESTUDANTIL CR80</span>${footerLogo}</div>
+          </div>
+        </div>
+      `).join('');
+    };
+
+    window.printStudentCards = window.printStudentCards || function () { window.print(); };
+    window.printCleanManagementReport = window.printCleanManagementReport || function () { window.print(); };
+
+    window.sendReportWhatsApp = window.sendReportWhatsApp || function () {
+      const sc = window.appState.activeSchool;
+      const eqs = window.appState.equipments;
+      const txt = `Relatório SIGE-Tech - ${sc?.name || 'Escola'}\nTotal: ${eqs.length} | Em uso: ${eqs.filter(e => e.status === 'em_uso').length} | Disponíveis: ${eqs.filter(e => e.status === 'disponivel').length}`;
+      window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+    };
+
+    window.sendReportSchoolEmail = window.sendReportSchoolEmail || function () {
+      const sc = window.appState.activeSchool;
+      const eqs = window.appState.equipments;
+      const subject = `Relatório SIGE-Tech - ${sc?.name || 'Escola'}`;
+      const body = `Total de equipamentos: ${eqs.length}\nEm uso: ${eqs.filter(e => e.status === 'em_uso').length}\nDisponíveis: ${eqs.filter(e => e.status === 'disponivel').length}`;
+      window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    };
+
+    window.exportFullReportExcel = window.exportFullReportExcel || function () {
+      if (typeof XLSX === 'undefined') return alert('Biblioteca Excel ainda carregando. Tente novamente em alguns segundos.');
+      withLoading('Gerando planilha Excel...', () => {
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(window.appState.equipments), 'Inventario');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(window.appState.loans), 'Emprestimos');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(window.appState.custody), 'TermosDePosse');
+        XLSX.writeFile(wb, 'sigetech-relatorio-' + new Date().toISOString().slice(0, 10) + '.xlsx');
+      });
+    };
+
     document.addEventListener('DOMContentLoaded', () => {
       const savedUser = localStorage.getItem(SESSION_KEY);
       if (savedUser) {
@@ -805,7 +944,12 @@
           localStorage.removeItem(SESSION_KEY);
         }
       }
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
     });
   </script>
+  <script src="service-cards.js"></script>
+  <script src="service-reports.js"></script>
 </body>
 </html>
