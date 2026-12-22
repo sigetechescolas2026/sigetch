@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIGE-Tech — Gestão Inteligente de Equipamentos Escolares (Python)</title>
+  <title>SIGE-Tech — Gestão Inteligente de Equipamentos Escolares</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon-app.svg" type="image/svg+xml" />
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
@@ -114,19 +114,6 @@
     .data-table th, .data-table td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
     .data-table th { background: #f8fafc; color: #334155; font-weight: 700; }
     .muted-hint { color: var(--sige-muted); font-size: 12.5px; margin: 0; }
-    .cr80-pair { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; margin-top: 12px; }
-    .cr80-card { width: 420px; min-height: 256px; border-radius: 14px; overflow: hidden; background: linear-gradient(155deg, #0d3a66 0%, #092b4c 60%, #061d35 100%); color: #fff; box-shadow: 0 12px 24px rgba(6,24,44,0.28); display: flex; flex-direction: column; justify-content: space-between; }
-    .cr80-top { padding: 12px 14px 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 2px solid #f59e0b; }
-    .cr80-school-info { flex: 1; }
-    .cr80-school-info strong { display: block; color: #facc15; font-size: 12.5px; }
-    .cr80-school-info small { display: block; color: #e2e8f0; font-size: 9.5px; margin-top: 2px; }
-    .cr80-body { padding: 12px 14px; display: grid; grid-template-columns: 78px 1fr 78px; gap: 12px; align-items: center; }
-    .cr80-photo-box { width: 78px; height: 98px; border-radius: 8px; background: #cbd5e1; color: #334155; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; border: 2px solid #fff; }
-    .cr80-student-data strong { display: block; font-size: 14px; margin-bottom: 6px; }
-    .cr80-student-data span { display: block; font-size: 11px; color: #e2e8f0; line-height: 1.45; }
-    .cr80-qr-box { width: 78px; height: 78px; background: #fff; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #0f172a; font-size: 10px; font-weight: 800; }
-    .cr80-back-body { padding: 14px 18px; font-size: 11px; line-height: 1.5; }
-    .cr80-footer { background: #06182c; padding: 8px 14px; font-size: 8.5px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
     @media print { .sidebar, .topbar, .no-print, .loading-overlay { display: none !important; } }
   </style>
 </head>
@@ -143,7 +130,7 @@
       <div class="auth-header-v2">
         <h1>💻 SIGE-Tech</h1>
         <p>Gestão Inteligente de Equipamentos Escolares</p>
-        <span class="auth-pill-badge">Servidor Python + SQLite • Sem dependências</span>
+        <span class="auth-pill-badge">Versão Estática • GitHub Pages (Local)</span>
       </div>
       <div class="auth-body-v2">
         <div id="authFeedback" class="auth-feedback hidden"></div>
@@ -154,7 +141,7 @@
         <form id="loginForm" onsubmit="return handleLogin(event);">
           <div class="form-group">
             <label>Usuário ou E-mail</label>
-            <input type="text" id="loginUsernameInput" value="admin" required />
+            <input type="text" id="loginUsernameInput" value="admin@sige-tech.educacao.local" required />
           </div>
           <div class="form-group">
             <label>Senha</label>
@@ -165,11 +152,11 @@
         <form id="registerForm" class="hidden" onsubmit="return handleRegister(event);">
           <div class="form-group"><label>Nome Completo</label><input type="text" id="regNameInput" required /></div>
           <div class="form-group"><label>E-mail</label><input type="email" id="regEmailInput" required /></div>
-          <div class="form-group"><label>Criar Senha</label><input type="password" id="regPasswordInput" required /></div>
+          <div class="form-group"><label>Criar Senha</label><input type="password" id="regPasswordInput" minlength="6" required /></div>
           <button type="submit" class="btn btn-success btn-block" style="padding:11px;">✨ Cadastrar</button>
         </form>
         <div class="auth-hint-footer">
-          💡 <strong>Acesso Administrador:</strong> Usuário <strong>admin</strong> • Senha <strong>Admin@2026</strong>
+          💡 <strong>Acesso Padrão:</strong> E-mail <strong>admin@sige-tech.educacao.local</strong> (ou <strong>admin</strong>) • Senha <strong>Admin@2026</strong>
         </div>
       </div>
     </div>
@@ -181,7 +168,7 @@
       <div class="topbar-left">
         <div class="topbar-logo">ST</div>
         <div>
-          <span class="topbar-title">SIGE-Tech Python</span>
+          <span class="topbar-title">SIGE-Tech</span>
           <span class="topbar-sub">Gestão Escolar de Tecnologia</span>
         </div>
       </div>
@@ -191,7 +178,7 @@
         </select>
       </div>
       <div class="topbar-right">
-        <button type="button" class="btn btn-outline btn-sm" onclick="loadBootstrap(window.appState.activeSchool?.id)">🔄 Atualizar</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="refreshWithLoading()">🔄 Atualizar</button>
         <div class="user-pill">
           <strong id="topbarUserName">Administrador</strong>
           <small id="topbarUserRole">SUPER_ADMIN</small>
@@ -209,8 +196,7 @@
           <button type="button" class="nav-item" data-view="custody" onclick="navigateTo('custody')">📋 Termo de Posse</button>
           <button type="button" class="nav-item" data-view="inventory" onclick="navigateTo('inventory')">💻 Inventário Geral</button>
           <button type="button" class="nav-item" data-view="classes" onclick="navigateTo('classes')">🎓 Turmas &amp; Alunos</button>
-          <button type="button" class="nav-item" data-view="cards" onclick="navigateTo('cards')">🪪 Carteirinhas</button>
-          <button type="button" class="nav-item" data-view="reports" onclick="navigateTo('reports')">📑 Relatórios &amp; PDF</button>
+          <button type="button" class="nav-item" data-view="reports" onclick="navigateTo('reports')">📑 Relatórios &amp; Backup</button>
           <button type="button" class="nav-item" data-view="audit" onclick="navigateTo('audit')">🛡️ Log de Auditoria</button>
           <button type="button" class="nav-item" data-view="admin" onclick="navigateTo('admin')">⚙️ Administração</button>
         </nav>
@@ -223,11 +209,11 @@
             <div class="section-header" style="margin-bottom:0;">
               <div>
                 <h2>Painel de Acesso Rápido — SIGE-Tech</h2>
-                <p>Conectado ao servidor Python + SQLite</p>
+                <p>Modo estático (dados salvos localmente no navegador)</p>
               </div>
-              <div style="display:flex;gap:8px;">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="printCleanManagementReport()">🖨️ Relatório PDF</button>
-                <button type="button" class="btn btn-success btn-sm" onclick="exportFullReportExcel()">📊 Exportar Excel</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">🖨️ Imprimir</button>
+                <button type="button" class="btn btn-success btn-sm" onclick="exportBackupJSON()">💾 Backup JSON</button>
               </div>
             </div>
           </div>
@@ -242,8 +228,7 @@
             <div class="module-tile" onclick="navigateTo('custody')"><span class="m-icon">📋</span><strong>Termo de Posse</strong><small>Responsáveis</small></div>
             <div class="module-tile" onclick="navigateTo('inventory')"><span class="m-icon">💻</span><strong>Inventário Geral</strong><small>Cadastro</small></div>
             <div class="module-tile" onclick="navigateTo('classes')"><span class="m-icon">🎓</span><strong>Turmas &amp; Alunos</strong><small>Listas</small></div>
-            <div class="module-tile" onclick="navigateTo('cards')"><span class="m-icon">🪪</span><strong>Carteirinhas</strong><small>Modelo CR80</small></div>
-            <div class="module-tile" onclick="navigateTo('reports')"><span class="m-icon">📑</span><strong>Relatórios &amp; PDF</strong><small>Exportação</small></div>
+            <div class="module-tile" onclick="navigateTo('reports')"><span class="m-icon">📑</span><strong>Relatórios &amp; Backup</strong><small>Exportação / Importação</small></div>
             <div class="module-tile" onclick="navigateTo('audit')"><span class="m-icon">🛡️</span><strong>Auditoria</strong><small>Histórico</small></div>
             <div class="module-tile" onclick="navigateTo('admin')"><span class="m-icon">⚙️</span><strong>Administração</strong><small>Escolas</small></div>
           </div>
@@ -343,34 +328,20 @@
           </div>
         </section>
 
-        <!-- CARTEIRINHAS -->
-        <section id="view-cards" class="app-view hidden">
-          <div class="section-header">
-            <h2>🪪 Carteirinhas Estudantis (CR80)</h2>
-            <button type="button" class="btn btn-primary btn-sm no-print" onclick="printStudentCards()">🖨️ Imprimir</button>
-          </div>
-          <div class="card-box no-print" style="margin-bottom:14px;">
-            <div class="form-row">
-              <div class="form-group" style="margin-bottom:0;"><label>Turma</label><select id="cardsClassSelect" onchange="renderCardsView()"></select></div>
-              <div class="form-group" style="margin-bottom:0;"><label>Logo Topo (opcional)</label><input type="file" accept="image/*" onchange="uploadCardLogo(event, 'header')" /></div>
-              <div class="form-group" style="margin-bottom:0;"><label>Logo Rodapé (opcional)</label><input type="file" accept="image/*" onchange="uploadCardLogo(event, 'footer')" /></div>
-            </div>
-          </div>
-          <div id="cardsPreviewContainer"></div>
-        </section>
-
-        <!-- RELATÓRIOS -->
+        <!-- RELATÓRIOS & BACKUP -->
         <section id="view-reports" class="app-view hidden">
           <div class="section-header">
-            <h2>📑 Relatórios &amp; PDF</h2>
+            <h2>📑 Relatórios &amp; Backup</h2>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="printCleanManagementReport()">🖨️ Relatório PDF</button>
-              <button type="button" class="btn btn-success btn-sm" onclick="sendReportWhatsApp()">📲 WhatsApp</button>
-              <button type="button" class="btn btn-primary btn-sm" onclick="sendReportSchoolEmail()">✉️ E-mail da Escola</button>
-              <button type="button" class="btn btn-warning btn-sm" onclick="exportFullReportExcel()">📊 Exportar Excel</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">🖨️ Imprimir / PDF</button>
+              <button type="button" class="btn btn-success btn-sm" onclick="exportBackupJSON()">💾 Exportar Backup (.json)</button>
+              <label class="btn btn-warning btn-sm" style="cursor:pointer;">
+                📂 Importar Backup (.json)
+                <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)" />
+              </label>
             </div>
           </div>
-          <div class="card-box"><p class="muted-hint">Gere relatórios em PDF (ordem alfabética por aluno), exporte Excel (.xlsx) ou envie via WhatsApp/E-mail.</p></div>
+          <div class="card-box"><p class="muted-hint">Como o GitHub Pages é estático, todos os dados ficam salvos neste navegador. Use o botão <strong>Exportar Backup</strong> para salvar uma cópia de segurança e <strong>Importar Backup</strong> para restaurar com o aviso de carregamento.</p></div>
         </section>
 
         <!-- AUDITORIA -->
@@ -409,17 +380,47 @@
   </div>
 
   <script>
+    const DB_KEY = 'sigetech_static_db_v1';
+    const SESSION_KEY = 'sigetech_static_session';
+
+    function defaultDB() {
+      return {
+        users: [
+          { username: 'admin', email: 'admin@sige-tech.educacao.local', password: 'Admin@2026', name: 'Administrador', role: 'SUPER_ADMIN' }
+        ],
+        schools: [
+          { id: 1, name: 'E.E. Exemplo SIGE-Tech', cie: '000000', city: 'São Paulo / SP', year: '2026' }
+        ],
+        equipments: [],
+        classes: [],
+        loans: [],
+        custody: [],
+        audit: []
+      };
+    }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) {
+          const db = defaultDB();
+          localStorage.setItem(DB_KEY, JSON.stringify(db));
+          return db;
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return defaultDB();
+      }
+    }
+
+    function saveDB(db) {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
     window.appState = {
-      token: localStorage.getItem('sigetech_token') || '',
+      db: loadDB(),
       user: null,
-      schools: [],
-      activeSchool: null,
-      equipments: [],
-      classes: [],
-      students: [],
-      loans: [],
-      custody: [],
-      audit: []
+      activeSchoolId: 1
     };
 
     window.showLoading = function (message = 'Carregando, aguarde...') {
@@ -434,27 +435,27 @@
       if (el) el.classList.add('hidden');
     };
 
-    window.getSchool = function () {
-      const sc = window.appState.activeSchool;
-      if (!sc) return null;
-      return Object.assign({}, sc, {
-        classes: window.appState.classes,
-        loans: window.appState.loans
-      });
-    };
+    function withLoading(message, fn, delay = 320) {
+      window.showLoading(message);
+      setTimeout(() => {
+        try {
+          fn();
+        } finally {
+          window.hideLoading();
+        }
+      }, delay);
+    }
 
-    async function api(path, options = {}, loadingMessage = 'Processando dados...') {
-      window.showLoading(loadingMessage);
-      try {
-        const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
-        if (window.appState.token) headers['Authorization'] = 'Bearer ' + window.appState.token;
-        const res = await fetch(path, Object.assign({}, options, { headers }));
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || 'Erro na requisição');
-        return data;
-      } finally {
-        window.hideLoading();
-      }
+    function addAudit(action, assetTag, details) {
+      const actor = window.appState.user?.name || 'Sistema';
+      window.appState.db.audit.unshift({
+        created_at: new Date().toLocaleString('pt-BR'),
+        action,
+        asset_tag: assetTag || '-',
+        actor,
+        details: details || ''
+      });
+      saveDB(window.appState.db);
     }
 
     function showAuthFeedback(msg, isError = true) {
@@ -470,73 +471,75 @@
       document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
     }
 
-    async function handleLogin(event) {
+    function handleLogin(event) {
       event.preventDefault();
-      try {
-        const res = await api('/api/login', {
-          method: 'POST',
-          body: JSON.stringify({
-            username: document.getElementById('loginUsernameInput').value,
-            password: document.getElementById('loginPasswordInput').value
-          })
-        }, 'Verificando credenciais...');
-        window.appState.token = res.token;
-        window.appState.user = res.user;
-        localStorage.setItem('sigetech_token', res.token);
-        await enterApp();
-      } catch (err) {
-        showAuthFeedback(err.message, true);
-      }
+      const login = document.getElementById('loginUsernameInput').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPasswordInput').value;
+      withLoading('Verificando credenciais...', () => {
+        const user = window.appState.db.users.find(
+          u => (u.email.toLowerCase() === login || u.username.toLowerCase() === login) && u.password === pass
+        );
+        if (!user) {
+          showAuthFeedback('Usuário ou senha inválidos.', true);
+          return;
+        }
+        window.appState.user = user;
+        localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+        enterApp();
+      }, 450);
       return false;
     }
 
-    async function handleRegister(event) {
+    function handleRegister(event) {
       event.preventDefault();
-      try {
-        const res = await api('/api/register', {
-          method: 'POST',
-          body: JSON.stringify({
-            name: document.getElementById('regNameInput').value,
-            email: document.getElementById('regEmailInput').value,
-            password: document.getElementById('regPasswordInput').value
-          })
-        }, 'Realizando cadastro...');
-        showAuthFeedback(res.message || 'Cadastro realizado!', false);
+      const name = document.getElementById('regNameInput').value.trim();
+      const email = document.getElementById('regEmailInput').value.trim().toLowerCase();
+      const password = document.getElementById('regPasswordInput').value;
+      withLoading('Realizando cadastro...', () => {
+        if (window.appState.db.users.some(u => u.email.toLowerCase() === email)) {
+          showAuthFeedback('Este e-mail já está cadastrado.', true);
+          return;
+        }
+        window.appState.db.users.push({ username: email, email, password, name, role: 'OPERADOR' });
+        saveDB(window.appState.db);
+        showAuthFeedback('Cadastro realizado com sucesso! Faça login.', false);
         switchAuthTab('login');
-      } catch (err) {
-        showAuthFeedback(err.message, true);
-      }
+      }, 400);
       return false;
     }
 
-    async function handleLogout() {
-      try { await api('/api/logout', { method: 'POST' }, 'Encerrando sessão...'); } catch (e) {}
-      localStorage.removeItem('sigetech_token');
-      window.appState.token = '';
-      window.appState.user = null;
-      document.getElementById('appWrapper').classList.add('hidden');
-      document.getElementById('authOverlay').classList.remove('hidden');
+    function handleLogout() {
+      withLoading('Encerrando sessão...', () => {
+        localStorage.removeItem(SESSION_KEY);
+        window.appState.user = null;
+        document.getElementById('appWrapper').classList.add('hidden');
+        document.getElementById('authOverlay').classList.remove('hidden');
+      }, 300);
     }
 
-    async function enterApp() {
+    function enterApp() {
       document.getElementById('authOverlay').classList.add('hidden');
       document.getElementById('appWrapper').classList.remove('hidden');
       if (window.appState.user) {
         document.getElementById('topbarUserName').textContent = window.appState.user.name;
         document.getElementById('topbarUserRole').textContent = window.appState.user.role;
       }
-      await loadBootstrap();
-    }
-
-    async function loadBootstrap(schoolId) {
-      const q = schoolId ? `?school_id=${encodeURIComponent(schoolId)}` : '';
-      const data = await api('/api/bootstrap' + q, {}, 'Atualizando dados...');
-      Object.assign(window.appState, data);
       renderAll();
     }
 
+    function refreshWithLoading() {
+      withLoading('Atualizando dados...', () => {
+        window.appState.db = loadDB();
+        renderAll();
+      }, 350);
+    }
+
     function switchSchool(id) {
-      if (id) loadBootstrap(id);
+      if (!id) return;
+      withLoading('Carregando unidade escolar...', () => {
+        window.appState.activeSchoolId = Number(id);
+        renderAll();
+      }, 280);
     }
 
     function filterSidebar(q) {
@@ -547,21 +550,26 @@
     }
 
     function navigateTo(view) {
-      window.showLoading('Abrindo módulo...');
-      document.querySelectorAll('.app-view').forEach(s => s.classList.toggle('hidden', s.id !== 'view-' + view));
-      document.querySelectorAll('.sidebar-nav .nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view));
-      if (view === 'cards' && typeof window.renderCardsView === 'function') window.renderCardsView();
-      setTimeout(window.hideLoading, 180);
+      withLoading('Abrindo módulo...', () => {
+        document.querySelectorAll('.app-view').forEach(s => s.classList.toggle('hidden', s.id !== 'view-' + view));
+        document.querySelectorAll('.sidebar-nav .nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+      }, 220);
     }
 
     function renderAll() {
+      const db = window.appState.db;
+      const schools = db.schools || [];
+      if (schools.length && !schools.some(s => s.id === window.appState.activeSchoolId)) {
+        window.appState.activeSchoolId = schools[0].id;
+      }
+      const sid = window.appState.activeSchoolId;
+
       const sw = document.getElementById('schoolSwitcher');
-      const schools = window.appState.schools || [];
       sw.innerHTML = schools.length
-        ? schools.map(s => `<option value="${s.id}" ${window.appState.activeSchool?.id === s.id ? 'selected' : ''}>${s.name} (CIE: ${s.cie})</option>`).join('')
+        ? schools.map(s => `<option value="${s.id}" ${sid === s.id ? 'selected' : ''}>${s.name} (CIE: ${s.cie})</option>`).join('')
         : '<option value="">Nenhuma escola cadastrada</option>';
 
-      const eqs = window.appState.equipments || [];
+      const eqs = (db.equipments || []).filter(e => e.school_id === sid);
       document.getElementById('kpiTotalEquip').textContent = eqs.length;
       document.getElementById('kpiInUseEquip').textContent = eqs.filter(e => e.status === 'em_uso').length;
       document.getElementById('kpiAvailEquip').textContent = eqs.filter(e => e.status === 'disponivel').length;
@@ -572,22 +580,23 @@
         <td><button class="btn btn-danger btn-sm" onclick="deleteEquipment(${e.id})">Excluir</button></td></tr>`).join('')
         || '<tr><td colspan="7" class="muted-hint">Nenhum equipamento cadastrado.</td></tr>';
 
-      const classes = window.appState.classes || [];
+      const classes = (db.classes || []).filter(c => c.school_id === sid);
       const classOpts = classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
       document.getElementById('studentsClassSelect').innerHTML = classOpts || '<option value="">Nenhuma turma</option>';
-      document.getElementById('cardsClassSelect').innerHTML = classOpts || '<option value="">Nenhuma turma</option>';
       renderStudentsTable();
 
-      document.getElementById('roomLoansTableBody').innerHTML = (window.appState.loans || []).map(l => `
+      const loans = (db.loans || []).filter(l => l.school_id === sid);
+      document.getElementById('roomLoansTableBody').innerHTML = loans.map(l => `
         <tr><td>${l.equip_label}</td><td>${l.student_name}</td><td>${l.class_name}</td><td>${l.slot}</td>
         <td>${l.returned_at ? 'DEVOLVIDO' : 'EM USO'}</td></tr>`).join('')
         || '<tr><td colspan="5" class="muted-hint">Nenhum empréstimo registrado.</td></tr>';
 
-      document.getElementById('custodyTableBody').innerHTML = (window.appState.custody || []).map(c => `
+      const custody = (db.custody || []).filter(c => c.school_id === sid);
+      document.getElementById('custodyTableBody').innerHTML = custody.map(c => `
         <tr><td>${c.equip_label}</td><td>${c.responsible}</td><td>${c.start_date}</td><td>${c.status}</td></tr>`).join('')
         || '<tr><td colspan="4" class="muted-hint">Nenhum termo emitido.</td></tr>';
 
-      document.getElementById('auditLogsTableBody').innerHTML = (window.appState.audit || []).map(a => `
+      document.getElementById('auditLogsTableBody').innerHTML = (db.audit || []).map(a => `
         <tr><td>${a.created_at}</td><td>${a.action}</td><td>${a.asset_tag}</td><td>${a.actor}</td><td>${a.details}</td></tr>`).join('')
         || '<tr><td colspan="5" class="muted-hint">Sem registros.</td></tr>';
 
@@ -599,149 +608,204 @@
     }
 
     function renderStudentsTable() {
-      const cid = document.getElementById('studentsClassSelect').value;
-      const cls = (window.appState.classes || []).find(c => String(c.id) === String(cid));
+      const cid = Number(document.getElementById('studentsClassSelect').value);
+      const cls = (window.appState.db.classes || []).find(c => c.id === cid);
       const sts = cls?.students || [];
       document.getElementById('studentsTableBody').innerHTML = sts.map(s => `<tr><td>${s.num}</td><td>${s.name}</td><td>${s.ra}</td></tr>`).join('')
         || '<tr><td colspan="3" class="muted-hint">Nenhum aluno nesta turma.</td></tr>';
     }
 
-    async function createSchool(e) {
+    function createSchool(e) {
       e.preventDefault();
-      await api('/api/schools', {
-        method: 'POST',
-        body: JSON.stringify({
-          name: document.getElementById('adminSchoolNameInput').value,
-          cie: document.getElementById('adminSchoolCieInput').value,
-          city: document.getElementById('adminSchoolCityInput').value,
-          year: document.getElementById('adminSchoolYearInput').value
-        })
-      }, 'Cadastrando unidade escolar...');
-      e.target.reset();
-      await loadBootstrap();
-      alert('Unidade Escolar cadastrada!');
+      withLoading('Cadastrando unidade escolar...', () => {
+        const id = Date.now();
+        const name = document.getElementById('adminSchoolNameInput').value.trim();
+        window.appState.db.schools.push({
+          id,
+          name,
+          cie: document.getElementById('adminSchoolCieInput').value.trim(),
+          city: document.getElementById('adminSchoolCityInput').value.trim(),
+          year: document.getElementById('adminSchoolYearInput').value.trim()
+        });
+        window.appState.activeSchoolId = id;
+        addAudit('CADASTRO ESCOLA', '-', name);
+        saveDB(window.appState.db);
+        e.target.reset();
+        renderAll();
+      }, 300);
       return false;
     }
 
-    async function createEquipment(e) {
+    function createEquipment(e) {
       e.preventDefault();
-      if (!window.appState.activeSchool) return alert('Cadastre uma escola em Administração primeiro.');
-      await api('/api/equipments', {
-        method: 'POST',
-        body: JSON.stringify({
-          school_id: window.appState.activeSchool.id,
-          num: document.getElementById('eqNum').value,
-          asset_tag: document.getElementById('eqAsset').value,
-          category: document.getElementById('eqCategory').value,
-          brand: document.getElementById('eqBrand').value,
-          serial: document.getElementById('eqSerial').value
-        })
-      }, 'Salvando equipamento...');
-      e.target.reset();
-      await loadBootstrap(window.appState.activeSchool.id);
+      withLoading('Salvando equipamento...', () => {
+        const eq = {
+          id: Date.now(),
+          school_id: window.appState.activeSchoolId,
+          num: document.getElementById('eqNum').value.trim() || '-',
+          asset_tag: document.getElementById('eqAsset').value.trim() || '-',
+          category: document.getElementById('eqCategory').value.trim(),
+          brand: document.getElementById('eqBrand').value.trim() || '-',
+          serial: document.getElementById('eqSerial').value.trim() || '-',
+          status: 'disponivel'
+        };
+        window.appState.db.equipments.push(eq);
+        addAudit('NOVO EQUIPAMENTO', eq.asset_tag, eq.category + ' ' + eq.brand);
+        saveDB(window.appState.db);
+        e.target.reset();
+        renderAll();
+      }, 300);
       return false;
     }
 
-    async function deleteEquipment(id) {
-      await api('/api/equipments/' + id, { method: 'DELETE' }, 'Excluindo equipamento...');
-      await loadBootstrap(window.appState.activeSchool.id);
+    function deleteEquipment(id) {
+      withLoading('Excluindo equipamento...', () => {
+        window.appState.db.equipments = window.appState.db.equipments.filter(e => e.id !== id);
+        addAudit('EXCLUSÃO EQUIPAMENTO', String(id), 'Removido do inventário');
+        saveDB(window.appState.db);
+        renderAll();
+      }, 280);
     }
 
-    async function createClass(e) {
+    function createClass(e) {
       e.preventDefault();
-      if (!window.appState.activeSchool) return alert('Cadastre uma escola primeiro.');
-      await api('/api/classes', {
-        method: 'POST',
-        body: JSON.stringify({
-          school_id: window.appState.activeSchool.id,
-          name: document.getElementById('newClassNameInput').value
-        })
-      }, 'Criando turma...');
-      e.target.reset();
-      await loadBootstrap(window.appState.activeSchool.id);
+      withLoading('Criando turma...', () => {
+        const name = document.getElementById('newClassNameInput').value.trim();
+        window.appState.db.classes.push({
+          id: Date.now(),
+          school_id: window.appState.activeSchoolId,
+          name,
+          students: []
+        });
+        addAudit('NOVA TURMA', '-', name);
+        saveDB(window.appState.db);
+        e.target.reset();
+        renderAll();
+      }, 300);
       return false;
     }
 
-    async function createStudent(e) {
+    function createStudent(e) {
       e.preventDefault();
-      const cid = document.getElementById('studentsClassSelect').value;
-      if (!cid) return alert('Crie uma turma primeiro.');
-      await api('/api/students', {
-        method: 'POST',
-        body: JSON.stringify({
-          school_id: window.appState.activeSchool.id,
-          class_id: cid,
-          name: document.getElementById('newStudentNameInput').value,
-          ra: document.getElementById('newStudentRaInput').value
-        })
-      }, 'Adicionando aluno...');
-      e.target.reset();
-      await loadBootstrap(window.appState.activeSchool.id);
+      const cid = Number(document.getElementById('studentsClassSelect').value);
+      const cls = (window.appState.db.classes || []).find(c => c.id === cid);
+      if (!cls) return alert('Crie uma turma primeiro.');
+      withLoading('Adicionando aluno...', () => {
+        cls.students.push({
+          num: cls.students.length + 1,
+          name: document.getElementById('newStudentNameInput').value.trim(),
+          ra: document.getElementById('newStudentRaInput').value.trim()
+        });
+        addAudit('NOVO ALUNO', '-', cls.name);
+        saveDB(window.appState.db);
+        e.target.reset();
+        renderAll();
+      }, 280);
       return false;
     }
 
-    async function submitLoan(e) {
+    function submitLoan(e) {
       e.preventDefault();
-      if (!window.appState.activeSchool) return alert('Cadastre uma escola primeiro.');
-      await api('/api/loans', {
-        method: 'POST',
-        body: JSON.stringify({
-          school_id: window.appState.activeSchool.id,
-          equip_code: document.getElementById('loanEquipCode').value,
-          student_name: document.getElementById('loanStudentName').value,
-          class_name: document.getElementById('loanClassName').value,
-          slot: document.getElementById('loanSlot').value
-        })
-      }, 'Registrando movimentação...');
-      e.target.reset();
-      await loadBootstrap(window.appState.activeSchool.id);
+      withLoading('Registrando movimentação...', () => {
+        const code = document.getElementById('loanEquipCode').value.trim();
+        window.appState.db.loans.unshift({
+          id: Date.now(),
+          school_id: window.appState.activeSchoolId,
+          equip_label: code,
+          student_name: document.getElementById('loanStudentName').value.trim() || '-',
+          class_name: document.getElementById('loanClassName').value.trim() || '-',
+          slot: document.getElementById('loanSlot').value.trim() || '1ª Aula',
+          returned_at: null
+        });
+        addAudit('EMPRÉSTIMO SALA', code, 'Registrado');
+        saveDB(window.appState.db);
+        e.target.reset();
+        renderAll();
+      }, 300);
       return false;
     }
 
-    async function returnAllLoans() {
-      if (!window.appState.activeSchool) return;
-      await api('/api/loans/return-all', {
-        method: 'POST',
-        body: JSON.stringify({ school_id: window.appState.activeSchool.id })
-      }, 'Registrando devolução geral...');
-      await loadBootstrap(window.appState.activeSchool.id);
+    function returnAllLoans() {
+      withLoading('Registrando devolução geral...', () => {
+        const now = new Date().toLocaleString('pt-BR');
+        window.appState.db.loans.forEach(l => {
+          if (l.school_id === window.appState.activeSchoolId && !l.returned_at) {
+            l.returned_at = now;
+          }
+        });
+        addAudit('DEVOLUÇÃO GERAL', '-', 'Todos os itens devolvidos');
+        saveDB(window.appState.db);
+        renderAll();
+      }, 350);
     }
 
-    async function createCustody(e) {
+    function createCustody(e) {
       e.preventDefault();
-      if (!window.appState.activeSchool) return alert('Cadastre uma escola primeiro.');
-      await api('/api/custody', {
-        method: 'POST',
-        body: JSON.stringify({
-          school_id: window.appState.activeSchool.id,
-          equip_label: document.getElementById('custodyEquipInput').value,
-          responsible: document.getElementById('custodyRespInput').value,
-          start_date: document.getElementById('custodyDateInput').value
-        })
-      }, 'Emitindo termo de posse...');
-      e.target.reset();
-      await loadBootstrap(window.appState.activeSchool.id);
+      withLoading('Emitindo termo de posse...', () => {
+        const equip = document.getElementById('custodyEquipInput').value.trim();
+        const resp = document.getElementById('custodyRespInput').value.trim();
+        window.appState.db.custody.unshift({
+          id: Date.now(),
+          school_id: window.appState.activeSchoolId,
+          equip_label: equip,
+          responsible: resp,
+          start_date: document.getElementById('custodyDateInput').value,
+          status: 'ATIVO'
+        });
+        addAudit('TERMO DE POSSE', equip, 'Responsável: ' + resp);
+        saveDB(window.appState.db);
+        e.target.reset();
+        renderAll();
+      }, 300);
       return false;
     }
 
-    // Restaura sessão automaticamente se houver token válido
-    document.addEventListener('DOMContentLoaded', async () => {
-      if (window.appState.token) {
+    function exportBackupJSON() {
+      withLoading('Gerando backup...', () => {
+        const blob = new Blob([JSON.stringify(window.appState.db, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'sigetech-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      }, 350);
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      window.showLoading('Importando backup, aguarde...');
+      const reader = new FileReader();
+      reader.onload = () => {
         try {
-          const res = await api('/api/me', {}, 'Restaurando sessão...');
-          window.appState.user = res.user;
-          await enterApp();
-        } catch (e) {
-          localStorage.removeItem('sigetech_token');
-          window.appState.token = '';
+          const parsed = JSON.parse(reader.result);
+          if (!parsed.schools || !parsed.users) throw new Error('Arquivo de backup inválido.');
+          window.appState.db = parsed;
+          saveDB(parsed);
+          renderAll();
+          alert('Backup importado com sucesso!');
+        } catch (err) {
+          alert('Erro ao importar: ' + err.message);
+        } finally {
+          window.hideLoading();
+          event.target.value = '';
         }
-      }
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      };
+      reader.readAsText(file);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedUser = localStorage.getItem(SESSION_KEY);
+      if (savedUser) {
+        try {
+          window.appState.user = JSON.parse(savedUser);
+          enterApp();
+        } catch (e) {
+          localStorage.removeItem(SESSION_KEY);
+        }
       }
     });
   </script>
-  <script src="service-cards.js"></script>
-  <script src="service-reports.js"></script>
 </body>
 </html>
