@@ -59,7 +59,8 @@
     .app-wrapper { display: flex; flex-direction: column; min-height: 100vh; }
     .topbar { height: 58px; background: var(--sige-navy); color: #fff; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 3px solid var(--sige-gold); position: sticky; top: 0; z-index: 50; }
     .topbar-left, .topbar-right { display: flex; align-items: center; gap: 10px; }
-    .topbar-logo { width: 34px; height: 34px; border-radius: 8px; background: var(--sige-gold); color: var(--sige-navy); font-weight: 900; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .topbar-logo { width: 34px; height: 34px; border-radius: 8px; background: #fff; color: var(--sige-navy); font-weight: 900; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 2px; }
+    .topbar-logo img { width: 100%; height: 100%; object-fit: contain; }
     .topbar-title { display: block; font-weight: 800; font-size: 15px; line-height: 1.1; }
     .topbar-sub { display: block; font-size: 11px; color: #cbd5e1; }
     .school-switcher { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.22); border-radius: 8px; padding: 6px 12px; font-size: 13px; min-width: 240px; }
@@ -80,7 +81,7 @@
     .section-header h2 { margin: 0; font-size: 20px; color: var(--sige-navy); }
     .section-header p { margin: 2px 0 0; font-size: 13px; color: var(--sige-muted); }
     .card-box { background: #fff; border: 1px solid var(--sige-border); border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 14px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
     .kpi-card { background: #fff; border: 1px solid var(--sige-border); border-radius: 12px; padding: 14px 16px; position: relative; }
     .kpi-dot { width: 10px; height: 10px; border-radius: 50%; position: absolute; top: 14px; right: 14px; }
     .kpi-label { font-size: 12.5px; color: var(--sige-muted); font-weight: 600; }
@@ -111,6 +112,17 @@
     .badge-ok { background: #dcfce7; color: #166534; }
     .badge-use { background: #fef3c7; color: #92400e; }
     .badge-err { background: #fee2e2; color: #991b1b; }
+    .badge-ext { background: #f3e8ff; color: #6b21a8; }
+
+    /* ================= MODAL ================= */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 9500; background: rgba(15,23,42,0.58);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      background: #fff; border-radius: 14px; padding: 20px; width: 100%; max-width: 680px;
+      max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+    }
 
     /* ================= RELATÓRIO GERENCIAL ================= */
     .report-sheet { background: #fff; border: 1px solid var(--sige-border); border-radius: 12px; padding: 20px; margin-top: 14px; }
@@ -121,7 +133,6 @@
     .report-kpi-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; text-align: center; background: #f8fafc; }
     .report-kpi-box span { display: block; font-size: 11px; color: #475569; font-weight: 600; }
     .report-kpi-box strong { display: block; font-size: 20px; color: var(--sige-navy); margin-top: 2px; }
-    .report-section-title { margin: 16px 0 8px; font-size: 14px; color: var(--sige-navy); border-left: 3px solid var(--sige-gold); padding-left: 8px; }
 
     /* ================= CARTEIRINHAS CR80 (AZUL + FRENTE E VERSO) ================= */
     .cr80-pair { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; margin-top: 14px; page-break-inside: avoid; }
@@ -144,7 +155,7 @@
     /* ================= IMPRESSÃO ISOLADA ================= */
     @media print {
       body { background: #fff !important; }
-      .sidebar, .topbar, .no-print, .loading-overlay, .auth-overlay { display: none !important; }
+      .sidebar, .topbar, .no-print, .loading-overlay, .auth-overlay, .modal-backdrop { display: none !important; }
       .content-area { padding: 0 !important; }
       body.printing-report .app-view { display: none !important; }
       body.printing-report #view-reports { display: block !important; }
@@ -156,11 +167,14 @@
   </style>
 </head>
 <body>
-  <!-- AVISO GLOBAL DE CARREGAMENTO (SPINNER) -->
+  <!-- SPINNER GLOBAL -->
   <div id="globalLoading" class="loading-overlay hidden">
     <div class="loading-spinner"></div>
     <span id="globalLoadingText">Carregando, aguarde...</span>
   </div>
+
+  <!-- MODAL GENÉRICO -->
+  <div id="modalRoot" class="hidden"></div>
 
   <!-- LOGIN EM 3 ETAPAS -->
   <div id="authOverlay" class="auth-overlay">
@@ -168,7 +182,7 @@
       <div class="auth-header-v2">
         <h1>💻 SIGE-Tech</h1>
         <p>Gestão Inteligente de Equipamentos Escolares</p>
-        <span class="auth-pill-badge">GitHub Pages • 9 Módulos Integrados</span>
+        <span class="auth-pill-badge">GitHub Pages • 9 Módulos Completos</span>
       </div>
       <div class="auth-body-v2">
         <div class="step-indicator">
@@ -194,26 +208,33 @@
           </div>
         </div>
 
-        <!-- ETAPA 2: SENHA -->
+        <!-- ETAPA 2: SENHA (MÍN 8 CARACTERES) -->
         <form id="loginStep2" class="hidden" onsubmit="return handleLogin(event);">
           <p class="muted-hint" style="margin-bottom:8px;">Usuário: <strong id="loginUserPreview"></strong></p>
           <div class="form-group">
             <label>Senha (mínimo 8 caracteres)</label>
-            <input type="password" id="loginPasswordInput" placeholder="Admin@2026" required />
+            <input type="password" id="loginPasswordInput" minlength="8" placeholder="Admin@2026" required />
           </div>
           <div style="display:flex;gap:8px;">
             <button type="button" class="btn btn-secondary" onclick="backLoginStep1()">← Voltar</button>
-            <button type="submit" class="btn btn-primary btn-block">🔐 Acessar Painel</button>
+            <button type="submit" class="btn btn-primary btn-block">🔐 Verificar Senha</button>
           </div>
         </form>
 
         <!-- TROCA OBRIGATÓRIA NO 1º ACESSO -->
         <form id="loginForceChange" class="hidden" onsubmit="return completeForcePasswordChange(event);">
-          <p class="muted-hint" style="margin-bottom:8px;"><strong>Troca obrigatória:</strong> defina uma nova senha forte (mín. 8 caracteres).</p>
+          <p class="muted-hint" style="margin-bottom:8px;"><strong>Primeiro acesso:</strong> defina uma nova senha forte (mín. 8 caracteres).</p>
           <div class="form-group"><label>Nova Senha</label><input type="password" id="forceNewPwd1" minlength="8" required /></div>
           <div class="form-group"><label>Confirmar Senha</label><input type="password" id="forceNewPwd2" minlength="8" required /></div>
-          <button type="submit" class="btn btn-success btn-block">Salvar e Entrar</button>
+          <button type="submit" class="btn btn-success btn-block">Salvar e Continuar →</button>
         </form>
+
+        <!-- ETAPA 3: CONFIRMAÇÃO DE PERFIL -->
+        <div id="loginStep3" class="hidden" style="text-align:center;">
+          <h3 style="margin:6px 0;color:#16a34a;">✅ Acesso Autenticado</h3>
+          <p id="loginStep3Summary" class="muted-hint" style="margin-bottom:14px;"></p>
+          <button type="button" class="btn btn-success btn-block" onclick="enterApp()">Entrar no Painel →</button>
+        </div>
 
         <!-- CADASTRO -->
         <form id="registerForm" class="hidden" onsubmit="return handleRegister(event);">
@@ -235,16 +256,14 @@
   <div id="appWrapper" class="app-wrapper hidden">
     <header class="topbar no-print">
       <div class="topbar-left">
-        <div class="topbar-logo">ST</div>
+        <div class="topbar-logo"><img id="topbarSchoolCrest" src="./brasao-sp.jpg" alt="SP" onerror="this.style.display='none'" /></div>
         <div>
           <span class="topbar-title">SIGE-Tech</span>
           <span class="topbar-sub">Gestão Escolar de Tecnologia</span>
         </div>
       </div>
       <div>
-        <select id="schoolSwitcher" class="school-switcher" onchange="switchSchool(this.value)">
-          <option value="">Nenhuma escola cadastrada</option>
-        </select>
+        <select id="schoolSwitcher" class="school-switcher" onchange="switchSchool(this.value)"></select>
       </div>
       <div class="topbar-right">
         <button type="button" class="btn btn-outline btn-sm" onclick="refreshWithLoading()">🔄 Atualizar</button>
@@ -279,7 +298,7 @@
             <div class="section-header" style="margin-bottom:0;">
               <div>
                 <h2>Painel de Acesso Rápido — SIGE-Tech</h2>
-                <p>Versão restaurada com os 9 módulos, spinner global e melhorias</p>
+                <p>9 módulos integrados • Dados em tempo real • Bloqueio rígido</p>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="printCleanManagementReport()">🖨️ Relatório PDF</button>
@@ -293,27 +312,32 @@
             <div class="kpi-card"><span class="kpi-dot" style="background:#f59e0b;"></span><span class="kpi-label">Em Uso (Salas)</span><div id="kpiInUseEquip" class="kpi-value" style="color:#d97706;">0</div></div>
             <div class="kpi-card"><span class="kpi-dot" style="background:#16a34a;"></span><span class="kpi-label">Disponíveis</span><div id="kpiAvailEquip" class="kpi-value" style="color:#16a34a;">0</div></div>
             <div class="kpi-card"><span class="kpi-dot" style="background:#dc2626;"></span><span class="kpi-label">Danif. / Manut.</span><div id="kpiMaintEquip" class="kpi-value" style="color:#dc2626;">0</div></div>
+            <div class="kpi-card"><span class="kpi-dot" style="background:#64748b;"></span><span class="kpi-label">Extraviados</span><div id="kpiLostEquip" class="kpi-value" style="color:#475569;">0</div></div>
           </div>
           <div class="modules-grid-12">
             <div class="module-tile" onclick="navigateTo('loans')"><span class="m-icon">🏫</span><strong>Controle em Sala</strong><small>Bloqueio rígido</small></div>
             <div class="module-tile" onclick="navigateTo('custody')"><span class="m-icon">📋</span><strong>Termo de Posse</strong><small>Baixa / Check-in</small></div>
-            <div class="module-tile" onclick="navigateTo('inventory')"><span class="m-icon">💻</span><strong>Equipamentos</strong><small>Cadastro e CSV/XLS</small></div>
+            <div class="module-tile" onclick="navigateTo('inventory')"><span class="m-icon">💻</span><strong>Equipamentos</strong><small>Lote e Interescolar</small></div>
             <div class="module-tile" onclick="navigateTo('classes')"><span class="m-icon">🎓</span><strong>Turmas &amp; Alunos</strong><small>Listas e CSV/XLS</small></div>
             <div class="module-tile" onclick="navigateTo('cards')"><span class="m-icon">🪪</span><strong>Carteirinhas</strong><small>Modelo CR80 azul</small></div>
             <div class="module-tile" onclick="navigateTo('reports')"><span class="m-icon">📑</span><strong>Relatórios &amp; PDF</strong><small>Exportação / Backup</small></div>
             <div class="module-tile" onclick="navigateTo('audit')"><span class="m-icon">🛡️</span><strong>Auditoria</strong><small>Histórico</small></div>
-            <div class="module-tile" onclick="navigateTo('admin')"><span class="m-icon">⚙️</span><strong>Administração</strong><small>Escolas e equipe</small></div>
+            <div class="module-tile" onclick="navigateTo('admin')"><span class="m-icon">⚙️</span><strong>Administração</strong><small>Escolas, Equipe &amp; RBAC</small></div>
           </div>
         </section>
 
-        <!-- 2. EQUIPAMENTOS (INVENTÁRIO GERAL) -->
+        <!-- 2. EQUIPAMENTOS (LOTE, IMPORT, INTERESCOLAR) -->
         <section id="view-inventory" class="app-view hidden">
           <div class="section-header">
-            <h2>💻 Equipamentos</h2>
-            <label class="btn btn-success btn-sm" style="cursor:pointer;">
-              📥 Importar CSV/XLSX (15+ dígitos como TEXTO)
-              <input type="file" accept=".csv,.xlsx,.xls" class="hidden" onchange="importEquipmentsSpreadsheet(event)" />
-            </label>
+            <h2>💻 Equipamentos (Gestão do Parque)</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openBatchCheckoutModal()">📦 Retirada em Lote (Prof.)</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openInterSchoolModal()">🏫 Empréstimo Interescolar</button>
+              <label class="btn btn-success btn-sm" style="cursor:pointer;">
+                📥 Importar CSV/XLSX
+                <input type="file" accept=".csv,.xlsx,.xls" class="hidden" onchange="importEquipmentsSpreadsheet(event)" />
+              </label>
+            </div>
           </div>
           <div class="card-box">
             <form onsubmit="return createEquipment(event);">
@@ -340,6 +364,13 @@
               <tbody id="inventoryTableBody"></tbody>
             </table>
           </div>
+          <div class="card-box table-responsive">
+            <strong style="display:block;margin-bottom:8px;">🏫 Empréstimos para Outras Escolas (Interescolar)</strong>
+            <table class="data-table">
+              <thead><tr><th>Escola Destino</th><th>Tipo / Modelo</th><th>Qtd</th><th>Saída</th><th>Devolução</th><th>Status</th><th>Ações</th></tr></thead>
+              <tbody id="interSchoolTableBody"></tbody>
+            </table>
+          </div>
         </section>
 
         <!-- 3. TURMAS & ALUNOS -->
@@ -362,25 +393,26 @@
             <form class="form-row" onsubmit="return createStudent(event);">
               <div class="form-group" style="margin-bottom:0;"><input id="newStudentNameInput" placeholder="Nome completo do aluno" required /></div>
               <div class="form-group" style="margin-bottom:0;max-width:190px;"><input id="newStudentRaInput" placeholder="RA com dígito/UF" required /></div>
-              <div class="form-group" style="margin-bottom:0;"><input id="newStudentEmailInput" placeholder="E-mail SEDUC (opcional)" /></div>
+              <div class="form-group" style="margin-bottom:0;"><input id="newStudentEmailInput" placeholder="E-mail SEDUC" /></div>
               <button type="submit" class="btn btn-success">➕ Adicionar Aluno</button>
             </form>
           </div>
           <div class="card-box table-responsive">
             <table class="data-table">
-              <thead><tr><th>Nº</th><th>Aluno (Ordem Alfabética)</th><th>RA</th><th>E-mail SEDUC</th><th>Ação</th></tr></thead>
+              <thead><tr><th>Nº</th><th>Aluno (Ordem Alfabética)</th><th>RA / Dígito / UF</th><th>E-mail SEDUC</th><th>Ação</th></tr></thead>
               <tbody id="studentsTableBody"></tbody>
             </table>
           </div>
         </section>
 
-        <!-- 4. CONTROLE EM SALA (BLOQUEIO RÍGIDO) -->
+        <!-- 4. CONTROLE EM SALA & AGENDAMENTO -->
         <section id="view-loans" class="app-view hidden">
           <div class="section-header">
-            <h2>🏫 Controle em Sala</h2>
+            <h2>🏫 Controle em Sala &amp; Agendamento</h2>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-outline btn-sm" style="color:var(--sige-navy);border-color:var(--sige-navy);" onclick="sendReportWhatsApp()">📲 WhatsApp</button>
-              <button type="button" class="btn btn-warning btn-sm" onclick="returnAllLoans()">↩️ Baixa / Devolver em Lote</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="sendReportSchoolEmail()">✉️ E-mail</button>
+              <button type="button" class="btn btn-success btn-sm" onclick="sendReportWhatsApp()">📲 WhatsApp</button>
+              <button type="button" class="btn btn-warning btn-sm" onclick="returnAllLoans()">↩️ Baixa em Lote</button>
             </div>
           </div>
           <div class="card-box">
@@ -392,13 +424,14 @@
               </div>
               <div class="form-row">
                 <div class="form-group"><label>Equipamento Disponível (Hard Lock)</label><select id="loanEquipSelect" required></select></div>
-                <div class="form-group" style="max-width:170px;"><label>Aulas (1ª a 6ª)</label><input id="loanSlot" value="1ª e 2ª Aula" /></div>
-                <div class="form-group"><label>Observações / Ocorrência</label><input id="loanIncident" placeholder="Opcional" /></div>
+                <div class="form-group" style="max-width:190px;"><label>Aulas / Períodos (1ª a 6ª)</label><input id="loanSlot" value="1ª e 2ª Aula" /></div>
+                <div class="form-group"><label>Observações / Ocorrência</label><input id="loanIncident" placeholder="Pane, bateria, avaria..." /></div>
               </div>
               <button type="submit" class="btn btn-primary">⚡ Registrar Retirada / Bloquear</button>
             </form>
           </div>
           <div class="card-box table-responsive">
+            <strong style="display:block;margin-bottom:8px;">📍 Em Uso em Tempo Real (Bloqueio Rígido Ativo)</strong>
             <table class="data-table">
               <thead><tr><th>Equipamento</th><th>Professor</th><th>Aluno / Turma</th><th>Aulas</th><th>Ocorrência</th><th>Status</th><th>Ações</th></tr></thead>
               <tbody id="roomLoansTableBody"></tbody>
@@ -413,7 +446,7 @@
             <form onsubmit="return createCustody(event);">
               <div class="form-row">
                 <div class="form-group"><label>Equipamento</label><input id="custodyEquipInput" placeholder="Chromebook #01" required /></div>
-                <div class="form-group"><label>Responsável</label><input id="custodyRespInput" placeholder="Nome do servidor" required /></div>
+                <div class="form-group"><label>Responsável</label><input id="custodyRespInput" placeholder="Nome do servidor ou aluno" required /></div>
                 <div class="form-group" style="max-width:170px;"><label>Data</label><input type="date" id="custodyDateInput" required /></div>
               </div>
               <button type="submit" class="btn btn-primary">📄 Emitir Termo</button>
@@ -431,7 +464,13 @@
         <section id="view-cards" class="app-view hidden">
           <div class="section-header no-print">
             <h2>🪪 Carteirinhas Estudantis (CR80)</h2>
-            <button type="button" class="btn btn-primary btn-sm" onclick="printStudentCards()">🖨️ Imprimir Lote</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <label class="btn btn-success btn-sm" style="cursor:pointer;">
+                📸 Fotos em Lote (por RA/Nome)
+                <input type="file" accept="image/*" multiple class="hidden" onchange="importBatchPhotos(event)" />
+              </label>
+              <button type="button" class="btn btn-primary btn-sm" onclick="printStudentCards()">🖨️ Imprimir Lote</button>
+            </div>
           </div>
           <div class="card-box no-print">
             <div class="form-row">
@@ -439,7 +478,7 @@
               <div class="form-group" style="margin-bottom:0;"><label>Logo Topo SEDUC-SP (Replica em todas)</label><input type="file" accept="image/*" onchange="uploadCardLogo(event, 'header')" /></div>
               <div class="form-group" style="margin-bottom:0;"><label>Logo Rodapé Sala do Futuro</label><input type="file" accept="image/*" onchange="uploadCardLogo(event, 'footer')" /></div>
             </div>
-            <p class="muted-hint">Clique sobre a foto 3×4 de qualquer aluno para substituir ou remover a imagem.</p>
+            <p class="muted-hint">Clique sobre a foto 3×4 de qualquer aluno para substituir ou excluir a imagem.</p>
           </div>
           <div id="cardsPreviewContainer"></div>
         </section>
@@ -479,25 +518,26 @@
           </div>
         </section>
 
-        <!-- 9. ADMINISTRAÇÃO & EQUIPE -->
+        <!-- 9. ADMINISTRAÇÃO (ESCOLAS, EQUIPE & RBAC) -->
         <section id="view-admin" class="app-view hidden">
           <div class="section-header"><h2>⚙️ Administração Geral</h2></div>
           <div class="card-box">
-            <strong style="display:block;margin-bottom:10px;">🏫 Cadastrar Nova Unidade Escolar</strong>
+            <strong style="display:block;margin-bottom:10px;">🏫 Cadastrar Nova Unidade Escolar (Brasão / Logo)</strong>
             <form onsubmit="return createSchool(event);">
               <div class="form-row">
                 <div class="form-group"><label>Nome da Escola</label><input id="adminSchoolNameInput" required /></div>
-                <div class="form-group" style="max-width:160px;"><label>CIE</label><input id="adminSchoolCieInput" required /></div>
-                <div class="form-group" style="max-width:190px;"><label>Município / UF</label><input id="adminSchoolCityInput" /></div>
-                <div class="form-group" style="max-width:100px;"><label>Ano</label><input type="number" id="adminSchoolYearInput" value="2026" /></div>
+                <div class="form-group" style="max-width:150px;"><label>CIE</label><input id="adminSchoolCieInput" required /></div>
+                <div class="form-group" style="max-width:180px;"><label>Município / UF</label><input id="adminSchoolCityInput" /></div>
+                <div class="form-group" style="max-width:95px;"><label>Ano</label><input type="number" id="adminSchoolYearInput" value="2026" /></div>
               </div>
               <button type="submit" class="btn btn-primary">💾 Cadastrar Unidade Escolar</button>
             </form>
           </div>
-          <div class="card-box">
+          <div class="card-box table-responsive">
             <strong style="display:block;margin-bottom:8px;">📋 Unidades Escolares Cadastradas</strong>
             <div id="adminSchoolsList"></div>
           </div>
+
           <div class="card-box">
             <div class="section-header" style="margin-bottom:10px;">
               <strong>👥 Equipe Escolar (Professores, Adm. e Pedagógico)</strong>
@@ -516,10 +556,21 @@
             </form>
             <div class="table-responsive" style="margin-top:10px;">
               <table class="data-table">
-                <thead><tr><th>Nome</th><th>Categoria</th><th>E-mail</th><th>Ação</th></tr></thead>
+                <thead><tr><th>Nome</th><th>Categoria</th><th>E-mail</th><th>Ações</th></tr></thead>
                 <tbody id="adminStaffTableBody"></tbody>
               </table>
             </div>
+          </div>
+
+          <div class="card-box table-responsive">
+            <div class="section-header" style="margin-bottom:10px;">
+              <strong>🔐 Usuários &amp; Perfis de Acesso (RBAC)</strong>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openAddUserModal()">+ Novo Usuário</button>
+            </div>
+            <table class="data-table">
+              <thead><tr><th>Nome / Login</th><th>Perfil</th><th>Módulos Liberados</th><th>Ações</th></tr></thead>
+              <tbody id="adminUsersTableBody"></tbody>
+            </table>
           </div>
         </section>
       </main>
@@ -529,6 +580,17 @@
   <script>
     const DB_KEY = 'sigetech_static_db_v1';
     const SESSION_KEY = 'sigetech_static_session';
+    const ALL_MODULES = [
+      { id: 'dashboard', label: 'Painel Geral' },
+      { id: 'loans', label: 'Controle em Sala' },
+      { id: 'custody', label: 'Termo de Posse' },
+      { id: 'inventory', label: 'Equipamentos' },
+      { id: 'classes', label: 'Turmas & Alunos' },
+      { id: 'cards', label: 'Carteirinhas' },
+      { id: 'reports', label: 'Relatórios & PDF' },
+      { id: 'audit', label: 'Log de Auditoria' },
+      { id: 'admin', label: 'Administração' }
+    ];
 
     function normalizeTextId(val) {
       if (val === null || val === undefined) return '';
@@ -542,12 +604,37 @@
       return s;
     }
 
+    function compressImage(file, maxW = 220, maxH = 280, quality = 0.72) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width, h = img.height;
+            const ratio = Math.min(maxW / w, maxH / h, 1);
+            w = Math.round(w * ratio); h = Math.round(h * ratio);
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(reader.result);
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     function defaultDB() {
       return {
-        users: [{ username: 'admin', email: 'admin@sige-tech.educacao.local', phone: '11999999999', password: 'Admin@2026', name: 'Administrador', role: 'SUPER_ADMIN', mustChangePassword: false }],
-        schools: [{ id: 1, name: 'E.E. Exemplo SIGE-Tech', cie: '000000', city: 'São Paulo / SP', year: '2026' }],
+        users: [{
+          id: 1, username: 'admin', email: 'admin@sige-tech.educacao.local', phone: '11999999999',
+          password: 'Admin@2026', name: 'Administrador', role: 'SUPER_ADMIN',
+          mustChangePassword: false, allowedModules: ALL_MODULES.map(m => m.id)
+        }],
+        schools: [{ id: 1, name: 'E.E. Exemplo SIGE-Tech', cie: '000000', city: 'São Paulo / SP', year: '2026', crest: './brasao-sp.jpg' }],
         staff: [{ id: 1, school_id: 1, name: 'Prof. Carlos Eduardo', category: 'Docente', email: 'carlos@educacao.sp.gov.br' }],
-        equipments: [], classes: [], loans: [], custody: [], audit: [],
+        equipments: [], classes: [], loans: [], custody: [], interSchoolLoans: [], audit: [],
         cardLogos: { header: './brasao-sp.jpg', footer: './sala-do-futuro.png' }
       };
     }
@@ -555,25 +642,21 @@
     function loadDB() {
       try {
         const raw = localStorage.getItem(DB_KEY);
-        if (!raw) {
-          const db = defaultDB();
-          localStorage.setItem(DB_KEY, JSON.stringify(db));
-          return db;
-        }
+        if (!raw) { const db = defaultDB(); localStorage.setItem(DB_KEY, JSON.stringify(db)); return db; }
         const parsed = JSON.parse(raw);
         if (!parsed.cardLogos) parsed.cardLogos = { header: './brasao-sp.jpg', footer: './sala-do-futuro.png' };
         if (!Array.isArray(parsed.staff)) parsed.staff = [];
+        if (!Array.isArray(parsed.interSchoolLoans)) parsed.interSchoolLoans = [];
+        parsed.users.forEach(u => { if (!Array.isArray(u.allowedModules)) u.allowedModules = ALL_MODULES.map(m => m.id); });
         return parsed;
-      } catch (e) {
-        return defaultDB();
-      }
+      } catch (e) { return defaultDB(); }
     }
 
     function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
 
     window.appState = {
       db: loadDB(), user: null, pendingUser: null, activeSchoolId: 1,
-      activeSchool: null, equipments: [], classes: [], loans: [], custody: [], staff: [], audit: []
+      activeSchool: null, equipments: [], classes: [], loans: [], custody: [], staff: [], interSchoolLoans: [], audit: []
     };
 
     function syncActiveSlice() {
@@ -589,40 +672,33 @@
       window.appState.loans = (db.loans || []).filter(l => l.school_id === sid);
       window.appState.custody = (db.custody || []).filter(c => c.school_id === sid);
       window.appState.staff = (db.staff || []).filter(s => s.school_id === sid);
+      window.appState.interSchoolLoans = (db.interSchoolLoans || []).filter(i => i.school_id === sid);
       window.appState.audit = db.audit || [];
     }
 
-    window.getSchool = function () {
-      syncActiveSlice();
-      const sc = window.appState.activeSchool;
-      if (!sc) return null;
-      return Object.assign({}, sc, {
-        classes: window.appState.classes,
-        loans: window.appState.loans,
-        equipments: window.appState.equipments
-      });
+    window.showLoading = (msg = 'Carregando, aguarde...') => {
+      document.getElementById('globalLoadingText').textContent = msg;
+      document.getElementById('globalLoading').classList.remove('hidden');
     };
-
-    window.showLoading = function (message = 'Carregando, aguarde...') {
-      const el = document.getElementById('globalLoading');
-      const txt = document.getElementById('globalLoadingText');
-      if (txt) txt.textContent = message;
-      if (el) el.classList.remove('hidden');
-    };
-    window.hideLoading = function () {
-      const el = document.getElementById('globalLoading');
-      if (el) el.classList.add('hidden');
-    };
-    function withLoading(message, fn, delay = 220) {
-      window.showLoading(message);
+    window.hideLoading = () => document.getElementById('globalLoading').classList.add('hidden');
+    function withLoading(msg, fn, delay = 200) {
+      window.showLoading(msg);
       setTimeout(() => { try { fn(); } finally { window.hideLoading(); } }, delay);
     }
 
+    function showModal(title, html) {
+      const root = document.getElementById('modalRoot');
+      root.classList.remove('hidden');
+      root.innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this) closeModal()"><div class="modal-card">
+        <div class="section-header" style="margin-bottom:12px;"><h3>${title}</h3><button class="btn btn-secondary btn-sm" onclick="closeModal()">Fechar</button></div>
+        ${html}</div></div>`;
+    }
+    function closeModal() { const r = document.getElementById('modalRoot'); r.classList.add('hidden'); r.innerHTML = ''; }
+
     function addAudit(action, assetTag, details) {
-      const actor = window.appState.user?.name || 'Sistema';
       window.appState.db.audit.unshift({
         created_at: new Date().toLocaleString('pt-BR'),
-        action, asset_tag: assetTag || '-', actor, details: details || ''
+        action, asset_tag: assetTag || '-', actor: window.appState.user?.name || 'Sistema', details: details || ''
       });
       saveDB(window.appState.db);
     }
@@ -647,6 +723,7 @@
       document.getElementById('loginStep1').classList.toggle('hidden', tab !== 'login');
       document.getElementById('loginStep2').classList.add('hidden');
       document.getElementById('loginForceChange').classList.add('hidden');
+      document.getElementById('loginStep3').classList.add('hidden');
       document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
       setAuthDot(1);
     }
@@ -677,36 +754,43 @@
           document.getElementById('loginForceChange').classList.remove('hidden');
           return;
         }
-        setAuthDot(3);
-        window.appState.user = user;
-        localStorage.setItem(SESSION_KEY, JSON.stringify(user));
-        enterApp();
-      }, 280);
+        finishStep3(user);
+      });
       return false;
     }
     function completeForcePasswordChange(event) {
       event.preventDefault();
       const p1 = document.getElementById('forceNewPwd1').value;
       const p2 = document.getElementById('forceNewPwd2').value;
+      if (p1.length < 8) return showAuthFeedback('A senha deve ter no mínimo 8 caracteres.', true);
       if (p1 !== p2) return showAuthFeedback('As senhas não conferem.', true);
       window.appState.pendingUser.password = p1;
       window.appState.pendingUser.mustChangePassword = false;
       saveDB(window.appState.db);
-      window.appState.user = window.appState.pendingUser;
-      localStorage.setItem(SESSION_KEY, JSON.stringify(window.appState.user));
-      enterApp();
+      document.getElementById('loginForceChange').classList.add('hidden');
+      finishStep3(window.appState.pendingUser);
       return false;
     }
+    function finishStep3(user) {
+      window.appState.user = user;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+      setAuthDot(3);
+      document.getElementById('loginStep2').classList.add('hidden');
+      document.getElementById('loginStep3').classList.remove('hidden');
+      document.getElementById('loginStep3Summary').innerHTML = `Bem-vindo(a), <strong>${user.name}</strong>!<br>Perfil de Acesso: <strong>${user.role}</strong>`;
+    }
     function forgotPasswordFlow() {
-      const email = prompt('Informe o e-mail cadastrado para recuperação:');
+      const email = prompt('Informe o e-mail cadastrado:');
       if (!email) return;
+      const phone = prompt('Informe o celular cadastrado (apenas números):');
+      if (!phone) return;
       const user = window.appState.db.users.find(u => u.email.toLowerCase() === email.trim().toLowerCase());
       if (!user) return alert('E-mail não localizado.');
       const temp = 'Temp@' + Math.floor(1000 + Math.random() * 9000);
       user.password = temp;
       user.mustChangePassword = true;
       saveDB(window.appState.db);
-      alert(`Instruções enviadas!\n(Simulação local — Senha temporária: ${temp})`);
+      alert(`Instruções enviadas para ${email} e SMS ${phone}!\n(Simulação local — Senha temporária: ${temp})`);
     }
     function handleRegister(event) {
       event.preventDefault();
@@ -718,7 +802,10 @@
         if (window.appState.db.users.some(u => u.email.toLowerCase() === email)) {
           return showAuthFeedback('Este e-mail já está cadastrado.', true);
         }
-        window.appState.db.users.push({ username: email, email, phone, password, name, role: 'OPERADOR', mustChangePassword: false });
+        window.appState.db.users.push({
+          id: Date.now(), username: email, email, phone, password, name, role: 'OPERADOR',
+          mustChangePassword: false, allowedModules: ALL_MODULES.map(m => m.id)
+        });
         saveDB(window.appState.db);
         showAuthFeedback('Cadastro realizado! Faça login.', false);
         switchAuthTab('login');
@@ -745,13 +832,8 @@
     }
 
     /* ================= NAVEGAÇÃO & RENDER ================= */
-    function refreshWithLoading() {
-      withLoading('Atualizando dados...', () => { window.appState.db = loadDB(); renderAll(); });
-    }
-    function switchSchool(id) {
-      if (!id) return;
-      withLoading('Carregando unidade escolar...', () => { window.appState.activeSchoolId = Number(id); renderAll(); });
-    }
+    function refreshWithLoading() { withLoading('Atualizando dados...', () => { window.appState.db = loadDB(); renderAll(); }); }
+    function switchSchool(id) { if (!id) return; withLoading('Carregando unidade escolar...', () => { window.appState.activeSchoolId = Number(id); renderAll(); }); }
     function filterSidebar(q) {
       q = (q || '').toLowerCase();
       document.querySelectorAll('#sidebarNavList .nav-item').forEach(btn => {
@@ -765,39 +847,64 @@
       if (view === 'reports') renderManagementReport();
       if (view === 'loans') populateLoanDropdowns();
     }
-    function navigateTo(view) {
-      withLoading('Abrindo módulo...', () => showViewInstant(view), 140);
-    }
+    function navigateTo(view) { withLoading('Abrindo módulo...', () => showViewInstant(view), 140); }
 
     function renderAll() {
       syncActiveSlice();
       const db = window.appState.db;
       const schools = db.schools || [];
       const sid = window.appState.activeSchoolId;
+      const sc = window.appState.activeSchool;
 
-      const sw = document.getElementById('schoolSwitcher');
-      sw.innerHTML = schools.length
+      const crest = document.getElementById('topbarSchoolCrest');
+      if (crest && sc) { crest.src = sc.crest || './brasao-sp.jpg'; crest.style.display = 'block'; }
+
+      document.getElementById('schoolSwitcher').innerHTML = schools.length
         ? schools.map(s => `<option value="${s.id}" ${sid === s.id ? 'selected' : ''}>${s.name} (CIE: ${s.cie})</option>`).join('')
         : '<option value="">Nenhuma escola cadastrada</option>';
+
+      // RBAC sidebar filter
+      const allowed = window.appState.user?.allowedModules || ALL_MODULES.map(m => m.id);
+      document.querySelectorAll('#sidebarNavList .nav-item').forEach(btn => {
+        btn.style.display = allowed.includes(btn.dataset.view) ? 'flex' : 'none';
+      });
 
       const eqs = window.appState.equipments;
       document.getElementById('kpiTotalEquip').textContent = eqs.length;
       document.getElementById('kpiInUseEquip').textContent = eqs.filter(e => e.status === 'em_uso').length;
       document.getElementById('kpiAvailEquip').textContent = eqs.filter(e => e.status === 'disponivel').length;
-      document.getElementById('kpiMaintEquip').textContent = eqs.filter(e => e.status === 'defeito' || e.status === 'manutencao').length;
+      document.getElementById('kpiMaintEquip').textContent = eqs.filter(e => e.status === 'danificado' || e.status === 'defeito' || e.status === 'manutencao').length;
+      document.getElementById('kpiLostEquip').textContent = eqs.filter(e => e.status === 'extraviado').length;
 
       document.getElementById('inventoryTableBody').innerHTML = eqs.map(e => {
-        const cls = e.status === 'em_uso' ? 'badge-use' : (e.status === 'disponivel' ? 'badge-ok' : 'badge-err');
+        const cls = e.status === 'em_uso' ? 'badge-use' : (e.status === 'disponivel' ? 'badge-ok' : (e.status === 'emprestado_externo' ? 'badge-ext' : 'badge-err'));
         return `<tr>
           <td><strong>${e.num}</strong></td>
           <td>${e.category} • ${e.brand} ${e.model || ''}</td>
           <td style="font-family:monospace;">${e.serial || '-'}</td>
           <td style="font-family:monospace;font-size:11px;">${e.imei || '-'}<br>${e.iccid || ''}</td>
           <td style="font-family:monospace;">${e.asset_tag || '-'}</td>
-          <td><span class="badge ${cls}">${e.status}</span></td>
+          <td><select style="width:auto;padding:4px;" onchange="changeEquipStatus(${e.id}, this.value)">
+            <option value="disponivel" ${e.status==='disponivel'?'selected':''}>Disponível</option>
+            <option value="em_uso" ${e.status==='em_uso'?'selected':''}>Em uso</option>
+            <option value="danificado" ${e.status==='danificado'?'selected':''}>Danificado</option>
+            <option value="manutencao" ${e.status==='manutencao'?'selected':''}>Em manutenção</option>
+            <option value="extraviado" ${e.status==='extraviado'?'selected':''}>Extraviado</option>
+          </select> <span class="badge ${cls}" style="display:none;"></span></td>
           <td><button class="btn btn-danger btn-sm" onclick="deleteEquipment(${e.id})">Excluir</button></td>
         </tr>`;
       }).join('') || '<tr><td colspan="7" class="muted-hint">Nenhum equipamento cadastrado.</td></tr>';
+
+      document.getElementById('interSchoolTableBody').innerHTML = window.appState.interSchoolLoans.map(l => `
+        <tr>
+          <td><strong>${l.targetSchool}</strong></td><td>${l.type} ${l.model}</td><td>${l.qty}</td>
+          <td>${l.checkoutDate}</td><td>${l.returnDate}</td>
+          <td><span class="badge ${l.returned ? 'badge-ok' : 'badge-ext'}">${l.returned ? 'Devolvido' : 'Emprestado'}</span></td>
+          <td style="display:flex;gap:4px;">
+            <button class="btn btn-secondary btn-sm" onclick="printLoanTerm(${l.id})">Termo</button>
+            ${!l.returned ? `<button class="btn btn-success btn-sm" onclick="returnInterSchool(${l.id})">Dar Entrada</button>` : ''}
+          </td>
+        </tr>`).join('') || '<tr><td colspan="7" class="muted-hint">Nenhum empréstimo interescolar registrado.</td></tr>';
 
       const classes = window.appState.classes;
       const classOpts = classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
@@ -814,7 +921,9 @@
           <td>${l.slot}</td>
           <td>${l.incident || '-'}</td>
           <td><span class="badge ${l.returned_at ? 'badge-ok' : 'badge-use'}">${l.returned_at ? 'DEVOLVIDO' : 'EM USO'}</span></td>
-          <td>${!l.returned_at ? `<button class="btn btn-success btn-sm" onclick="returnSingleLoan(${l.id})">Baixa</button>` : '-'}</td>
+          <td style="display:flex;gap:4px;">
+            ${!l.returned_at ? `<button class="btn btn-warning btn-sm" onclick="swapLoanEquipment(${l.id})">Trocar</button><button class="btn btn-success btn-sm" onclick="returnSingleLoan(${l.id})">Baixa</button>` : '-'}
+          </td>
         </tr>`).join('') || '<tr><td colspan="7" class="muted-hint">Nenhum empréstimo registrado.</td></tr>';
 
       document.getElementById('custodyTableBody').innerHTML = window.appState.custody.map(c => `
@@ -829,20 +938,36 @@
         || '<tr><td colspan="5" class="muted-hint">Sem registros.</td></tr>';
 
       document.getElementById('adminSchoolsList').innerHTML = schools.length
-        ? `<table class="data-table"><thead><tr><th>Escola</th><th>CIE</th><th>Município</th><th>Ano</th><th>Ação</th></tr></thead><tbody>` +
-          schools.map(s => `<tr><td><strong>${s.name}</strong></td><td>${s.cie}</td><td>${s.city || '-'}</td><td>${s.year}</td>
-          <td><button class="btn btn-danger btn-sm" onclick="deleteSchoolSafely(${s.id})">Excluir</button></td></tr>`).join('') + `</tbody></table>`
+        ? `<table class="data-table"><thead><tr><th>Brasão</th><th>Escola</th><th>CIE</th><th>Município</th><th>Ano</th><th>Ações</th></tr></thead><tbody>` +
+          schools.map(s => `<tr>
+            <td><img src="${s.crest || './brasao-sp.jpg'}" style="height:32px;cursor:pointer;" onclick="changeSchoolCrest(${s.id})" title="Clique para trocar o brasão" /></td>
+            <td><strong>${s.name}</strong></td><td>${s.cie}</td><td>${s.city || '-'}</td><td>${s.year}</td>
+            <td style="display:flex;gap:4px;">
+              <button class="btn btn-secondary btn-sm" onclick="removeSchoolCrest(${s.id})">Remover Logo</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteSchoolSafely(${s.id})">Excluir</button>
+            </td>
+          </tr>`).join('') + `</tbody></table>`
         : '<p class="muted-hint">Nenhuma unidade escolar cadastrada ainda.</p>';
 
       document.getElementById('adminStaffTableBody').innerHTML = window.appState.staff.map(st => `
         <tr><td><strong>${st.name}</strong></td><td>${st.category}</td><td>${st.email || '-'}</td>
-        <td><button class="btn btn-danger btn-sm" onclick="deleteStaff(${st.id})">Remover</button></td></tr>`).join('')
-        || '<tr><td colspan="4" class="muted-hint">Nenhum membro cadastrado.</td></tr>';
+        <td style="display:flex;gap:4px;">
+          <button class="btn btn-secondary btn-sm" onclick="editStaff(${st.id})">Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteStaff(${st.id})">Remover</button>
+        </td></tr>`).join('') || '<tr><td colspan="4" class="muted-hint">Nenhum membro cadastrado.</td></tr>';
+
+      document.getElementById('adminUsersTableBody').innerHTML = db.users.map(u => `
+        <tr>
+          <td><strong>${u.name}</strong><br><small>${u.username}</small></td>
+          <td><span class="badge badge-use">${u.role}</span></td>
+          <td style="font-size:11px;">${(u.allowedModules || []).join(', ')}</td>
+          <td><button class="btn btn-warning btn-sm" onclick="adminResetPassword(${u.id})">Resetar Senha</button></td>
+        </tr>`).join('');
 
       renderManagementReport();
     }
 
-    /* ================= EQUIPAMENTOS & IMPORT CSV/XLSX (15+ DÍGITOS TEXTO) ================= */
+    /* ================= EQUIPAMENTOS, LOTE & INTERESCOLAR ================= */
     function createEquipment(e) {
       e.preventDefault();
       withLoading('Salvando equipamento...', () => {
@@ -868,7 +993,14 @@
       });
       return false;
     }
-
+    function changeEquipStatus(id, status) {
+      const eq = window.appState.db.equipments.find(e => e.id === id);
+      if (!eq) return;
+      eq.status = status;
+      addAudit('STATUS_EQUIPAMENTO', eq.asset_tag, status);
+      saveDB(window.appState.db);
+      renderAll();
+    }
     function importEquipmentsSpreadsheet(event) {
       const file = event.target.files?.[0];
       if (!file || typeof XLSX === 'undefined') return;
@@ -886,8 +1018,7 @@
               brand: norm['BRAND (MARCA)'] || norm['MARCA'] || '',
               model: norm['MODEL (MODELO)'] || norm['MODELO'] || '',
               serial: norm['SERIAL NUMBER (N° SERIE)'] || norm['N° SERIE'] || norm['SERIE'] || '',
-              imei: norm['IMEI'] || '',
-              iccid: norm['ICCID'] || '',
+              imei: norm['IMEI'] || '', iccid: norm['ICCID'] || '',
               line: norm['LINE (LINHA)'] || norm['LINHA'] || '',
               asset_tag: norm['ASSET TAG (PATRIMONIO)'] || norm['PATRIMONIO'] || '',
               num: norm['NUMBER (N°)'] || norm['N°'] || norm['NUMERO'] || '-',
@@ -897,22 +1028,98 @@
             });
           });
           addAudit('IMPORT_EQUIPAMENTOS', '-', `${rows.length} itens importados`);
-          saveDB(window.appState.db);
-          renderAll();
-          alert(`${rows.length} equipamento(s) importado(s) com sucesso!`);
+          saveDB(window.appState.db); renderAll();
+          alert(`${rows.length} equipamento(s) importado(s) com formatação estrita em TEXTO!`);
         } catch (err) { alert('Erro ao importar: ' + err.message); }
         finally { window.hideLoading(); event.target.value = ''; }
       };
       reader.readAsArrayBuffer(file);
     }
-
     function deleteEquipment(id) {
       withLoading('Excluindo equipamento...', () => {
         window.appState.db.equipments = window.appState.db.equipments.filter(e => e.id !== id);
         addAudit('EXCLUSÃO EQUIPAMENTO', String(id), 'Removido do inventário');
-        saveDB(window.appState.db);
-        renderAll();
+        saveDB(window.appState.db); renderAll();
       });
+    }
+    function openBatchCheckoutModal() {
+      const avail = window.appState.equipments.filter(e => e.status === 'disponivel');
+      const teachers = window.appState.staff;
+      showModal('Retirada em Lote (Professor)', `
+        <div class="form-group"><label>Professor Responsável</label><select id="bcTeacher">${teachers.map(t => `<option value="${t.name}">${t.name} (${t.category})</option>`).join('')}</select></div>
+        <div class="form-group"><label>Aulas / Período</label><input id="bcSlot" value="1ª e 2ª Aula" /></div>
+        <div style="max-height:220px;overflow-y:auto;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:12px;">
+          ${avail.map(eq => `<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-bottom:6px;">
+            <input type="checkbox" style="width:auto;" class="bc-eq" value="${eq.id}" />
+            #${eq.num} ${eq.category} ${eq.brand} ${eq.model || ''} | SN: ${eq.serial} | IMEI: ${eq.imei || '-'}
+          </label>`).join('') || '<p class="muted-hint">Nenhum equipamento disponível.</p>'}
+        </div>
+        <button class="btn btn-success btn-block" onclick="confirmBatchCheckout()">Confirmar Retirada em Lote</button>
+      `);
+    }
+    function confirmBatchCheckout() {
+      const teacher = document.getElementById('bcTeacher').value;
+      const slot = document.getElementById('bcSlot').value.trim() || 'Lote Gestão';
+      const ids = [...document.querySelectorAll('.bc-eq:checked')].map(el => Number(el.value));
+      if (!ids.length) return alert('Selecione ao menos 1 equipamento.');
+      ids.forEach(id => {
+        const eq = window.appState.db.equipments.find(e => e.id === id);
+        if (!eq) return;
+        eq.status = 'em_uso';
+        window.appState.db.loans.unshift({
+          id: Date.now() + Math.random(), school_id: window.appState.activeSchoolId,
+          equip_id: eq.id, equip_label: `#${eq.num} ${eq.category} ${eq.brand}`,
+          teacher_name: teacher, student_name: 'Lote Professor', class_name: 'Gestão', slot, incident: '', returned_at: null
+        });
+      });
+      addAudit('RETIRADA_LOTE', '-', `${ids.length} itens para ${teacher}`);
+      saveDB(window.appState.db); closeModal(); renderAll();
+    }
+    function openInterSchoolModal() {
+      showModal('Novo Empréstimo Interescolar', `
+        <div class="form-row">
+          <div class="form-group"><label>Escola Destino</label><input id="ilTarget" placeholder="EE Nome da Escola" /></div>
+          <div class="form-group"><label>Tipo</label><input id="ilType" value="Tablet" /></div>
+          <div class="form-group"><label>Modelo</label><input id="ilModel" /></div>
+          <div class="form-group" style="max-width:90px;"><label>Qtd</label><input type="number" id="ilQty" value="1" min="1" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Data Retirada</label><input type="date" id="ilOut" /></div>
+          <div class="form-group"><label>Data Devolução</label><input type="date" id="ilRet" /></div>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="saveInterSchool()">Registrar Empréstimo</button>
+      `);
+    }
+    function saveInterSchool() {
+      window.appState.db.interSchoolLoans.unshift({
+        id: Date.now(), school_id: window.appState.activeSchoolId,
+        targetSchool: document.getElementById('ilTarget').value.trim(),
+        type: document.getElementById('ilType').value.trim(),
+        model: document.getElementById('ilModel').value.trim(),
+        qty: Number(document.getElementById('ilQty').value) || 1,
+        checkoutDate: document.getElementById('ilOut').value,
+        returnDate: document.getElementById('ilRet').value,
+        returned: false
+      });
+      saveDB(window.appState.db); closeModal(); renderAll();
+    }
+    function returnInterSchool(id) {
+      const l = window.appState.db.interSchoolLoans.find(x => x.id === id);
+      if (!l) return;
+      l.returned = true;
+      addAudit('ENTRADA_INTERESCOLAR', '-', `${l.qty}x ${l.type} retornado de ${l.targetSchool}`);
+      saveDB(window.appState.db); renderAll();
+    }
+    function printLoanTerm(id) {
+      const l = window.appState.db.interSchoolLoans.find(x => x.id === id);
+      const w = window.open('', '_blank');
+      w.document.write(`<h2>Termo de Empréstimo Interescolar</h2>
+        <p><strong>Origem:</strong> ${window.appState.activeSchool?.name}</p>
+        <p><strong>Destino:</strong> ${l.targetSchool}</p>
+        <p><strong>Equipamento:</strong> ${l.qty}x ${l.type} ${l.model}</p>
+        <p><strong>Retirada:</strong> ${l.checkoutDate} | <strong>Devolução:</strong> ${l.returnDate}</p>
+        <br><br><p>_______________________________________<br>Assinatura da Gestão</p><script>window.print();<\/script>`);
+      w.document.close();
     }
 
     /* ================= TURMAS, ALUNOS & EQUIPE ================= */
@@ -921,14 +1128,10 @@
       withLoading('Criando turma...', () => {
         const name = document.getElementById('newClassNameInput').value.trim();
         window.appState.db.classes.push({ id: Date.now(), school_id: window.appState.activeSchoolId, name, students: [] });
-        addAudit('NOVA TURMA', '-', name);
-        saveDB(window.appState.db);
-        e.target.reset();
-        renderAll();
+        addAudit('NOVA TURMA', '-', name); saveDB(window.appState.db); e.target.reset(); renderAll();
       });
       return false;
     }
-
     function createStudent(e) {
       e.preventDefault();
       const cid = Number(document.getElementById('studentsClassSelect').value);
@@ -936,21 +1139,15 @@
       if (!cls) return alert('Crie uma turma primeiro.');
       withLoading('Adicionando aluno...', () => {
         cls.students.push({
-          id: Date.now(),
-          num: cls.students.length + 1,
+          id: Date.now(), num: cls.students.length + 1,
           name: document.getElementById('newStudentNameInput').value.trim(),
           ra: normalizeTextId(document.getElementById('newStudentRaInput').value),
-          email: document.getElementById('newStudentEmailInput').value.trim(),
-          photo: ''
+          email: document.getElementById('newStudentEmailInput').value.trim(), photo: ''
         });
-        addAudit('NOVO ALUNO', '-', cls.name);
-        saveDB(window.appState.db);
-        e.target.reset();
-        renderAll();
+        saveDB(window.appState.db); e.target.reset(); renderAll();
       });
       return false;
     }
-
     function importStudentsSpreadsheet(event) {
       const file = event.target.files?.[0];
       const cid = Number(document.getElementById('studentsClassSelect').value);
@@ -965,23 +1162,23 @@
           rows.forEach(r => {
             const norm = {};
             Object.keys(r).forEach(k => norm[k.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim()] = normalizeTextId(r[k]));
+            const raBase = norm['RA'] || norm['REGISTRO DO ALUNO'] || '';
+            const dv = norm['DIGITO'] || norm['DV'] || norm['DIGITO RA'] || '';
+            const uf = norm['UF'] || norm['ESTADO'] || 'SP';
             cls.students.push({
-              id: Date.now() + Math.random(),
-              num: cls.students.length + 1,
-              name: norm['NOME'] || norm['ALUNO'] || 'Sem Nome',
-              ra: (norm['RA'] || '') + (norm['DIGITO'] ? '-' + norm['DIGITO'] : '') + (norm['UF'] ? '/' + norm['UF'] : ''),
-              email: norm['EMAIL'] || norm['E-MAIL'] || norm['EMAIL SEDUC'] || '',
+              id: Date.now() + Math.random(), num: cls.students.length + 1,
+              name: norm['NOME'] || norm['NOME DO ALUNO'] || norm['ALUNO'] || 'Sem Nome',
+              ra: raBase + (dv ? '-' + dv : '') + (uf ? '/' + uf : ''),
+              email: norm['EMAIL'] || norm['E-MAIL'] || norm['EMAIL SEDUC'] || norm['E-MAIL CORPORATIVO'] || '',
               photo: ''
             });
           });
-          saveDB(window.appState.db);
-          renderAll();
-          alert(`${rows.length} aluno(s) importado(s)!`);
+          saveDB(window.appState.db); renderAll();
+          alert(`${rows.length} aluno(s) importado(s) com sucesso!`);
         } finally { window.hideLoading(); event.target.value = ''; }
       };
       reader.readAsArrayBuffer(file);
     }
-
     function renderStudentsTable() {
       const cid = Number(document.getElementById('studentsClassSelect').value);
       const cls = window.appState.classes.find(c => c.id === cid);
@@ -991,15 +1188,12 @@
         <td><button class="btn btn-danger btn-sm" onclick="removeStudent(${cid}, ${i})">Excluir</button></td></tr>`).join('')
         || '<tr><td colspan="5" class="muted-hint">Nenhum aluno nesta turma.</td></tr>';
     }
-
     function removeStudent(cid, idx) {
       const cls = window.appState.db.classes.find(c => c.id === cid);
       if (!cls) return;
       cls.students.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')).splice(idx, 1);
-      saveDB(window.appState.db);
-      renderStudentsTable();
+      saveDB(window.appState.db); renderStudentsTable();
     }
-
     function createStaff(e) {
       e.preventDefault();
       window.appState.db.staff.push({
@@ -1008,18 +1202,21 @@
         category: document.getElementById('staffCategoryInput').value,
         email: document.getElementById('staffEmailInput').value.trim()
       });
-      saveDB(window.appState.db);
-      e.target.reset();
-      renderAll();
-      return false;
+      saveDB(window.appState.db); e.target.reset(); renderAll(); return false;
     }
-
+    function editStaff(id) {
+      const st = window.appState.db.staff.find(s => s.id === id);
+      if (!st) return;
+      const newName = prompt('Editar nome:', st.name);
+      if (!newName) return;
+      const newCat = prompt('Editar categoria (Docente / Pedagógico / Administrativo):', st.category) || st.category;
+      st.name = newName.trim(); st.category = newCat.trim();
+      saveDB(window.appState.db); renderAll();
+    }
     function deleteStaff(id) {
       window.appState.db.staff = window.appState.db.staff.filter(s => s.id !== id);
-      saveDB(window.appState.db);
-      renderAll();
+      saveDB(window.appState.db); renderAll();
     }
-
     function importStaffSpreadsheet(event) {
       const file = event.target.files?.[0];
       if (!file || typeof XLSX === 'undefined') return;
@@ -1030,18 +1227,63 @@
         rows.forEach(r => {
           window.appState.db.staff.push({
             id: Date.now() + Math.random(), school_id: window.appState.activeSchoolId,
-            name: r.NOME || r.Nome || 'Sem Nome',
-            category: r.CATEGORIA || r.CARGO || 'Docente',
+            name: r.NOME || r.Nome || 'Sem Nome', category: r.CATEGORIA || r.CARGO || 'Docente',
             email: r.EMAIL || r['E-MAIL'] || ''
           });
         });
-        saveDB(window.appState.db);
-        renderAll();
+        saveDB(window.appState.db); renderAll();
       };
       reader.readAsArrayBuffer(file);
     }
 
-    /* ================= CONTROLE EM SALA (BLOQUEIO RÍGIDO) ================= */
+    /* ================= RBAC & USUÁRIOS ================= */
+    function openAddUserModal() {
+      showModal('Criar Usuário com RBAC', `
+        <div class="form-row">
+          <div class="form-group"><label>Nome</label><input id="uName" /></div>
+          <div class="form-group"><label>Login (Username)</label><input id="uLogin" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>E-mail</label><input id="uEmail" /></div>
+          <div class="form-group"><label>Celular</label><input id="uPhone" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Perfil</label><select id="uRole"><option>GESTAO</option><option>DIRETOR</option><option>VICE_DIRETOR</option><option>PEDAGOGICO</option><option>DOCENTE</option><option>ADMINISTRATIVO</option></select></div>
+          <div class="form-group"><label>Senha Temporária (mín 8)</label><input id="uPwd" value="Sedu@2026" /></div>
+        </div>
+        <label style="font-size:12px;font-weight:700;">Módulos Liberados:</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 14px;">
+          ${ALL_MODULES.map(m => `<label style="display:flex;gap:6px;align-items:center;font-weight:400;"><input type="checkbox" style="width:auto;" class="u-mod" value="${m.id}" checked /> ${m.label}</label>`).join('')}
+        </div>
+        <button class="btn btn-primary btn-block" onclick="saveNewUser()">Criar Usuário</button>
+      `);
+    }
+    function saveNewUser() {
+      const pwd = document.getElementById('uPwd').value;
+      if (pwd.length < 8) return alert('A senha temporária deve ter no mínimo 8 caracteres.');
+      const mods = [...document.querySelectorAll('.u-mod:checked')].map(el => el.value);
+      window.appState.db.users.push({
+        id: Date.now(), name: document.getElementById('uName').value.trim(),
+        username: document.getElementById('uLogin').value.trim(),
+        email: document.getElementById('uEmail').value.trim(),
+        phone: document.getElementById('uPhone').value.trim(),
+        role: document.getElementById('uRole').value,
+        password: pwd, mustChangePassword: true, allowedModules: mods
+      });
+      saveDB(window.appState.db); closeModal(); renderAll();
+    }
+    function adminResetPassword(userId) {
+      const u = window.appState.db.users.find(x => x.id === userId);
+      if (!u) return;
+      const temp = prompt(`Defina a senha temporária (mín 8) para ${u.name}:`, 'Sedu@2026');
+      if (!temp || temp.length < 8) return alert('Mínimo 8 caracteres.');
+      u.password = temp; u.mustChangePassword = true;
+      addAudit('RESET_ADMIN', '-', `Senha resetada para ${u.username}`);
+      saveDB(window.appState.db);
+      alert(`Senha resetada! Troca obrigatória ativada no próximo login.`);
+    }
+
+    /* ================= CONTROLE EM SALA (HARD LOCK & TROCA) ================= */
     function populateLoanDropdowns() {
       const tSel = document.getElementById('loanTeacherSelect');
       const cSel = document.getElementById('loanClassSelect');
@@ -1050,8 +1292,8 @@
       if (cSel) cSel.innerHTML = window.appState.classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('') || '<option value="">Geral</option>';
       if (eSel) {
         const avail = window.appState.equipments.filter(e => e.status === 'disponivel');
-        eSel.innerHTML = avail.map(e => `<option value="${e.id}">#${e.num} ${e.category} ${e.brand} ${e.model || ''}</option>`).join('')
-          || '<option value="">Nenhum disponível (Bloqueado)</option>';
+        eSel.innerHTML = avail.map(e => `<option value="${e.id}">#${e.num} ${e.category} - ${e.brand} ${e.model || ''}</option>`).join('')
+          || '<option value="">Nenhum disponível (Hard Lock ativo)</option>';
       }
       populateLoanStudents();
     }
@@ -1066,10 +1308,10 @@
       e.preventDefault();
       const eqId = Number(document.getElementById('loanEquipSelect').value);
       const eq = window.appState.db.equipments.find(item => item.id === eqId);
-      if (!eq || eq.status !== 'disponivel') return alert('Equipamento indisponível (bloqueio rígido ativo).');
+      if (!eq || eq.status !== 'disponivel') return alert('Equipamento indisponível (Hard Lock ativo).');
       const studentName = document.getElementById('loanStudentSelect').value || '-';
       if (studentName !== '-' && window.appState.db.loans.some(l => l.school_id === window.appState.activeSchoolId && !l.returned_at && l.student_name === studentName)) {
-        return alert('Bloqueado: este aluno já possui um equipamento em uso.');
+        return alert('Bloqueado: este aluno já possui um equipamento ativo.');
       }
       const cls = window.appState.classes.find(c => c.id === Number(document.getElementById('loanClassSelect').value));
       eq.status = 'em_uso';
@@ -1079,13 +1321,31 @@
         teacher_name: document.getElementById('loanTeacherSelect').value,
         student_name: studentName, class_name: cls?.name || 'Geral',
         slot: document.getElementById('loanSlot').value.trim() || '1ª Aula',
-        incident: document.getElementById('loanIncident').value.trim(),
-        returned_at: null
+        incident: document.getElementById('loanIncident').value.trim(), returned_at: null
       });
       addAudit('EMPRÉSTIMO SALA', eq.asset_tag, `Bloqueado para ${studentName}`);
-      saveDB(window.appState.db);
-      renderAll();
-      return false;
+      saveDB(window.appState.db); renderAll(); return false;
+    }
+    function swapLoanEquipment(loanId) {
+      const l = window.appState.db.loans.find(x => x.id === loanId);
+      const oldEq = window.appState.db.equipments.find(e => e.id === l.equip_id);
+      const avail = window.appState.db.equipments.filter(e => e.school_id === window.appState.activeSchoolId && e.status === 'disponivel');
+      if (!avail.length) return alert('Não há equipamento substituto disponível.');
+      const reason = prompt(`Descreva o defeito para desvincular #${oldEq?.num}:`, 'Defeito / sem bateria');
+      if (reason === null) return;
+      if (oldEq) oldEq.status = 'danificado';
+      l.returned_at = new Date().toLocaleString('pt-BR');
+      l.incident = `Trocado: ${reason}`;
+      const newEq = avail[0];
+      newEq.status = 'em_uso';
+      window.appState.db.loans.unshift({
+        id: Date.now(), school_id: l.school_id, equip_id: newEq.id,
+        equip_label: `#${newEq.num} ${newEq.category} ${newEq.brand}`,
+        teacher_name: l.teacher_name, student_name: l.student_name, class_name: l.class_name,
+        slot: l.slot, incident: `Substituto de #${oldEq?.num}`, returned_at: null
+      });
+      addAudit('TROCA_EQUIPAMENTO', oldEq?.asset_tag, `Substituído por #${newEq.num}`);
+      saveDB(window.appState.db); renderAll();
     }
     function returnSingleLoan(id) {
       const l = window.appState.db.loans.find(x => x.id === id);
@@ -1094,39 +1354,30 @@
       const eq = window.appState.db.equipments.find(e => e.id === l.equip_id);
       if (eq) eq.status = 'disponivel';
       addAudit('BAIXA_SALA', l.equip_label, 'Equipamento liberado');
-      saveDB(window.appState.db);
-      renderAll();
+      saveDB(window.appState.db); renderAll();
     }
     function returnAllLoans() {
-      withLoading('Registrando devolução geral...', () => {
+      withLoading('Devolvendo todos...', () => {
         const now = new Date().toLocaleString('pt-BR');
-        window.appState.db.loans.forEach(l => {
-          if (l.school_id === window.appState.activeSchoolId && !l.returned_at) l.returned_at = now;
-        });
-        window.appState.db.equipments.forEach(eq => {
-          if (eq.school_id === window.appState.activeSchoolId && eq.status === 'em_uso') eq.status = 'disponivel';
-        });
-        addAudit('DEVOLUÇÃO GERAL', '-', 'Todos os itens devolvidos');
-        saveDB(window.appState.db);
-        renderAll();
+        window.appState.db.loans.forEach(l => { if (l.school_id === window.appState.activeSchoolId && !l.returned_at) l.returned_at = now; });
+        window.appState.db.equipments.forEach(eq => { if (eq.school_id === window.appState.activeSchoolId && eq.status === 'em_uso') eq.status = 'disponivel'; });
+        addAudit('DEVOLUÇÃO GERAL', '-', 'Todos devolvidos');
+        saveDB(window.appState.db); renderAll();
       });
     }
 
     /* ================= TERMO DE POSSE & ESCOLAS ================= */
     function createCustody(e) {
       e.preventDefault();
-      withLoading('Emitindo termo de posse...', () => {
+      withLoading('Emitindo termo...', () => {
         const equip = document.getElementById('custodyEquipInput').value.trim();
         const resp = document.getElementById('custodyRespInput').value.trim();
         window.appState.db.custody.unshift({
           id: Date.now(), school_id: window.appState.activeSchoolId,
-          equip_label: equip, responsible: resp,
-          start_date: document.getElementById('custodyDateInput').value, status: 'ATIVO'
+          equip_label: equip, responsible: resp, start_date: document.getElementById('custodyDateInput').value, status: 'ATIVO'
         });
         addAudit('TERMO DE POSSE', equip, 'Responsável: ' + resp);
-        saveDB(window.appState.db);
-        e.target.reset();
-        renderAll();
+        saveDB(window.appState.db); e.target.reset(); renderAll();
       });
       return false;
     }
@@ -1135,74 +1386,86 @@
       if (!c) return;
       c.status = 'BAIXADO';
       addAudit('BAIXA_TERMO_POSSE', c.equip_label, 'Devolvido por ' + c.responsible);
-      saveDB(window.appState.db);
-      renderAll();
+      saveDB(window.appState.db); renderAll();
     }
     function createSchool(e) {
       e.preventDefault();
-      withLoading('Cadastrando unidade escolar...', () => {
+      withLoading('Cadastrando escola...', () => {
         const id = Date.now();
-        const name = document.getElementById('adminSchoolNameInput').value.trim();
         window.appState.db.schools.push({
-          id, name,
+          id, name: document.getElementById('adminSchoolNameInput').value.trim(),
           cie: document.getElementById('adminSchoolCieInput').value.trim(),
           city: document.getElementById('adminSchoolCityInput').value.trim(),
-          year: document.getElementById('adminSchoolYearInput').value.trim()
+          year: document.getElementById('adminSchoolYearInput').value.trim(), crest: './brasao-sp.jpg'
         });
         window.appState.activeSchoolId = id;
-        addAudit('CADASTRO ESCOLA', '-', name);
-        saveDB(window.appState.db);
-        e.target.reset();
-        renderAll();
+        saveDB(window.appState.db); e.target.reset(); renderAll();
       });
       return false;
+    }
+    function changeSchoolCrest(id) {
+      const sc = window.appState.db.schools.find(s => s.id === id);
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+      inp.onchange = async e => {
+        if (!e.target.files[0]) return;
+        sc.crest = await compressImage(e.target.files[0], 180, 180, 0.8);
+        saveDB(window.appState.db); renderAll();
+      };
+      inp.click();
+    }
+    function removeSchoolCrest(id) {
+      const sc = window.appState.db.schools.find(s => s.id === id);
+      if (sc) { sc.crest = './brasao-sp.jpg'; saveDB(window.appState.db); renderAll(); }
     }
     function deleteSchoolSafely(id) {
       if (window.appState.db.schools.length <= 1) return alert('Não é possível excluir a única escola.');
       const sc = window.appState.db.schools.find(s => s.id === id);
       const eqCount = window.appState.db.equipments.filter(e => e.school_id === id).length;
       const clCount = window.appState.db.classes.filter(c => c.school_id === id).length;
-      if (!confirm(`Exclusão Segura — ${sc.name}\nRegistros afetados: ${eqCount} equipamentos e ${clCount} turmas serão transferidos para outra escola ativa.\nConfirmar?`)) return;
       const target = window.appState.db.schools.find(s => s.id !== id);
-      ['equipments', 'classes', 'loans', 'custody', 'staff'].forEach(k => {
+      if (!confirm(`Exclusão Segura — ${sc.name}\nRegistros afetados: ${eqCount} equipamentos e ${clCount} turmas serão transferidos para "${target.name}".\nConfirmar?`)) return;
+      ['equipments', 'classes', 'loans', 'custody', 'staff', 'interSchoolLoans'].forEach(k => {
         window.appState.db[k].forEach(item => { if (item.school_id === id) item.school_id = target.id; });
       });
       window.appState.db.schools = window.appState.db.schools.filter(s => s.id !== id);
       if (window.appState.activeSchoolId === id) window.appState.activeSchoolId = target.id;
-      saveDB(window.appState.db);
-      renderAll();
+      saveDB(window.appState.db); renderAll();
     }
 
-    /* ================= CARTEIRINHAS CR80 (CLIQUE NA FOTO + FRENTE/VERSO) ================= */
-    window.uploadCardLogo = function (event, side) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        window.appState.db.cardLogos[side] = reader.result;
-        saveDB(window.appState.db);
-        window.renderCardsView();
-      };
-      reader.readAsDataURL(file);
+    /* ================= CARTEIRINHAS CR80 (FOTOS EM LOTE + LOGOS) ================= */
+    window.uploadCardLogo = async function (event, side) {
+      const file = event.target.files?.[0]; if (!file) return;
+      window.appState.db.cardLogos[side] = await compressImage(file, 260, 120, 0.8);
+      saveDB(window.appState.db); window.renderCardsView();
     };
+    async function importBatchPhotos(event) {
+      const files = [...(event.target.files || [])];
+      const cid = Number(document.getElementById('cardsClassSelect').value);
+      const cls = window.appState.db.classes.find(c => c.id === cid);
+      if (!files.length || !cls) return alert('Selecione uma turma antes de importar fotos em lote.');
+      window.showLoading('Compactando e vinculando fotos...');
+      let matched = 0;
+      for (const f of files) {
+        const base = f.name.replace(/\.[^/.]+$/, '').toLowerCase();
+        const st = cls.students.find(s => base.includes(String(s.ra).split('-')[0].toLowerCase()) || base.includes(s.name.toLowerCase()));
+        if (st) { st.photo = await compressImage(f, 200, 260, 0.72); matched++; }
+      }
+      saveDB(window.appState.db); window.hideLoading(); window.renderCardsView();
+      alert(`${matched} foto(s) vinculada(s) automaticamente por RA ou Nome!`);
+      event.target.value = '';
+    }
     function editStudentPhoto(cid, name) {
       const cls = window.appState.db.classes.find(c => c.id === cid);
       const st = cls?.students.find(s => s.name === name);
       if (!st) return;
-      if (st.photo && confirm('Deseja EXCLUIR a foto atual? (Clique em Cancelar para substituir por outra)')) {
-        st.photo = '';
-        saveDB(window.appState.db);
-        window.renderCardsView();
-        return;
+      if (st.photo && confirm('Deseja EXCLUIR a foto atual? (Cancelar para substituir por outra)')) {
+        st.photo = ''; saveDB(window.appState.db); window.renderCardsView(); return;
       }
-      const inp = document.createElement('input');
-      inp.type = 'file'; inp.accept = 'image/*';
-      inp.onchange = e => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const r = new FileReader();
-        r.onload = () => { st.photo = r.result; saveDB(window.appState.db); window.renderCardsView(); };
-        r.readAsDataURL(file);
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+      inp.onchange = async e => {
+        if (!e.target.files[0]) return;
+        st.photo = await compressImage(e.target.files[0], 200, 260, 0.72);
+        saveDB(window.appState.db); window.renderCardsView();
       };
       inp.click();
     }
@@ -1220,79 +1483,51 @@
       container.innerHTML = cls.students.slice().sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')).map(st => `
         <div class="cr80-pair">
           <div class="cr80-card">
-            <div class="cr80-top">
-              ${headerLogo}
-              <div class="cr80-school-info">
-                <strong>${sc?.name || 'SIGE-Tech'}</strong>
-                <small>CIE: ${sc?.cie || '-'} • ${sc?.city || ''}</small>
-              </div>
-            </div>
+            <div class="cr80-top">${headerLogo}<div class="cr80-school-info"><strong>${sc?.name || 'SIGE-Tech'}</strong><small>CIE: ${sc?.cie || '-'} • ${sc?.city || ''}</small></div></div>
             <div class="cr80-body">
-              <div class="cr80-photo-box" onclick="editStudentPhoto(${cls.id}, '${st.name.replace(/'/g, "\\'")}')">
-                ${st.photo ? `<img src="${st.photo}" />` : 'Clique p/<br>foto 3x4'}
-              </div>
-              <div class="cr80-student-data">
-                <strong>${st.name}</strong>
-                <span><strong>Turma:</strong> ${cls.name}</span>
-                <span><strong>RA:</strong> ${st.ra}</span>
-                ${st.email ? `<span style="font-size:9.5px;">${st.email}</span>` : ''}
-              </div>
+              <div class="cr80-photo-box" onclick="editStudentPhoto(${cls.id}, '${st.name.replace(/'/g, "\\'")}')">${st.photo ? `<img src="${st.photo}" />` : 'Clique p/<br>foto 3x4'}</div>
+              <div class="cr80-student-data"><strong>${st.name}</strong><span><strong>Turma:</strong> ${cls.name}</span><span><strong>RA:</strong> ${st.ra}</span>${st.email ? `<span style="font-size:9.5px;">${st.email}</span>` : ''}</div>
               <div class="cr80-qr-box">QR<br>${st.ra}</div>
             </div>
             <div class="cr80-footer"><span>CARTEIRINHA ESTUDANTIL CR80</span>${footerLogo}</div>
           </div>
           <div class="cr80-card">
-            <div class="cr80-top">
-              <strong style="font-size:12.5px;">REGRAS DE USO DO EQUIPAMENTO</strong>
-              <strong style="color:#facc15;font-size:12.5px;">${sc?.year || '2026'}</strong>
-            </div>
-            <div class="cr80-back-body">
-              <ul>
-                <li><strong>Uso pedagógico:</strong> exclusivamente para atividades escolares.</li>
-                <li><strong>Cuidado:</strong> não remover etiquetas e zelar pela conservação.</li>
-                <li><strong>Devolução:</strong> obrigatória ao término da aula.</li>
-                <li><strong>Avaria:</strong> comunicar imediatamente o professor ou Gestão.</li>
-              </ul>
-            </div>
+            <div class="cr80-top"><strong style="font-size:12.5px;">REGRAS DE USO DO EQUIPAMENTO</strong><strong style="color:#facc15;font-size:12.5px;">${sc?.year || '2026'}</strong></div>
+            <div class="cr80-back-body"><ul>
+              <li><strong>Uso pedagógico:</strong> exclusivamente para atividades escolares.</li>
+              <li><strong>Cuidado:</strong> não remover etiquetas e zelar pela conservação.</li>
+              <li><strong>Devolução:</strong> obrigatória ao término da aula.</li>
+              <li><strong>Avaria:</strong> comunicar imediatamente o professor ou Gestão.</li>
+            </ul></div>
             <div class="cr80-footer"><span>${sc?.name || 'SIGE-Tech'}</span>${footerLogo}</div>
           </div>
-        </div>
-      `).join('');
+        </div>`).join('');
     };
 
     /* ================= RELATÓRIOS, BACKUP & EXPORT ================= */
     function renderManagementReport() {
-      const container = document.getElementById('reportsPreviewContainer');
-      if (!container) return;
-      syncActiveSlice();
-      const sc = window.appState.activeSchool;
-      const eqs = window.appState.equipments;
-      container.innerHTML = `
-        <div class="report-sheet">
-          <div class="report-sheet-header">
-            <div><h3>Relatório Gerencial — ${sc?.name || 'SIGE-Tech'}</h3><p>CIE: ${sc?.cie || '-'} • ${sc?.city || '-'} • ${sc?.year || '2026'}</p></div>
-            <div style="text-align:right;font-size:11.5px;"><strong>Emitido em:</strong><br/>${new Date().toLocaleString('pt-BR')}</div>
-          </div>
-          <div class="report-kpi-row">
-            <div class="report-kpi-box"><span>Total</span><strong>${eqs.length}</strong></div>
-            <div class="report-kpi-box"><span>Em Uso</span><strong>${eqs.filter(e => e.status === 'em_uso').length}</strong></div>
-            <div class="report-kpi-box"><span>Disponíveis</span><strong>${eqs.filter(e => e.status === 'disponivel').length}</strong></div>
-            <div class="report-kpi-box"><span>Manut./Defeito</span><strong>${eqs.filter(e => e.status === 'defeito' || e.status === 'manutencao').length}</strong></div>
-          </div>
-        </div>`;
+      const container = document.getElementById('reportsPreviewContainer'); if (!container) return;
+      syncActiveSlice(); const sc = window.appState.activeSchool; const eqs = window.appState.equipments;
+      container.innerHTML = `<div class="report-sheet">
+        <div class="report-sheet-header"><div><h3>Relatório Gerencial — ${sc?.name || 'SIGE-Tech'}</h3><p>CIE: ${sc?.cie || '-'} • ${sc?.city || '-'} • ${sc?.year || '2026'}</p></div>
+        <div style="text-align:right;font-size:11.5px;"><strong>Emitido em:</strong><br/>${new Date().toLocaleString('pt-BR')}</div></div>
+        <div class="report-kpi-row">
+          <div class="report-kpi-box"><span>Total</span><strong>${eqs.length}</strong></div>
+          <div class="report-kpi-box"><span>Em Uso</span><strong>${eqs.filter(e => e.status === 'em_uso').length}</strong></div>
+          <div class="report-kpi-box"><span>Disponíveis</span><strong>${eqs.filter(e => e.status === 'disponivel').length}</strong></div>
+          <div class="report-kpi-box"><span>Manut./Danif.</span><strong>${eqs.filter(e => e.status === 'danificado' || e.status === 'manutencao').length}</strong></div>
+        </div></div>`;
     }
     function exportBackupJSON() {
       withLoading('Gerando backup...', () => {
         const blob = new Blob([JSON.stringify(window.appState.db, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url;
-        a.download = 'sigetech-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        const url = URL.createObjectURL(blob); const a = document.createElement('a');
+        a.href = url; a.download = 'sigetech-backup-' + new Date().toISOString().slice(0, 10) + '.json';
         a.click(); URL.revokeObjectURL(url);
       });
     }
     function importBackupJSON(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
+      const file = event.target.files?.[0]; if (!file) return;
       window.showLoading('Importando backup...');
       const reader = new FileReader();
       reader.onload = () => {
@@ -1300,6 +1535,7 @@
           const parsed = JSON.parse(reader.result);
           if (!Array.isArray(parsed.schools) || !Array.isArray(parsed.users)) throw new Error('Backup inválido.');
           if (!parsed.staff) parsed.staff = [];
+          if (!parsed.interSchoolLoans) parsed.interSchoolLoans = [];
           if (!parsed.cardLogos) parsed.cardLogos = { header: './brasao-sp.jpg', footer: './sala-do-futuro.png' };
           window.appState.db = parsed; saveDB(parsed); renderAll();
           alert('Backup importado com sucesso!');
@@ -1308,34 +1544,23 @@
       };
       reader.readAsText(file);
     }
-    window.printStudentCards = function () {
-      showViewInstant('cards');
-      document.body.classList.remove('printing-report');
-      document.body.classList.add('printing-cards');
-      setTimeout(() => { window.print(); document.body.classList.remove('printing-cards'); }, 150);
-    };
-    window.printCleanManagementReport = function () {
-      showViewInstant('reports');
-      renderManagementReport();
-      document.body.classList.remove('printing-cards');
-      document.body.classList.add('printing-report');
-      setTimeout(() => { window.print(); document.body.classList.remove('printing-report'); }, 150);
-    };
-    window.sendReportWhatsApp = function () {
-      const sc = window.appState.activeSchool;
-      const eqs = window.appState.equipments;
+    window.printStudentCards = () => { showViewInstant('cards'); document.body.classList.add('printing-cards'); setTimeout(() => { window.print(); document.body.classList.remove('printing-cards'); }, 150); };
+    window.printCleanManagementReport = () => { showViewInstant('reports'); renderManagementReport(); document.body.classList.add('printing-report'); setTimeout(() => { window.print(); document.body.classList.remove('printing-report'); }, 150); };
+    window.sendReportWhatsApp = () => {
+      const sc = window.appState.activeSchool; const eqs = window.appState.equipments;
       window.open('https://wa.me/?text=' + encodeURIComponent(`Relatório SIGE-Tech - ${sc?.name || 'Escola'}\nTotal: ${eqs.length} | Em uso: ${eqs.filter(e => e.status === 'em_uso').length}`), '_blank');
     };
-    window.sendReportSchoolEmail = function () {
+    window.sendReportSchoolEmail = () => {
       const sc = window.appState.activeSchool;
       window.location.href = `mailto:?subject=${encodeURIComponent('Relatório SIGE-Tech - ' + (sc?.name || ''))}`;
     };
-    window.exportFullReportExcel = function () {
+    window.exportFullReportExcel = () => {
       if (typeof XLSX === 'undefined') return alert('Biblioteca Excel ainda carregando.');
       withLoading('Gerando Excel...', () => {
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(window.appState.equipments), 'Equipamentos');
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(window.appState.loans), 'Emprestimos');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(window.appState.interSchoolLoans), 'Interescolar');
         XLSX.writeFile(wb, 'sigetech-relatorio-' + new Date().toISOString().slice(0, 10) + '.xlsx');
       });
     };
@@ -1349,7 +1574,5 @@
       if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
   </script>
-  <script src="service-cards.js"></script>
-  <script src="service-reports.js"></script>
 </body>
 </html>
