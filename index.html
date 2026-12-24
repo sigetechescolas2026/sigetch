@@ -128,7 +128,7 @@
     .report-kpi-box span { display: block; font-size: 11px; color: #475569; font-weight: 600; }
     .report-kpi-box strong { display: block; font-size: 20px; color: var(--sige-navy); margin-top: 2px; }
 
-    /* ================= CARTEIRINHAS CR80 (AZUL + FRENTE E VERSO) ================= */
+    /* ================= CARTEIRINHAS CR80 ================= */
     .cr80-pair { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; margin-top: 14px; page-break-inside: avoid; }
     .cr80-card { width: 428px; min-height: 262px; border-radius: 14px; overflow: hidden; background: linear-gradient(155deg, #0d3a66 0%, #092b4c 60%, #061d35 100%); color: #fff; box-shadow: 0 12px 24px rgba(6,24,44,0.28); display: flex; flex-direction: column; justify-content: space-between; }
     .cr80-top { padding: 11px 14px 9px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 2px solid #f59e0b; }
@@ -1171,13 +1171,19 @@
     }
     function printLoanTerm(id) {
       const l = window.appState.db.interSchoolLoans.find(x => x.id === id);
+      if (!l) return;
       const w = window.open('', '_blank');
-      w.document.write(`<h2>Termo de Empréstimo Interescolar</h2>
-        <p><strong>Origem:</strong> ${window.appState.activeSchool?.name}</p><p><strong>Destino:</strong> ${l.targetSchool}</p>
-        <p><strong>Equipamento:</strong> ${l.qty}x ${l.type} ${l.model}</p>
-        <p><strong>Retirada:</strong> ${l.checkoutDate} | <strong>Devolução:</strong> ${l.returnDate}</p>
-        <br><br><p>_______________________________________<br>Assinatura da Gestão</p><script>window.print();<\/script>`);
+      w.document.write(
+        '<h2>Termo de Empréstimo Interescolar</h2>' +
+        '<p><strong>Origem:</strong> ' + (window.appState.activeSchool?.name || '') + '</p>' +
+        '<p><strong>Destino:</strong> ' + l.targetSchool + '</p>' +
+        '<p><strong>Equipamento:</strong> ' + l.qty + 'x ' + l.type + ' ' + l.model + '</p>' +
+        '<p><strong>Retirada:</strong> ' + l.checkoutDate + ' | <strong>Devolução:</strong> ' + l.returnDate + '</p>' +
+        '<br><br><p>_______________________________________<br>Assinatura da Gestão</p>'
+      );
       w.document.close();
+      w.focus();
+      setTimeout(() => w.print(), 250);
     }
 
     /* ================= TURMAS, ALUNOS & EQUIPE ================= */
@@ -1455,4 +1461,169 @@
       inp.onchange = async e => { if (!e.target.files[0]) return; sc.crest = await compressImage(e.target.files[0], 220, 220, 0.85); saveDB(window.appState.db); renderAll(); };
       inp.click();
     }
-    function
+    function removeSchoolCrest(id) {
+      const sc = window.appState.db.schools.find(s => s.id === id);
+      if (sc) { sc.crest = './brasao-sp.jpg'; saveDB(window.appState.db); renderAll(); }
+    }
+    function deleteSchoolSafely(id) {
+      if (window.appState.db.schools.length <= 1) return alert('Não é possível excluir a única escola.');
+      const sc = window.appState.db.schools.find(s => s.id === id);
+      const eqCount = window.appState.db.equipments.filter(e => e.school_id === id).length;
+      const clCount = window.appState.db.classes.filter(c => c.school_id === id).length;
+      const target = window.appState.db.schools.find(s => s.id !== id);
+      if (!confirm(`Exclusão Segura — ${sc.name}\nRegistros afetados: ${eqCount} equipamentos e ${clCount} turmas serão transferidos para "${target.name}".\nConfirmar?`)) return;
+      ['equipments', 'classes', 'loans', 'custody', 'staff', 'interSchoolLoans'].forEach(k => {
+        window.appState.db[k].forEach(item => { if (item.school_id === id) item.school_id = target.id; });
+      });
+      window.appState.db.schools = window.appState.db.schools.filter(s => s.id !== id);
+      if (window.appState.activeSchoolId === id) window.appState.activeSchoolId = target.id;
+      saveDB(window.appState.db); renderAll();
+    }
+
+    /* ================= CARTEIRINHAS CR80 ================= */
+    window.uploadCardLogo = async function (event, side) {
+      const file = event.target.files?.[0]; if (!file) return;
+      window.appState.db.cardLogos[side] = await compressImage(file, 300, 140, 0.85);
+      saveDB(window.appState.db); window.renderCardsView();
+    };
+    async function importBatchPhotos(event) {
+      const files = [...(event.target.files || [])];
+      const cid = Number(document.getElementById('cardsClassSelect').value);
+      const cls = window.appState.db.classes.find(c => c.id === cid);
+      if (!files.length || !cls) return alert('Selecione uma turma antes de importar fotos em lote.');
+      window.showLoading('Compactando e vinculando fotos...'); let matched = 0;
+      for (const f of files) {
+        const base = f.name.replace(/\.[^/.]+$/, '').toLowerCase();
+        const st = cls.students.find(s => base.includes(String(s.ra).split('-')[0].toLowerCase()) || base.includes(s.name.toLowerCase()));
+        if (st) { st.photo = await compressImage(f, 200, 260, 0.72); matched++; }
+      }
+      saveDB(window.appState.db); window.hideLoading(); window.renderCardsView();
+      alert(`${matched} foto(s) vinculada(s) automaticamente!`); event.target.value = '';
+    }
+    function editStudentPhoto(cid, name) {
+      const cls = window.appState.db.classes.find(c => c.id === cid);
+      const st = cls?.students.find(s => s.name === name); if (!st) return;
+      if (st.photo && confirm('Deseja EXCLUIR a foto atual? (Cancelar para substituir por outra)')) {
+        st.photo = ''; saveDB(window.appState.db); window.renderCardsView(); return;
+      }
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+      inp.onchange = async e => { if (!e.target.files[0]) return; st.photo = await compressImage(e.target.files[0], 200, 260, 0.72); saveDB(window.appState.db); window.renderCardsView(); };
+      inp.click();
+    }
+    window.renderCardsView = function () {
+      const container = document.getElementById('cardsPreviewContainer');
+      const cid = Number(document.getElementById('cardsClassSelect').value);
+      const cls = window.appState.classes.find(c => c.id === cid);
+      const sc = window.appState.activeSchool;
+      if (!cls || !cls.students.length) {
+        container.innerHTML = '<div class="card-box"><p class="muted-hint">Selecione uma turma com alunos cadastrados para visualizar as carteirinhas CR80.</p></div>';
+        return;
+      }
+      const headerLogo = `<img src="${window.appState.db.cardLogos?.header || sc?.crest || './brasao-sp.jpg'}" style="height:40px;width:40px;object-fit:contain;background:#fff;border-radius:6px;padding:2px;" onerror="this.style.visibility='hidden'" />`;
+      const footerLogo = `<img src="${window.appState.db.cardLogos?.footer || './sala-do-futuro.png'}" style="height:26px;object-fit:contain;background:#fff;border-radius:4px;padding:2px;" onerror="this.style.visibility='hidden'" />`;
+      container.innerHTML = cls.students.slice().sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')).map(st => {
+        const qrData = encodeURIComponent(`SIGE-TECH|${st.name}|RA:${st.ra}|${cls.name}`);
+        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${qrData}`;
+        return `
+        <div class="cr80-pair">
+          <div class="cr80-card">
+            <div class="cr80-top">${headerLogo}<div class="cr80-school-info"><strong>${sc?.name || 'SIGE-Tech'}</strong><small>CIE: ${sc?.cie || '-'} • ${sc?.city || ''}</small></div></div>
+            <div class="cr80-body">
+              <div class="cr80-photo-box" onclick="editStudentPhoto(${cls.id}, '${st.name.replace(/'/g, "\\'")}')">${st.photo ? `<img src="${st.photo}" />` : 'Clique p/<br>foto 3x4'}</div>
+              <div class="cr80-student-data">
+                <strong class="cr80-st-name">${st.name}</strong>
+                <div class="cr80-line"><b>Turma:</b> ${cls.name}</div>
+                <div class="cr80-line"><b>RA:</b> ${st.ra}</div>
+                ${st.email ? `<div class="cr80-email">${st.email}</div>` : ''}
+                ${st.email2 ? `<div class="cr80-email">${st.email2}</div>` : ''}
+              </div>
+              <div class="cr80-qr-box"><img src="${qrUrl}" alt="QR ${st.ra}" /></div>
+            </div>
+            <div class="cr80-footer">${footerLogo}</div>
+          </div>
+          <div class="cr80-card">
+            <div class="cr80-top"><strong style="font-size:12.5px;">REGRAS DE USO DO EQUIPAMENTO</strong><strong style="color:#facc15;font-size:12.5px;">${sc?.year || '2026'}</strong></div>
+            <div class="cr80-back-body"><ul>
+              <li><strong>Uso pedagógico:</strong> exclusivamente para atividades escolares.</li>
+              <li><strong>Cuidado:</strong> não remover etiquetas e zelar pela conservação.</li>
+              <li><strong>Devolução:</strong> obrigatória ao término da aula.</li>
+              <li><strong>Avaria:</strong> comunicar imediatamente o professor ou Gestão.</li>
+            </ul></div>
+            <div class="cr80-footer">${footerLogo}</div>
+          </div>
+        </div>`;
+      }).join('');
+    };
+
+    /* ================= RELATÓRIOS, BACKUP & EXPORT ================= */
+    function renderManagementReport() {
+      const container = document.getElementById('reportsPreviewContainer'); if (!container) return;
+      syncActiveSlice(); const sc = window.appState.activeSchool; const eqs = window.appState.equipments;
+      container.innerHTML = `<div class="report-sheet">
+        <div class="report-sheet-header"><div><h3>Relatório Gerencial — ${sc?.name || 'SIGE-Tech'}</h3><p>CIE: ${sc?.cie || '-'} • ${sc?.city || '-'} • ${sc?.year || '2026'}</p></div>
+        <div style="text-align:right;font-size:11.5px;"><strong>Emitido em:</strong><br/>${new Date().toLocaleString('pt-BR')}</div></div>
+        <div class="report-kpi-row">
+          <div class="report-kpi-box"><span>Total</span><strong>${eqs.length}</strong></div>
+          <div class="report-kpi-box"><span>Em Uso</span><strong>${eqs.filter(e => e.status === 'em_uso').length}</strong></div>
+          <div class="report-kpi-box"><span>Disponíveis</span><strong>${eqs.filter(e => e.status === 'disponivel').length}</strong></div>
+          <div class="report-kpi-box"><span>Manut./Danif.</span><strong>${eqs.filter(e => e.status === 'danificado' || e.status === 'manutencao').length}</strong></div>
+        </div></div>`;
+    }
+    function exportBackupJSON() {
+      withLoading('Gerando backup...', () => {
+        const blob = new Blob([JSON.stringify(window.appState.db, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob); const a = document.createElement('a');
+        a.href = url; a.download = 'sigetech-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        a.click(); URL.revokeObjectURL(url);
+      });
+    }
+    function importBackupJSON(event) {
+      const file = event.target.files?.[0]; if (!file) return;
+      window.showLoading('Importando backup...');
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed.schools) || !Array.isArray(parsed.users)) throw new Error('Backup inválido.');
+          if (!parsed.staff) parsed.staff = [];
+          if (!parsed.interSchoolLoans) parsed.interSchoolLoans = [];
+          if (!parsed.cardLogos) parsed.cardLogos = { header: './brasao-sp.jpg', footer: './sala-do-futuro.png' };
+          window.appState.db = parsed; saveDB(parsed); renderAll();
+          alert('Backup importado com sucesso!');
+        } catch (err) { alert('Erro: ' + err.message); }
+        finally { window.hideLoading(); event.target.value = ''; }
+      };
+      reader.readAsText(file);
+    }
+    window.printStudentCards = () => { showViewInstant('cards'); document.body.classList.add('printing-cards'); setTimeout(() => { window.print(); document.body.classList.remove('printing-cards'); }, 350); };
+    window.printCleanManagementReport = () => { showViewInstant('reports'); renderManagementReport(); document.body.classList.add('printing-report'); setTimeout(() => { window.print(); document.body.classList.remove('printing-report'); }, 150); };
+    window.sendReportWhatsApp = () => {
+      const sc = window.appState.activeSchool; const eqs = window.appState.equipments;
+      window.open('https://wa.me/?text=' + encodeURIComponent(`Relatório SIGE-Tech - ${sc?.name || 'Escola'}\nTotal: ${eqs.length} | Em uso: ${eqs.filter(e => e.status === 'em_uso').length}`), '_blank');
+    };
+    window.sendReportSchoolEmail = () => {
+      const sc = window.appState.activeSchool;
+      window.location.href = `mailto:?subject=${encodeURIComponent('Relatório SIGE-Tech - ' + (sc?.name || ''))}`;
+    };
+    window.exportFullReportExcel = () => {
+      if (typeof XLSX === 'undefined') return alert('Biblioteca Excel ainda carregando.');
+      withLoading('Gerando Excel...', () => {
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(window.appState.equipments), 'Equipamentos');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(window.appState.loans), 'Emprestimos');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(window.appState.interSchoolLoans), 'Interescolar');
+        XLSX.writeFile(wb, 'sigetech-relatorio-' + new Date().toISOString().slice(0, 10) + '.xlsx');
+      });
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedUser = localStorage.getItem(SESSION_KEY);
+      if (savedUser) {
+        try { window.appState.user = JSON.parse(savedUser); enterApp(); }
+        catch (e) { localStorage.removeItem(SESSION_KEY); }
+      }
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  </script>
+</body>
+</html>
