@@ -287,6 +287,7 @@
           <button type="button" class="nav-item" data-view="schedule" onclick="navigateTo('schedule')">📅 Agendamento</button>
           <button type="button" class="nav-item" data-view="loans" onclick="navigateTo('loans')">🏫 Controle em Sala</button>
           <button type="button" class="nav-item" data-view="custody" onclick="navigateTo('custody')">📋 Termo de Posse</button>
+          <button type="button" class="nav-item" data-view="interschool" onclick="navigateTo('interschool')">🏫 Interescolar</button>
           <button type="button" class="nav-item" data-view="inventory" onclick="navigateTo('inventory')">💻 Equipamentos</button>
           <button type="button" class="nav-item" data-view="mgmt-inventory" onclick="navigateTo('mgmt-inventory')">📊 Inventário (Gestão)</button>
           <button type="button" class="nav-item" data-view="classes" onclick="navigateTo('classes')">🎓 Turmas &amp; Alunos</button>
@@ -324,6 +325,7 @@
             <div class="module-tile" onclick="navigateTo('schedule')"><span class="m-icon">📅</span><strong>Agendamento</strong><small>Datas &amp; Aulas</small></div>
             <div class="module-tile" onclick="navigateTo('loans')"><span class="m-icon">🏫</span><strong>Controle em Sala</strong><small>Bloqueio rígido</small></div>
             <div class="module-tile" onclick="navigateTo('custody')"><span class="m-icon">📋</span><strong>Termo de Posse</strong><small>Termo &amp; Impressão</small></div>
+            <div class="module-tile" onclick="navigateTo('interschool')"><span class="m-icon">🏫</span><strong>Interescolar</strong><small>Outras Escolas</small></div>
             <div class="module-tile" onclick="navigateTo('inventory')"><span class="m-icon">💻</span><strong>Equipamentos</strong><small>Lote e CSV/XLS</small></div>
             <div class="module-tile" onclick="navigateTo('mgmt-inventory')"><span class="m-icon">📊</span><strong>Inventário (Gestão)</strong><small>Parque &amp; Status</small></div>
             <div class="module-tile" onclick="navigateTo('classes')"><span class="m-icon">🎓</span><strong>Turmas &amp; Alunos</strong><small>Listas e CSV/XLS</small></div>
@@ -391,10 +393,12 @@
         <!-- EQUIPAMENTOS -->
         <section id="view-inventory" class="app-view hidden">
           <div class="section-header">
-            <h2>💻 Equipamentos (Gestão do Parque)</h2>
+            <div>
+              <h2>💻 Equipamentos (Móveis para Sala de Aula)</h2>
+              <p class="muted-hint">Ordenados por Marca → Tipo → S/N → Nº → Patrimônio • Ativos fixos (estação de recarga, desktop, projetor) ficam listados em <strong>Inventário (Gestão)</strong>.</p>
+            </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-secondary btn-sm" onclick="openBatchCheckoutModal()">📦 Retirada em Lote (Prof.)</button>
-              <button type="button" class="btn btn-primary btn-sm" onclick="openInterSchoolModal()">🏫 Empréstimo Interescolar</button>
               <label class="btn btn-success btn-sm" style="cursor:pointer;">
                 📥 Importar CSV/XLSX
                 <input type="file" accept=".csv,.xlsx,.xls" class="hidden" onchange="importEquipmentsSpreadsheet(event)" />
@@ -426,13 +430,7 @@
               <tbody id="inventoryTableBody"></tbody>
             </table>
           </div>
-          <div class="card-box table-responsive">
-            <strong style="display:block;margin-bottom:8px;">🏫 Empréstimos para Outras Escolas (Interescolar)</strong>
-            <table class="data-table">
-              <thead><tr><th>Escola Destino</th><th>Nº</th><th>Marca / Tipo / Modelo</th><th>S/N</th><th>Qtd</th><th>Saída</th><th>Devolução</th><th>Status</th><th>Ações</th></tr></thead>
-              <tbody id="interSchoolTableBody"></tbody>
-            </table>
-          </div>
+
         </section>
 
         <!-- INVENTÁRIO (GESTÃO) -->
@@ -559,6 +557,32 @@
           </div>
         </section>
 
+
+        <!-- EMPRÉSTIMOS INTERESCOLARES -->
+        <section id="view-interschool" class="app-view hidden">
+          <div class="section-header">
+            <div>
+              <h2>🏫 Empréstimos para Outras Escolas (Interescolar)</h2>
+              <p>Gestão de empréstimos entre unidades escolares com controle de Marca, Tipo, Modelo, Nº e S/N</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openInterSchoolModal()">+ Novo Empréstimo Interescolar</button>
+          </div>
+          <div class="card-box table-responsive">
+            <strong style="display:block;margin-bottom:8px;">📋 Empréstimos Registrados</strong>
+            <table class="data-table">
+              <thead><tr><th>Escola Destino</th><th>Marca</th><th>Tipo</th><th>Modelo</th><th>Nº</th><th>S/N</th><th>Qtd</th><th>Saída</th><th>Devolução</th><th>Status</th><th>Ações</th></tr></thead>
+              <tbody id="interSchoolTableBody"></tbody>
+            </table>
+          </div>
+          <div class="card-box table-responsive">
+            <strong style="display:block;margin-bottom:8px;">💻 Lista de Equipamentos da Unidade (Consulta Rápida para Empréstimo)</strong>
+            <table class="data-table">
+              <thead><tr><th>Nº</th><th>Tipo</th><th>Marca</th><th>Modelo</th><th>S/N</th><th>Patrimônio</th><th>Status</th><th>Ação</th></tr></thead>
+              <tbody id="interSchoolEquipListBody"></tbody>
+            </table>
+          </div>
+        </section>
+
         <!-- CARTEIRINHAS CR80 -->
         <section id="view-cards" class="app-view hidden">
           <div class="section-header no-print">
@@ -667,43 +691,47 @@
 
           <div class="card-box">
             <div class="section-header" style="margin-bottom:10px;">
-              <strong>👥 Equipe Escolar (Professores, Adm. e Pedagógico)</strong>
-              <label class="btn btn-success btn-sm" style="cursor:pointer;">
-                📥 Importar Equipe CSV/XLSX
-                <input type="file" accept=".csv,.xlsx,.xls" class="hidden" onchange="importStaffSpreadsheet(event)" />
-              </label>
-            </div>
-            <form class="form-row" onsubmit="return createStaff(event);">
-              <div class="form-group" style="margin-bottom:0;"><input id="staffNameInput" placeholder="Nome completo" required /></div>
-              <div class="form-group" style="margin-bottom:0;max-width:170px;">
-                <select id="staffCategoryInput">
-                  <option value="Administrativo">Administrativo</option>
-                  <option value="Diretor">Diretor</option>
-                  <option value="Docente">Docente</option>
-                  <option value="Gestão Pedagógica">Gestão Pedagógica</option>
-                  <option value="Vice">Vice</option>
-                </select>
+              <strong>🔐 Usuários &amp; Perfis de Acesso (RBAC)</strong>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <label class="btn btn-success btn-sm" style="cursor:pointer;">
+                  📥 Importar Equipe CSV/XLSX
+                  <input type="file" accept=".csv,.xlsx,.xls" class="hidden" onchange="importStaffSpreadsheet(event)" />
+                </label>
+                <button type="button" class="btn btn-primary btn-sm" onclick="openAddUserModal()">+ Novo Usuário</button>
               </div>
-              <div class="form-group" style="margin-bottom:0;"><input id="staffEmailInput" placeholder="E-mail (opcional)" /></div>
-              <button type="submit" class="btn btn-primary">➕ Adicionar</button>
-            </form>
-            <div class="table-responsive" style="margin-top:10px;">
+            </div>
+
+            <div class="table-responsive" style="margin-bottom:16px;">
               <table class="data-table">
-                <thead><tr><th>Nome</th><th>Categoria</th><th>E-mail</th><th>Ações</th></tr></thead>
-                <tbody id="adminStaffTableBody"></tbody>
+                <thead><tr><th>Nome / Login</th><th>Perfil</th><th>Módulos Liberados</th><th>Ações</th></tr></thead>
+                <tbody id="adminUsersTableBody"></tbody>
               </table>
             </div>
-          </div>
 
-          <div class="card-box table-responsive">
-            <div class="section-header" style="margin-bottom:10px;">
-              <strong>🔐 Usuários &amp; Perfis de Acesso (RBAC)</strong>
-              <button type="button" class="btn btn-primary btn-sm" onclick="openAddUserModal()">+ Novo Usuário</button>
+            <div style="border-top:1px solid #e2e8f0;padding-top:14px;">
+              <strong style="display:block;margin-bottom:8px;">👥 Equipe Escolar (Professores, Adm., Pedagógico e Gestão)</strong>
+              <form class="form-row" onsubmit="return createStaff(event);">
+                <div class="form-group" style="margin-bottom:0;"><input id="staffNameInput" placeholder="Nome completo" required /></div>
+                <div class="form-group" style="margin-bottom:0;max-width:190px;">
+                  <select id="staffCategoryInput">
+                    <option value="Administrativo">Administrativo</option>
+                    <option value="Diretor">Diretor</option>
+                    <option value="Docente">Docente</option>
+                    <option value="Gestão">Gestão</option>
+                    <option value="Gestão Pedagógica">Gestão Pedagógica</option>
+                    <option value="Vice">Vice</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;"><input id="staffEmailInput" placeholder="E-mail (opcional)" /></div>
+                <button type="submit" class="btn btn-primary">➕ Adicionar</button>
+              </form>
+              <div class="table-responsive" style="margin-top:10px;">
+                <table class="data-table">
+                  <thead><tr><th>Nome</th><th>Perfil / Categoria</th><th>E-mail</th><th>Ações</th></tr></thead>
+                  <tbody id="adminStaffTableBody"></tbody>
+                </table>
+              </div>
             </div>
-            <table class="data-table">
-              <thead><tr><th>Nome / Login</th><th>Perfil</th><th>Módulos Liberados</th><th>Ações</th></tr></thead>
-              <tbody id="adminUsersTableBody"></tbody>
-            </table>
           </div>
         </section>
       </main>
@@ -719,6 +747,7 @@
       { id: 'schedule', label: 'Agendamento' },
       { id: 'loans', label: 'Controle em Sala' },
       { id: 'custody', label: 'Termo de Posse' },
+      { id: 'interschool', label: 'Interescolar' },
       { id: 'inventory', label: 'Equipamentos' },
       { id: 'mgmt-inventory', label: 'Inventário (Gestão)' },
       { id: 'classes', label: 'Turmas & Alunos' },
@@ -805,6 +834,7 @@
           else {
             if (!u.allowedModules.includes('mgmt-inventory') && u.allowedModules.includes('inventory')) u.allowedModules.push('mgmt-inventory');
             if (!u.allowedModules.includes('schedule')) u.allowedModules.push('schedule');
+            if (!u.allowedModules.includes('interschool') && (u.allowedModules.includes('inventory') || u.allowedModules.includes('custody'))) u.allowedModules.push('interschool');
           }
         });
         return parsed;
@@ -818,6 +848,10 @@
       activeSchool: null, equipments: [], classes: [], loans: [], custody: [], staff: [], interSchoolLoans: [], schedules: [], audit: []
     };
 
+    function isFixedAsset(eq) {
+      const t = String((eq.category || '') + ' ' + (eq.model || '') + ' ' + (eq.brand || '')).toLowerCase();
+      return /estac[aã]o|recarga|gabinete|carregador.*coletivo|desktop|computador de mesa|pc de mesa|projetor|datashow|impressora|tv |televis[aã]o|roteador|switch|monitor/.test(t);
+    }
     function syncActiveSlice() {
       const db = window.appState.db;
       const schools = db.schools || [];
@@ -994,6 +1028,7 @@
       if (view === 'mgmt-inventory') renderMgmtInventoryView();
       if (view === 'loans') populateLoanDropdowns();
       if (view === 'custody') populateCustodyEquipDropdown();
+      if (view === 'interschool') renderInterSchoolModule();
       if (view === 'schedule') { populateScheduleDropdowns(); renderScheduleTable(); }
     }
     function navigateTo(view) { withLoading('Abrindo módulo...', () => showViewInstant(view), 120); }
@@ -1070,7 +1105,18 @@
       document.getElementById('kpiMaintEquip').textContent = eqs.filter(e => e.status === 'danificado' || e.status === 'defeito' || e.status === 'manutencao').length;
       document.getElementById('kpiLostEquip').textContent = eqs.filter(e => e.status === 'extraviado').length;
 
-      document.getElementById('inventoryTableBody').innerHTML = eqs.map(e => `<tr>
+      const mobileEqs = eqs.filter(e => !isFixedAsset(e)).slice().sort((a, b) => {
+        const cmpBrand = String(a.brand || '').localeCompare(String(b.brand || ''), 'pt-BR');
+        if (cmpBrand !== 0) return cmpBrand;
+        const cmpType = String(a.category || '').localeCompare(String(b.category || ''), 'pt-BR');
+        if (cmpType !== 0) return cmpType;
+        const cmpSn = String(a.serial || '').localeCompare(String(b.serial || ''), 'pt-BR');
+        if (cmpSn !== 0) return cmpSn;
+        const cmpNum = (parseInt(a.num, 10) || 0) - (parseInt(b.num, 10) || 0);
+        if (cmpNum !== 0) return cmpNum;
+        return String(a.asset_tag || '').localeCompare(String(b.asset_tag || ''), 'pt-BR');
+      });
+      document.getElementById('inventoryTableBody').innerHTML = mobileEqs.map(e => `<tr>
           <td><strong>${e.num}</strong></td>
           <td>${e.category} • ${e.brand} ${e.model || ''}</td>
           <td style="font-family:monospace;">${e.serial || '-'}</td>
@@ -1085,18 +1131,9 @@
             <option value="extraviado" ${e.status==='extraviado'?'selected':''}>Extraviado</option>
           </select></td>
           <td><button class="btn btn-danger btn-sm" onclick="deleteEquipment(${e.id})">Excluir</button></td>
-        </tr>`).join('') || '<tr><td colspan="7" class="muted-hint">Nenhum equipamento cadastrado.</td></tr>';
+        </tr>`).join('') || '<tr><td colspan="7" class="muted-hint">Nenhum equipamento móvel cadastrado para uso em sala.</td></tr>';
 
-      document.getElementById('interSchoolTableBody').innerHTML = window.appState.interSchoolLoans.map(l => `
-        <tr>
-          <td><strong>${l.targetSchool}</strong></td><td>${l.equipNum || '-'}</td><td>${l.brand ? l.brand + ' • ' : ''}${l.type} ${l.model}</td><td style="font-family:monospace;">${l.serial || '-'}</td><td>${l.qty}</td>
-          <td>${l.checkoutDate}</td><td>${l.returnDate}</td>
-          <td><span class="badge ${l.returned ? 'badge-ok' : 'badge-ext'}">${l.returned ? 'Devolvido' : 'Emprestado'}</span></td>
-          <td style="display:flex;gap:4px;">
-            <button class="btn btn-secondary btn-sm" onclick="printLoanTerm(${l.id})">Termo</button>
-            ${!l.returned ? `<button class="btn btn-success btn-sm" onclick="returnInterSchool(${l.id})">Dar Entrada</button>` : ''}
-          </td>
-        </tr>`).join('') || '<tr><td colspan="9" class="muted-hint">Nenhum empréstimo interescolar registrado.</td></tr>';
+      renderInterSchoolModule();
 
       const classes = window.appState.classes;
       const classOpts = classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
@@ -1156,12 +1193,21 @@
           </tr>`).join('') + `</tbody></table>`
         : '<p class="muted-hint">Nenhuma unidade escolar cadastrada ainda.</p>';
 
+      const staffProfiles = ['Administrativo', 'Diretor', 'Docente', 'Gestão', 'Gestão Pedagógica', 'Vice'];
       document.getElementById('adminStaffTableBody').innerHTML = window.appState.staff.map(st => `
-        <tr><td><strong>${st.name}</strong></td><td>${st.category}</td><td>${st.email || '-'}</td>
-        <td style="display:flex;gap:4px;">
-          <button class="btn btn-secondary btn-sm" onclick="editStaff(${st.id})">Editar</button>
-          <button class="btn btn-danger btn-sm" onclick="deleteStaff(${st.id})">Remover</button>
-        </td></tr>`).join('') || '<tr><td colspan="4" class="muted-hint">Nenhum membro cadastrado.</td></tr>';
+        <tr>
+          <td><strong>${st.name}</strong></td>
+          <td>
+            <select style="width:auto;padding:4px 8px;" onchange="changeStaffCategory(${st.id}, this.value)">
+              ${staffProfiles.map(p => `<option value="${p}" ${st.category === p ? 'selected' : ''}>${p}</option>`).join('')}
+            </select>
+          </td>
+          <td>${st.email || '-'}</td>
+          <td style="display:flex;gap:4px;">
+            <button class="btn btn-secondary btn-sm" onclick="editStaff(${st.id})">Editar</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteStaff(${st.id})">Remover</button>
+          </td>
+        </tr>`).join('') || '<tr><td colspan="4" class="muted-hint">Nenhum membro cadastrado.</td></tr>';
 
       document.getElementById('adminUsersTableBody').innerHTML = db.users.map(u => `
         <tr>
@@ -1429,29 +1475,97 @@
       addAudit('RETIRADA_LOTE', '-', `${ids.length} itens para ${teacher}`);
       saveDB(window.appState.db); closeModal(); renderAll();
     }
-    function openInterSchoolModal() {
-      showModal('Novo Empréstimo Interescolar', `
+    function renderInterSchoolModule() {
+      const tb = document.getElementById('interSchoolTableBody');
+      if (tb) {
+        tb.innerHTML = window.appState.interSchoolLoans.map(l => `
+          <tr>
+            <td><strong>${l.targetSchool}</strong></td>
+            <td>${l.brand || '-'}</td>
+            <td>${l.type || '-'}</td>
+            <td>${l.model || '-'}</td>
+            <td>${l.equipNum || '-'}</td>
+            <td style="font-family:monospace;">${l.serial || '-'}</td>
+            <td>${l.qty}</td>
+            <td>${l.checkoutDate || '-'}</td>
+            <td>${l.returnDate || '-'}</td>
+            <td><span class="badge ${l.returned ? 'badge-ok' : 'badge-ext'}">${l.returned ? 'Devolvido' : 'Emprestado'}</span></td>
+            <td style="display:flex;gap:4px;flex-wrap:wrap;">
+              <button class="btn btn-warning btn-sm" onclick="editInterSchool(${l.id})">Editar</button>
+              <button class="btn btn-secondary btn-sm" onclick="printLoanTerm(${l.id})">Termo</button>
+              ${!l.returned ? `<button class="btn btn-success btn-sm" onclick="returnInterSchool(${l.id})">Dar Entrada</button>` : ''}
+              <button class="btn btn-danger btn-sm" onclick="deleteInterSchool(${l.id})">Remover</button>
+            </td>
+          </tr>`).join('') || '<tr><td colspan="11" class="muted-hint">Nenhum empréstimo interescolar registrado.</td></tr>';
+      }
+      const eqTb = document.getElementById('interSchoolEquipListBody');
+      if (eqTb) {
+        const eqs = window.appState.equipments;
+        eqTb.innerHTML = eqs.map(e => `
+          <tr>
+            <td><strong>${e.num}</strong></td>
+            <td>${e.category || '-'}</td>
+            <td>${e.brand || '-'}</td>
+            <td>${e.model || '-'}</td>
+            <td style="font-family:monospace;">${e.serial || '-'}</td>
+            <td style="font-family:monospace;">${e.asset_tag || '-'}</td>
+            <td><span class="badge ${e.status==='disponivel'?'badge-ok':e.status==='em_uso'?'badge-use':e.status==='emprestado'?'badge-ext':'badge-err'}">${e.status}</span></td>
+            <td><button class="btn btn-primary btn-sm" onclick="openInterSchoolFromEquip(${e.id})">Emprestar</button></td>
+          </tr>`).join('') || '<tr><td colspan="8" class="muted-hint">Nenhum equipamento cadastrado.</td></tr>';
+      }
+    }
+    function openInterSchoolFromEquip(eqId) {
+      const eq = window.appState.equipments.find(e => e.id === eqId);
+      openInterSchoolModal(null, eq);
+    }
+    function editInterSchool(id) {
+      const l = window.appState.db.interSchoolLoans.find(x => x.id === id);
+      if (!l) return;
+      openInterSchoolModal(l, null);
+    }
+    function deleteInterSchool(id) {
+      if (!confirm('Remover este registro de empréstimo interescolar?')) return;
+      window.appState.db.interSchoolLoans = window.appState.db.interSchoolLoans.filter(x => x.id !== id);
+      addAudit('EXCLUSAO_INTERESCOLAR', String(id), 'Registro removido');
+      saveDB(window.appState.db); renderAll();
+    }
+    function openInterSchoolModal(editItem = null, prefillEq = null) {
+      const isEdit = !!editItem;
+      const v = {
+        id: editItem ? editItem.id : '',
+        target: editItem ? editItem.targetSchool : '',
+        type: editItem ? editItem.type : (prefillEq ? prefillEq.category : 'Tablet'),
+        model: editItem ? editItem.model : (prefillEq ? prefillEq.model || '' : ''),
+        brand: editItem ? editItem.brand || '' : (prefillEq ? prefillEq.brand || '' : ''),
+        serial: editItem ? editItem.serial || '' : (prefillEq ? prefillEq.serial || '' : ''),
+        equipNum: editItem ? editItem.equipNum || '' : (prefillEq ? prefillEq.num || '' : ''),
+        qty: editItem ? editItem.qty : 1,
+        out: editItem ? editItem.checkoutDate || '' : '',
+        ret: editItem ? editItem.returnDate || '' : ''
+      };
+      showModal(isEdit ? 'Editar Empréstimo Interescolar' : 'Novo Empréstimo Interescolar', `
+        <input type="hidden" id="ilEditId" value="${v.id}" />
         <div class="form-row">
-          <div class="form-group"><label>Escola Destino</label><input id="ilTarget" placeholder="EE Nome da Escola" /></div>
-          <div class="form-group"><label>Tipo</label><input id="ilType" value="Tablet" /></div>
-          <div class="form-group"><label>Modelo</label><input id="ilModel" /></div>
-          <div class="form-group" style="max-width:90px;"><label>Qtd</label><input type="number" id="ilQty" value="1" min="1" /></div>
+          <div class="form-group"><label>Escola Destino</label><input id="ilTarget" value="${v.target}" placeholder="EE Nome da Escola" /></div>
+          <div class="form-group"><label>Tipo</label><input id="ilType" value="${v.type}" /></div>
+          <div class="form-group"><label>Modelo</label><input id="ilModel" value="${v.model}" /></div>
+          <div class="form-group" style="max-width:90px;"><label>Qtd</label><input type="number" id="ilQty" value="${v.qty}" min="1" /></div>
         </div>
         <div class="form-row">
-          <div class="form-group"><label>Marca</label><input id="ilBrand" placeholder="Ex.: Positivo, Multilaser" /></div>
-          <div class="form-group"><label>SN (Número de Série)</label><input id="ilSerial" placeholder="Número de série" /></div>
-          <div class="form-group" style="max-width:130px;"><label>Nº Equipamento</label><input id="ilNum" placeholder="Ex.: 12" /></div>
+          <div class="form-group"><label>Marca</label><input id="ilBrand" value="${v.brand}" placeholder="Ex.: Positivo, Multilaser" /></div>
+          <div class="form-group"><label>S/N (Número de Série)</label><input id="ilSerial" value="${v.serial}" placeholder="Número de série" /></div>
+          <div class="form-group" style="max-width:130px;"><label>Nº Equipamento</label><input id="ilNum" value="${v.equipNum}" placeholder="Ex.: 12" /></div>
         </div>
         <div class="form-row">
-          <div class="form-group"><label>Data Retirada</label><input type="date" id="ilOut" /></div>
-          <div class="form-group"><label>Data Devolução</label><input type="date" id="ilRet" /></div>
+          <div class="form-group"><label>Saída (Data Retirada)</label><input type="date" id="ilOut" value="${v.out}" /></div>
+          <div class="form-group"><label>Devolução</label><input type="date" id="ilRet" value="${v.ret}" /></div>
         </div>
-        <button class="btn btn-primary btn-block" onclick="saveInterSchool()">Registrar Empréstimo</button>
+        <button class="btn btn-primary btn-block" onclick="saveInterSchool()">${isEdit ? '💾 Salvar Alterações' : 'Registrar Empréstimo'}</button>
       `);
     }
     function saveInterSchool() {
-      window.appState.db.interSchoolLoans.unshift({
-        id: Date.now(), school_id: window.appState.activeSchoolId,
+      const editId = Number(document.getElementById('ilEditId').value) || 0;
+      const payload = {
         targetSchool: document.getElementById('ilTarget').value.trim(),
         type: document.getElementById('ilType').value.trim(),
         model: document.getElementById('ilModel').value.trim(),
@@ -1460,8 +1574,18 @@
         equipNum: document.getElementById('ilNum').value.trim(),
         qty: Number(document.getElementById('ilQty').value) || 1,
         checkoutDate: document.getElementById('ilOut').value,
-        returnDate: document.getElementById('ilRet').value, returned: false
-      });
+        returnDate: document.getElementById('ilRet').value
+      };
+      if (editId) {
+        const existing = window.appState.db.interSchoolLoans.find(x => x.id === editId);
+        if (existing) Object.assign(existing, payload);
+        addAudit('EDICAO_INTERESCOLAR', payload.serial || '-', `${payload.targetSchool} • ${payload.type}`);
+      } else {
+        window.appState.db.interSchoolLoans.unshift(Object.assign({
+          id: Date.now(), school_id: window.appState.activeSchoolId, returned: false
+        }, payload));
+        addAudit('NOVO_INTERESCOLAR', payload.serial || '-', `${payload.targetSchool} • ${payload.type}`);
+      }
       saveDB(window.appState.db); closeModal(); renderAll();
     }
     function returnInterSchool(id) {
@@ -1598,22 +1722,67 @@
       st.name = newName.trim(); st.category = newCat.trim(); saveDB(window.appState.db); renderAll();
     }
     function deleteStaff(id) { window.appState.db.staff = window.appState.db.staff.filter(s => s.id !== id); saveDB(window.appState.db); renderAll(); }
+    function changeStaffCategory(id, newCat) {
+      const st = window.appState.db.staff.find(s => s.id === id);
+      if (!st) return;
+      st.category = newCat;
+      saveDB(window.appState.db);
+    }
+    window._pendingStaffImport = [];
     function importStaffSpreadsheet(event) {
       const file = event.target.files?.[0]; if (!file || typeof XLSX === 'undefined') return;
       const reader = new FileReader();
       reader.onload = () => {
         const wb = XLSX.read(reader.result, { type: 'array', raw: false });
         const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { raw: false, defval: '' });
-        rows.forEach(r => {
-          window.appState.db.staff.push({
-            id: Date.now() + Math.random(), school_id: window.appState.activeSchoolId,
-            name: r.NOME || r.Nome || 'Sem Nome', category: r.CATEGORIA || r.CARGO || 'Docente',
-            email: r.EMAIL || r['E-MAIL'] || ''
-          });
-        });
-        saveDB(window.appState.db); renderAll();
+        window._pendingStaffImport = rows.map(r => {
+          const norm = {};
+          Object.keys(r).forEach(k => norm[normalizeKey(k)] = normalizeTextId(r[k]));
+          const name = pickField(norm, ['NOME', 'SERVIDOR', 'PROFESSOR', 'FUNCIONARIO']) || 'Sem Nome';
+          const cat = pickField(norm, ['CATEGORIA', 'CARGO', 'PERFIL', 'FUNCAO']) || 'Docente';
+          const email = pickField(norm, ['EMAIL', 'E MAIL']);
+          return { name, category: cat, email };
+        }).filter(x => x.name && x.name !== 'Sem Nome');
+        event.target.value = '';
+        if (!window._pendingStaffImport.length) return alert('Nenhum registro válido encontrado no arquivo.');
+        const profiles = ['Administrativo', 'Diretor', 'Docente', 'Gestão', 'Gestão Pedagógica', 'Vice'];
+        showModal('📥 Alocar Perfis — Equipe Importada', `
+          <p class="muted-hint" style="margin-bottom:10px;">Selecione o perfil de cada pessoa na lista suspensa abaixo antes de confirmar a importação.</p>
+          <div style="max-height:320px;overflow-y:auto;border:1px solid #cbd5e1;border-radius:8px;padding:8px;margin-bottom:12px;">
+            <table class="data-table">
+              <thead><tr><th>Nome</th><th>Perfil / Categoria</th><th>E-mail</th></tr></thead>
+              <tbody>
+                ${window._pendingStaffImport.map((p, idx) => `
+                  <tr>
+                    <td><strong>${p.name}</strong></td>
+                    <td>
+                      <select id="impStaffRole_${idx}" style="width:auto;padding:4px 6px;">
+                        ${profiles.map(pr => `<option value="${pr}" ${String(p.category).toLowerCase().includes(pr.toLowerCase()) ? 'selected' : (pr === 'Docente' ? 'selected' : '')}>${pr}</option>`).join('')}
+                      </select>
+                    </td>
+                    <td>${p.email || '-'}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+          <button type="button" class="btn btn-success btn-block" onclick="confirmImportStaffWithProfiles()">✅ Confirmar Importação da Equipe</button>
+        `);
       };
       reader.readAsArrayBuffer(file);
+    }
+    function confirmImportStaffWithProfiles() {
+      const list = window._pendingStaffImport || [];
+      list.forEach((p, idx) => {
+        const sel = document.getElementById('impStaffRole_' + idx);
+        const cat = sel ? sel.value : (p.category || 'Docente');
+        window.appState.db.staff.push({
+          id: Date.now() + Math.random(), school_id: window.appState.activeSchoolId,
+          name: p.name, category: cat, email: p.email || ''
+        });
+      });
+      window._pendingStaffImport = [];
+      saveDB(window.appState.db); closeModal(); renderAll();
+      alert(`${list.length} membro(s) da equipe importado(s) com sucesso!`);
     }
     function openAddUserModal() {
       showModal('Criar Usuário com RBAC', `
@@ -1659,7 +1828,7 @@
       if (tSel) tSel.innerHTML = window.appState.staff.map(s => `<option value="${s.name}">${s.name} (${s.category})</option>`).join('') || '<option value="Gestão">Gestão</option>';
       if (cSel) cSel.innerHTML = window.appState.classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('') || '<option value="">Geral</option>';
       if (eSel) {
-        const avail = window.appState.equipments.filter(e => e.status === 'disponivel');
+        const avail = window.appState.equipments.filter(e => e.status === 'disponivel' && !isFixedAsset(e));
         eSel.innerHTML = avail.map(e => `<option value="${e.id}">Nº ${e.num} ${e.category} - ${e.brand} ${e.model || ''}</option>`).join('')
           || '<option value="">Nenhum disponível (Hard Lock ativo)</option>';
       }
@@ -1977,8 +2146,8 @@
           <div class="cr80-pair">
             <div class="cr80-card">
               <div class="cr80-top">
-                <div class="cr80-school-info"><strong>${sc?.name || 'Unidade Escolar'}</strong><small>CIE: ${sc?.cie || '-'} • ${sc?.city || ''}</small></div>
                 ${schoolLogo}
+                <div class="cr80-school-info"><strong>${sc?.name || 'Unidade Escolar'}</strong><small>CIE: ${sc?.cie || '-'} • ${sc?.city || ''}</small></div>
               </div>
               <div class="cr80-body">
                 <div class="cr80-photo-box" onclick="editStudentPhoto(${cls.id}, '${st.name.replace(/'/g, "\\'")}')">${st.photo ? `<img src="${st.photo}" />` : 'Clique p/<br>foto 3x4'}</div>
