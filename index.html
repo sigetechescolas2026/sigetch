@@ -158,7 +158,20 @@
 
     /* ================= IMPRESSÃO ISOLADA ================= */
     @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
       body { background: #fff !important; }
+      .cr80-card {
+        background: linear-gradient(155deg, #0d3a66 0%, #092b4c 60%, #061d35 100%) !important;
+        color: #fff !important;
+        box-shadow: none !important;
+      }
+      .cr80-footer {
+        background: #06182c !important;
+      }
       .sidebar, .topbar, .no-print, .loading-overlay, .auth-overlay, .modal-backdrop { display: none !important; }
       .content-area { padding: 0 !important; }
       body.printing-report .app-view { display: none !important; }
@@ -247,7 +260,7 @@
   <div id="appWrapper" class="app-wrapper hidden">
     <header class="topbar no-print">
       <div class="topbar-left">
-        <div class="topbar-logo"><img id="topbarSchoolCrest" src="./brasao-sp.jpg" alt="SP" onerror="this.style.display='none'" /></div>
+        <div class="topbar-logo" title="SIGE-Tech"><img id="topbarProgramLogo" src="./icon-app.svg" alt="SIGE-Tech" onerror="this.style.display='none';document.getElementById('topbarLogoFallback').style.display='flex';" /><span id="topbarLogoFallback" style="display:none;align-items:center;justify-content:center;width:100%;height:100%;font-weight:900;font-size:15px;color:#0a2540;">ST</span></div>
         <div>
           <span class="topbar-title">SIGE-Tech</span>
           <span class="topbar-sub">Gestão Escolar de Tecnologia</span>
@@ -331,31 +344,36 @@
             <button type="button" class="btn btn-primary btn-sm" onclick="openScheduleDemandModal()">📈 Infográfico de Demanda</button>
           </div>
           <div class="card-box">
-            <form onsubmit="return createScheduleBooking(event);">
+            <form id="scheduleForm" onsubmit="return createScheduleBooking(event);">
+              <input type="hidden" id="editScheduleId" value="" />
               <div class="form-row">
                 <div class="form-group"><label>Docente</label><select id="schedTeacherSelect" required></select></div>
                 <div class="form-group"><label>Turma</label><select id="schedClassSelect" required></select></div>
                 <div class="form-group" style="max-width:170px;"><label>Data</label><input type="date" id="schedDateInput" required /></div>
-                <div class="form-group" style="max-width:190px;">
-                  <label>Aulas / Período</label>
-                  <select id="schedSlotsSelect">
-                    <option value="1ª Aula">1ª Aula</option>
-                    <option value="2ª Aula">2ª Aula</option>
-                    <option value="3ª Aula">3ª Aula</option>
-                    <option value="4ª Aula">4ª Aula</option>
-                    <option value="5ª Aula">5ª Aula</option>
-                    <option value="6ª Aula">6ª Aula</option>
-                    <option value="1ª e 2ª Aula">1ª e 2ª Aula</option>
-                    <option value="3ª e 4ª Aula">3ª e 4ª Aula</option>
-                    <option value="5ª e 6ª Aula">5ª e 6ª Aula</option>
-                  </select>
+              </div>
+              <div class="form-group">
+                <label>Aulas / Período (Selecione uma ou mais — 1ª a 7ª Aula)</label>
+                <div id="schedSlotsCheckboxes" style="display:flex;flex-wrap:wrap;gap:12px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;">
+                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" value="1ª Aula" /> 1ª Aula</label>
+                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" value="2ª Aula" /> 2ª Aula</label>
+                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" value="3ª Aula" /> 3ª Aula</label>
+                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" value="4ª Aula" /> 4ª Aula</label>
+                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" value="5ª Aula" /> 5ª Aula</label>
+                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" value="6ª Aula" /> 6ª Aula</label>
+                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" value="7ª Aula" /> 7ª Aula</label>
                 </div>
               </div>
               <div class="form-row">
-                <div class="form-group"><label>Equipamento (Disponível para Reserva)</label><select id="schedEquipSelect" required></select></div>
+                <div class="form-group">
+                  <label>Equipamentos (Marque para vincular ou desmarque para desvincular)</label>
+                  <div id="schedEquipCheckboxes" style="max-height:140px;overflow-y:auto;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;background:#f8fafc;"></div>
+                </div>
                 <div class="form-group"><label>Observações / Atividade</label><input id="schedObsInput" placeholder="Ex.: Pesquisa no Laboratório / Prova digital" /></div>
               </div>
-              <button type="submit" class="btn btn-success">📅 Confirmar Agendamento</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="submit" id="schedSubmitBtn" class="btn btn-success">📅 Confirmar Agendamento</button>
+                <button type="button" id="schedCancelEditBtn" class="btn btn-secondary hidden" onclick="cancelEditSchedule()">Cancelar Edição</button>
+              </div>
             </form>
           </div>
           <div class="card-box table-responsive">
@@ -411,7 +429,7 @@
           <div class="card-box table-responsive">
             <strong style="display:block;margin-bottom:8px;">🏫 Empréstimos para Outras Escolas (Interescolar)</strong>
             <table class="data-table">
-              <thead><tr><th>Escola Destino</th><th>Tipo / Modelo</th><th>Qtd</th><th>Saída</th><th>Devolução</th><th>Status</th><th>Ações</th></tr></thead>
+              <thead><tr><th>Escola Destino</th><th>Nº</th><th>Marca / Tipo / Modelo</th><th>S/N</th><th>Qtd</th><th>Saída</th><th>Devolução</th><th>Status</th><th>Ações</th></tr></thead>
               <tbody id="interSchoolTableBody"></tbody>
             </table>
           </div>
@@ -1031,8 +1049,7 @@
       const sid = window.appState.activeSchoolId;
       const sc = window.appState.activeSchool;
 
-      const crest = document.getElementById('topbarSchoolCrest');
-      if (crest && sc) { crest.src = sc.crest || './brasao-sp.jpg'; crest.style.display = 'block'; }
+      // Logo do programa mantida independente do brasão da escola
 
       document.getElementById('schoolSwitcher').innerHTML = schools.length
         ? schools.map(s => `<option value="${s.id}" ${sid === s.id ? 'selected' : ''}>${s.name} (CIE: ${s.cie})</option>`).join('')
@@ -1072,14 +1089,14 @@
 
       document.getElementById('interSchoolTableBody').innerHTML = window.appState.interSchoolLoans.map(l => `
         <tr>
-          <td><strong>${l.targetSchool}</strong></td><td>${l.type} ${l.model}</td><td>${l.qty}</td>
+          <td><strong>${l.targetSchool}</strong></td><td>${l.equipNum || '-'}</td><td>${l.brand ? l.brand + ' • ' : ''}${l.type} ${l.model}</td><td style="font-family:monospace;">${l.serial || '-'}</td><td>${l.qty}</td>
           <td>${l.checkoutDate}</td><td>${l.returnDate}</td>
           <td><span class="badge ${l.returned ? 'badge-ok' : 'badge-ext'}">${l.returned ? 'Devolvido' : 'Emprestado'}</span></td>
           <td style="display:flex;gap:4px;">
             <button class="btn btn-secondary btn-sm" onclick="printLoanTerm(${l.id})">Termo</button>
             ${!l.returned ? `<button class="btn btn-success btn-sm" onclick="returnInterSchool(${l.id})">Dar Entrada</button>` : ''}
           </td>
-        </tr>`).join('') || '<tr><td colspan="7" class="muted-hint">Nenhum empréstimo interescolar registrado.</td></tr>';
+        </tr>`).join('') || '<tr><td colspan="9" class="muted-hint">Nenhum empréstimo interescolar registrado.</td></tr>';
 
       const classes = window.appState.classes;
       const classOpts = classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
@@ -1159,39 +1176,100 @@
     }
 
     /* ================= AGENDAMENTO ================= */
-    function populateScheduleDropdowns() {
+    function populateScheduleDropdowns(selectedEquipIds = []) {
       const tSel = document.getElementById('schedTeacherSelect');
       const cSel = document.getElementById('schedClassSelect');
-      const eSel = document.getElementById('schedEquipSelect');
+      const eBox = document.getElementById('schedEquipCheckboxes');
       if (tSel) tSel.innerHTML = window.appState.staff.map(s => `<option value="${s.name}">${s.name} (${s.category})</option>`).join('') || `<option value="${window.appState.user?.name || 'Docente'}">${window.appState.user?.name || 'Docente'}</option>`;
       if (cSel) cSel.innerHTML = window.appState.classes.map(c => `<option value="${c.name}">${c.name}</option>`).join('') || '<option value="Geral">Geral</option>';
-      if (eSel) eSel.innerHTML = window.appState.equipments.map(e => `<option value="${e.id}">Nº ${e.num} ${e.category} ${e.brand} ${e.model || ''}</option>`).join('') || '<option value="">Cadastre equipamentos primeiro</option>';
+      if (eBox) {
+        const selSet = new Set(selectedEquipIds.map(String));
+        eBox.innerHTML = window.appState.equipments.map(e => `
+          <label style="display:flex;gap:6px;align-items:center;font-weight:400;margin-bottom:4px;">
+            <input type="checkbox" style="width:auto;" name="schedEquipChk" value="${e.id}" ${selSet.has(String(e.id)) ? 'checked' : ''} />
+            Nº ${e.num} ${e.category} ${e.brand} ${e.model || ''} ${e.serial && e.serial !== '-' ? '(SN: ' + e.serial + ')' : ''}
+          </label>`).join('') || '<span class="muted-hint">Cadastre equipamentos primeiro.</span>';
+      }
+    }
+    function cancelEditSchedule() {
+      document.getElementById('editScheduleId').value = '';
+      document.getElementById('scheduleForm').reset();
+      document.querySelectorAll('input[name="schedSlotChk"]').forEach(c => c.checked = false);
+      populateScheduleDropdowns([]);
+      document.getElementById('schedSubmitBtn').textContent = '📅 Confirmar Agendamento';
+      document.getElementById('schedCancelEditBtn').classList.add('hidden');
+    }
+    function editSchedule(id) {
+      const s = window.appState.db.schedules.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('editScheduleId').value = s.id;
+      const eqIds = Array.isArray(s.equip_ids) && s.equip_ids.length ? s.equip_ids : (s.equip_id ? [s.equip_id] : []);
+      populateScheduleDropdowns(eqIds);
+      document.getElementById('schedTeacherSelect').value = s.teacher_name;
+      document.getElementById('schedClassSelect').value = s.class_name;
+      document.getElementById('schedDateInput').value = s.date;
+      document.getElementById('schedObsInput').value = s.obs || '';
+      const slotList = String(s.slots || '').split(',').map(v => v.trim());
+      document.querySelectorAll('input[name="schedSlotChk"]').forEach(c => {
+        c.checked = slotList.some(sl => sl === c.value || String(s.slots).includes(c.value));
+      });
+      document.getElementById('schedSubmitBtn').textContent = '💾 Salvar Alterações';
+      document.getElementById('schedCancelEditBtn').classList.remove('hidden');
+      document.getElementById('scheduleForm').scrollIntoView({ behavior: 'smooth' });
     }
     function createScheduleBooking(e) {
       e.preventDefault();
-      const equipId = Number(document.getElementById('schedEquipSelect').value);
-      const eq = window.appState.db.equipments.find(x => x.id === equipId);
-      if (!eq) return alert('Selecione um equipamento válido.');
+      const editId = Number(document.getElementById('editScheduleId').value) || 0;
+      const equipIds = [...document.querySelectorAll('input[name="schedEquipChk"]:checked')].map(el => Number(el.value));
+      if (!equipIds.length) return alert('Selecione ao menos um equipamento.');
+      const selectedSlots = [...document.querySelectorAll('input[name="schedSlotChk"]:checked')].map(el => el.value);
+      if (!selectedSlots.length) return alert('Selecione ao menos uma aula (1ª a 7ª Aula).');
       const date = document.getElementById('schedDateInput').value;
-      const slots = document.getElementById('schedSlotsSelect').value;
+      const slots = selectedSlots.join(', ');
       const teacher = document.getElementById('schedTeacherSelect').value;
       const className = document.getElementById('schedClassSelect').value;
       const obs = document.getElementById('schedObsInput').value.trim();
 
-      const conflict = window.appState.db.schedules.find(s =>
-        s.school_id === window.appState.activeSchoolId &&
-        s.equip_id === equipId && s.date === date && s.slots === slots
-      );
-      if (conflict) {
-        return alert(`Conflito! Este equipamento já está agendado em ${date} (${slots}) para ${conflict.teacher_name} — Turma ${conflict.class_name}.`);
-      }
-      window.appState.db.schedules.unshift({
-        id: Date.now(), school_id: window.appState.activeSchoolId,
-        equip_id: equipId, equip_label: `Nº ${eq.num} ${eq.category} ${eq.brand}`,
-        teacher_name: teacher, class_name: className, date, slots, obs
+      const conflict = window.appState.db.schedules.find(s => {
+        if (s.school_id !== window.appState.activeSchoolId || s.id === editId || s.date !== date) return false;
+        const sEqs = Array.isArray(s.equip_ids) && s.equip_ids.length ? s.equip_ids : [s.equip_id];
+        const eqOverlap = equipIds.some(eid => sEqs.includes(eid));
+        const slotOverlap = selectedSlots.some(sl => String(s.slots || '').includes(sl));
+        return eqOverlap && slotOverlap;
       });
-      addAudit('AGENDAMENTO', eq.asset_tag, `${date} ${slots} - ${teacher} (${className})`);
-      saveDB(window.appState.db); renderScheduleTable(); e.target.reset();
+      if (conflict) {
+        return alert(`Conflito! Um ou mais equipamentos já estão agendados em ${date} (${conflict.slots}) para ${conflict.teacher_name} — Turma ${conflict.class_name}.`);
+      }
+
+      const eqLabels = equipIds.map(eid => {
+        const eq = window.appState.db.equipments.find(x => x.id === eid);
+        return eq ? `Nº ${eq.num} ${eq.category} ${eq.brand}` : `ID ${eid}`;
+      }).join(', ');
+
+      if (editId) {
+        const existing = window.appState.db.schedules.find(x => x.id === editId);
+        if (existing) {
+          existing.equip_id = equipIds[0];
+          existing.equip_ids = equipIds;
+          existing.equip_label = eqLabels;
+          existing.teacher_name = teacher;
+          existing.class_name = className;
+          existing.date = date;
+          existing.slots = slots;
+          existing.obs = obs;
+          addAudit('ALTERACAO_AGENDAMENTO', eqLabels, `${date} ${slots} - ${teacher} (${className})`);
+        }
+      } else {
+        window.appState.db.schedules.unshift({
+          id: Date.now(), school_id: window.appState.activeSchoolId,
+          equip_id: equipIds[0], equip_ids: equipIds, equip_label: eqLabels,
+          teacher_name: teacher, class_name: className, date, slots, obs
+        });
+        addAudit('AGENDAMENTO', eqLabels, `${date} ${slots} - ${teacher} (${className})`);
+      }
+      saveDB(window.appState.db);
+      cancelEditSchedule();
+      renderScheduleTable();
       return false;
     }
     function renderScheduleTable() {
@@ -1204,8 +1282,9 @@
         <tr>
           <td><strong>${s.date}</strong></td><td>${s.slots}</td><td>${s.equip_label}</td>
           <td>${s.teacher_name}</td><td>${s.class_name}</td><td>${s.obs || '-'}</td>
-          <td style="display:flex;gap:4px;">
-            ${canManage ? `<button class="btn btn-primary btn-sm" onclick="reassignSchedule(${s.id})">Remanejar</button>
+          <td style="display:flex;gap:4px;flex-wrap:wrap;">
+            ${canManage ? `<button class="btn btn-warning btn-sm" onclick="editSchedule(${s.id})">Alterar</button>
+            <button class="btn btn-primary btn-sm" onclick="reassignSchedule(${s.id})">Remanejar</button>
             <button class="btn btn-danger btn-sm" onclick="deleteSchedule(${s.id})">Cancelar</button>` : '<span class="muted-hint">Somente Gestão</span>'}
           </td>
         </tr>`).join('') || '<tr><td colspan="7" class="muted-hint">Nenhum agendamento registrado.</td></tr>';
@@ -1359,6 +1438,11 @@
           <div class="form-group" style="max-width:90px;"><label>Qtd</label><input type="number" id="ilQty" value="1" min="1" /></div>
         </div>
         <div class="form-row">
+          <div class="form-group"><label>Marca</label><input id="ilBrand" placeholder="Ex.: Positivo, Multilaser" /></div>
+          <div class="form-group"><label>SN (Número de Série)</label><input id="ilSerial" placeholder="Número de série" /></div>
+          <div class="form-group" style="max-width:130px;"><label>Nº Equipamento</label><input id="ilNum" placeholder="Ex.: 12" /></div>
+        </div>
+        <div class="form-row">
           <div class="form-group"><label>Data Retirada</label><input type="date" id="ilOut" /></div>
           <div class="form-group"><label>Data Devolução</label><input type="date" id="ilRet" /></div>
         </div>
@@ -1371,6 +1455,9 @@
         targetSchool: document.getElementById('ilTarget').value.trim(),
         type: document.getElementById('ilType').value.trim(),
         model: document.getElementById('ilModel').value.trim(),
+        brand: document.getElementById('ilBrand').value.trim(),
+        serial: document.getElementById('ilSerial').value.trim(),
+        equipNum: document.getElementById('ilNum').value.trim(),
         qty: Number(document.getElementById('ilQty').value) || 1,
         checkoutDate: document.getElementById('ilOut').value,
         returnDate: document.getElementById('ilRet').value, returned: false
@@ -1390,7 +1477,7 @@
         '<h2>Termo de Empréstimo Interescolar</h2>' +
         '<p><strong>Origem:</strong> ' + (window.appState.activeSchool?.name || '') + '</p>' +
         '<p><strong>Destino:</strong> ' + l.targetSchool + '</p>' +
-        '<p><strong>Equipamento:</strong> ' + l.qty + 'x ' + l.type + ' ' + l.model + '</p>' +
+        '<p><strong>Equipamento:</strong> ' + l.qty + 'x ' + (l.brand ? l.brand + ' ' : '') + l.type + ' ' + l.model + ' | <strong>Nº:</strong> ' + (l.equipNum || '-') + ' | <strong>S/N:</strong> ' + (l.serial || '-') + '</p>' +
         '<p><strong>Retirada:</strong> ' + l.checkoutDate + ' | <strong>Devolução:</strong> ' + l.returnDate + '</p>' +
         '<br><br><p>_______________________________________<br>Assinatura da Gestão</p>'
       );
@@ -1625,14 +1712,39 @@
     }
     function swapLoanEquipment(loanId) {
       const l = window.appState.db.loans.find(x => x.id === loanId);
+      if (!l) return;
       const oldEq = window.appState.db.equipments.find(e => e.id === l.equip_id);
-      const avail = window.appState.db.equipments.filter(e => e.school_id === window.appState.activeSchoolId && e.status === 'disponivel');
-      if (!avail.length) return alert('Não há equipamento substituto disponível.');
-      const reason = prompt(`Descreva o defeito para desvincular Nº ${oldEq?.num}:`, 'Defeito / sem bateria');
-      if (reason === null) return;
+      const avail = window.appState.db.equipments.filter(e => e.school_id === window.appState.activeSchoolId && String(e.status || '').toLowerCase() === 'disponivel' && e.id !== l.equip_id);
+      if (!avail.length) return alert('Não há equipamento substituto disponível no momento.');
+      showModal('🔄 Substituir Equipamento em Sala', `
+        <p class="muted-hint" style="margin-bottom:10px;">
+          Equipamento atual: <strong>${l.equip_label}</strong> (Aluno: ${l.student_name} • Turma: ${l.class_name})
+        </p>
+        <div class="form-group">
+          <label>Selecione o Equipamento Substituto (Disponíveis)</label>
+          <select id="swapNewEquipSelect">
+            ${avail.map(eq => `<option value="${eq.id}">Nº ${eq.num} ${eq.category} - ${eq.brand} ${eq.model || ''} | SN: ${eq.serial || '-'}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Motivo / Defeito do Equipamento Anterior</label>
+          <input id="swapReasonInput" value="Defeito / sem bateria" placeholder="Descreva o motivo da troca..." />
+        </div>
+        <button type="button" class="btn btn-warning btn-block" onclick="confirmSwapLoanEquipment(${loanId})">✅ Confirmar Substituição</button>
+      `);
+    }
+    function confirmSwapLoanEquipment(loanId) {
+      const l = window.appState.db.loans.find(x => x.id === loanId);
+      if (!l) return;
+      const oldEq = window.appState.db.equipments.find(e => e.id === l.equip_id);
+      const newEqId = Number(document.getElementById('swapNewEquipSelect').value);
+      const newEq = window.appState.db.equipments.find(e => e.id === newEqId);
+      if (!newEq) return alert('Selecione um equipamento substituto válido.');
+      const reason = document.getElementById('swapReasonInput').value.trim() || 'Substituição solicitada';
       if (oldEq) oldEq.status = 'danificado';
-      l.returned_at = new Date().toLocaleString('pt-BR'); l.incident = `Trocado: ${reason}`;
-      const newEq = avail[0]; newEq.status = 'em_uso';
+      l.returned_at = new Date().toLocaleString('pt-BR');
+      l.incident = `Trocado: ${reason}`;
+      newEq.status = 'em_uso';
       window.appState.db.loans.unshift({
         id: Date.now(), school_id: l.school_id, equip_id: newEq.id,
         equip_label: `Nº ${newEq.num} ${newEq.category} ${newEq.brand}`,
@@ -1640,7 +1752,7 @@
         slot: l.slot, incident: `Substituto de Nº ${oldEq?.num}`, returned_at: null
       });
       addAudit('TROCA_EQUIPAMENTO', oldEq?.asset_tag, `Substituído por Nº ${newEq.num}`);
-      saveDB(window.appState.db); renderAll();
+      saveDB(window.appState.db); closeModal(); renderAll();
     }
     function returnSingleLoan(id) {
       const l = window.appState.db.loans.find(x => x.id === id); if (!l) return;
@@ -1724,10 +1836,28 @@
     function openCustodyReportModal() {
       const list = window.appState.custody;
       showModal('📊 Relatório de Acompanhamento — Termo de Posse', `
-        <table class="data-table">
-          <thead><tr><th>Equipamento</th><th>S/N</th><th>Responsável</th><th>Data</th><th>Acessórios</th><th>Status</th></tr></thead>
-          <tbody>${list.map(c => `<tr><td>${c.equip_label}</td><td>${c.equip_serial || '-'}</td><td>${c.responsible}</td><td>${c.start_date}</td><td>${c.obs || '-'}</td><td>${c.status}</td></tr>`).join('') || '<tr><td colspan="6" class="muted-hint">Nenhum termo.</td></tr>'}</tbody>
-        </table>`);
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>Nº</th><th>Marca / Modelo</th><th>S/N</th><th>Responsável</th><th>Data</th><th>Observações / Acessórios</th><th>Status</th></tr></thead>
+            <tbody>${list.map(c => `<tr><td>${c.equip_num || '-'}</td><td>${c.equip_brand || ''} ${c.equip_model || ''}</td><td>${c.equip_serial || '-'}</td><td>${c.responsible}</td><td>${c.start_date}</td><td>${c.obs || '-'}</td><td>${c.status}</td></tr>`).join('') || '<tr><td colspan="7" class="muted-hint">Nenhum termo.</td></tr>'}</tbody>
+          </table>
+        </div>
+        <button class="btn btn-primary btn-block" style="margin-top:12px;" onclick="printCustodyReport()">🖨️ Imprimir Relatório de Termos</button>`);
+    }
+    function printCustodyReport() {
+      const list = window.appState.custody;
+      const sc = window.appState.activeSchool;
+      const w = window.open('', '_blank');
+      w.document.write(
+        '<div style="font-family:Segoe UI,sans-serif;padding:20px;">' +
+        '<h2>Relatório de Acompanhamento — Termo de Posse</h2>' +
+        '<p><strong>' + (sc?.name || '') + '</strong> • CIE: ' + (sc?.cie || '-') + ' • Emitido em: ' + new Date().toLocaleString('pt-BR') + '</p>' +
+        '<table border="1" cellspacing="0" cellpadding="6" width="100%" style="border-collapse:collapse;font-size:12px;">' +
+        '<tr><th>Nº</th><th>Marca / Modelo</th><th>S/N</th><th>Responsável</th><th>Data</th><th>Observações / Acessórios</th><th>Status</th></tr>' +
+        list.map(c => '<tr><td>' + (c.equip_num || '-') + '</td><td>' + (c.equip_brand || '') + ' ' + (c.equip_model || '') + '</td><td>' + (c.equip_serial || '-') + '</td><td>' + c.responsible + '</td><td>' + c.start_date + '</td><td>' + (c.obs || '-') + '</td><td>' + c.status + '</td></tr>').join('') +
+        '</table></div>'
+      );
+      w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
     }
     function closeCustody(id) {
       const c = window.appState.db.custody.find(x => x.id === id); if (!c) return;
