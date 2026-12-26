@@ -470,9 +470,14 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-secondary btn-sm" onclick="openBatchCheckoutModal()">📦 Retirada em Lote (Prof.)</button>
               <label class="btn btn-success btn-sm" style="cursor:pointer;">
-                📥 Importar CSV/XLSX
-                <input type="file" accept=".csv,.xlsx,.xls" class="hidden" onchange="importEquipmentsSpreadsheet(event)" />
+                📥 Importar (Adicionar)
+                <input type="file" accept=".csv,.xlsx,.xls" class="hidden" onchange="importEquipmentsSpreadsheet(event, false)" />
               </label>
+              <label class="btn btn-warning btn-sm" style="cursor:pointer;">
+                🔄 Substituir Lista (Nova Importação)
+                <input type="file" accept=".csv,.xlsx,.xls" class="hidden" onchange="importEquipmentsSpreadsheet(event, true)" />
+              </label>
+              <button type="button" class="btn btn-danger btn-sm" onclick="clearEquipmentsList()">🗑️ Excluir Lista</button>
             </div>
           </div>
           <div class="card-box">
@@ -560,8 +565,9 @@
           <div class="section-header">
             <h2>🏫 Controle em Sala &amp; Alocação</h2>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="sendReportSchoolEmail()">✉️ E-mail</button>
-              <button type="button" class="btn btn-success btn-sm" onclick="sendReportWhatsApp()">📲 WhatsApp</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openClassroomReportModal()">📄 Relatório de Fim de Aula</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="sendClassroomReportEmail()">✉️ E-mail</button>
+              <button type="button" class="btn btn-success btn-sm" onclick="sendClassroomReportWhatsApp()">📲 WhatsApp</button>
               <button type="button" class="btn btn-warning btn-sm" onclick="returnAllLoans()">↩️ Baixa em Lote</button>
             </div>
           </div>
@@ -1297,11 +1303,23 @@
       if (cSel) cSel.innerHTML = window.appState.classes.map(c => `<option value="${c.name}">${c.name}</option>`).join('') || '<option value="Geral">Geral</option>';
       if (eBox) {
         const selSet = new Set(selectedEquipIds.map(String));
-        eBox.innerHTML = window.appState.equipments.map(e => `
+        const mobileSchedEqs = window.appState.equipments
+          .filter(e => !isFixedAsset(e))
+          .slice()
+          .sort((a, b) => {
+            const cmpBrand = String(a.brand || '').localeCompare(String(b.brand || ''), 'pt-BR');
+            if (cmpBrand !== 0) return cmpBrand;
+            const cmpType = String(a.category || '').localeCompare(String(b.category || ''), 'pt-BR');
+            if (cmpType !== 0) return cmpType;
+            const na = parseInt(a.num, 10), nb = parseInt(b.num, 10);
+            if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+            return String(a.num || '').localeCompare(String(b.num || ''), 'pt-BR');
+          });
+        eBox.innerHTML = mobileSchedEqs.map(e => `
           <label style="display:flex;gap:6px;align-items:center;font-weight:400;margin-bottom:4px;">
             <input type="checkbox" style="width:auto;" name="schedEquipChk" value="${e.id}" ${selSet.has(String(e.id)) ? 'checked' : ''} />
-            Nº ${e.num} ${e.category} ${e.brand} ${e.model || ''} ${e.serial && e.serial !== '-' ? '(SN: ' + e.serial + ')' : ''}
-          </label>`).join('') || '<span class="muted-hint">Cadastre equipamentos primeiro.</span>';
+            Nº ${e.num} • ${e.brand || '-'} • ${e.category} ${e.model || ''} ${e.serial && e.serial !== '-' ? '(SN: ' + e.serial + ')' : ''}
+          </label>`).join('') || '<span class="muted-hint">Nenhum equipamento móvel cadastrado para agendamento.</span>';
       }
     }
     function cancelEditSchedule() {
@@ -1462,15 +1480,35 @@
       const eq = window.appState.db.equipments.find(e => e.id === id); if (!eq) return;
       eq.status = status; addAudit('STATUS_EQUIPAMENTO', eq.asset_tag, status); saveDB(window.appState.db); renderAll();
     }
-    function importEquipmentsSpreadsheet(event) {
+    function clearEquipmentsList() {
+      const sid = window.appState.activeSchoolId;
+      const total = window.appState.db.equipments.filter(e => e.school_id === sid).length;
+      if (!total) return alert('Não há equipamentos cadastrados nesta unidade escolar.');
+      if (!confirm(`Tem certeza que deseja EXCLUIR TODOS os ${total} equipamento(s) da unidade atual?\nEsta ação não pode ser desfeita.`)) return;
+      withLoading('Excluindo lista de equipamentos...', () => {
+        window.appState.db.equipments = window.appState.db.equipments.filter(e => e.school_id !== sid);
+        addAudit('EXCLUSAO_LISTA_EQUIPAMENTOS', '-', `${total} equipamento(s) excluído(s)`);
+        saveDB(window.appState.db);
+        renderAll();
+      });
+    }
+    function importEquipmentsSpreadsheet(event, replaceExisting = false) {
       const file = event.target.files?.[0];
       if (!file || typeof XLSX === 'undefined') return;
-      window.showLoading('Importando equipamentos como TEXTO...');
+      const sid = window.appState.activeSchoolId;
+      if (replaceExisting && !confirm('Substituir TODA a lista atual de equipamentos desta unidade pelos itens do novo arquivo (sem duplicar)?')) {
+        event.target.value = '';
+        return;
+      }
+      window.showLoading(replaceExisting ? 'Substituindo lista de equipamentos...' : 'Importando equipamentos como TEXTO...');
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const wb = XLSX.read(reader.result, { type: 'array', raw: false });
           const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { raw: false, defval: '' });
+          if (replaceExisting) {
+            window.appState.db.equipments = window.appState.db.equipments.filter(e => e.school_id !== sid);
+          }
           let count = 0;
           rows.forEach(r => {
             const norm = {};
@@ -2461,6 +2499,83 @@
     }
     window.printStudentCards = () => { showViewInstant('cards'); document.body.classList.add('printing-cards'); setTimeout(() => { window.print(); document.body.classList.remove('printing-cards'); }, 350); };
     window.printCleanManagementReport = () => { showViewInstant('reports'); renderManagementReport(); document.body.classList.add('printing-report'); setTimeout(() => { window.print(); document.body.classList.remove('printing-report'); }, 150); };
+    function buildClassroomReportText() {
+      const sc = window.appState.activeSchool;
+      const loans = window.appState.loans || [];
+      const active = loans.filter(l => !l.returned_at);
+      const returned = loans.filter(l => l.returned_at);
+      const lines = [
+        `RELATÓRIO DE USO EM SALA — SIGE-Tech`,
+        `Escola: ${sc?.name || '-'} (CIE: ${sc?.cie || '-'})`,
+        `Data/Hora: ${new Date().toLocaleString('pt-BR')}`,
+        `Emitido por: ${window.appState.user?.name || 'Docente'}`,
+        ``,
+        `Resumo: ${loans.length} registro(s) | Em uso: ${active.length} | Devolvidos: ${returned.length}`,
+        ``
+      ];
+      if (!loans.length) {
+        lines.push('Nenhum equipamento registrado no controle em sala.');
+      } else {
+        loans.forEach((l, i) => {
+          lines.push(`${i + 1}. ${l.equip_label} | Prof.: ${l.teacher_name || '-'} | Aluno: ${l.student_name} (${l.class_name}) | Aula: ${l.slot || '-'} | Status: ${l.returned_at ? 'Devolvido' : 'Em uso'}${l.incident ? ' | Obs.: ' + l.incident : ''}`);
+        });
+      }
+      return lines.join('\n');
+    }
+    function openClassroomReportModal() {
+      const sc = window.appState.activeSchool;
+      const loans = window.appState.loans || [];
+      showModal('📄 Relatório de Fim de Aula — Controle em Sala', `
+        <p class="muted-hint" style="margin-bottom:10px;">
+          <strong>${sc?.name || 'Unidade Escolar'}</strong> • Emitido em ${new Date().toLocaleString('pt-BR')}
+        </p>
+        <div class="table-responsive" style="max-height:300px;overflow-y:auto;margin-bottom:12px;">
+          <table class="data-table">
+            <thead><tr><th>Equipamento</th><th>Professor</th><th>Aluno / Turma</th><th>Aulas</th><th>Ocorrência</th><th>Status</th></tr></thead>
+            <tbody>
+              ${loans.map(l => `<tr>
+                <td><strong>${l.equip_label}</strong></td>
+                <td>${l.teacher_name || '-'}</td>
+                <td>${l.student_name} <small>(${l.class_name})</small></td>
+                <td>${l.slot || '-'}</td>
+                <td>${l.incident || '-'}</td>
+                <td><span class="badge ${l.returned_at ? 'badge-ok' : 'badge-use'}">${l.returned_at ? 'DEVOLVIDO' : 'EM USO'}</span></td>
+              </tr>`).join('') || '<tr><td colspan="6" class="muted-hint">Nenhum registro em sala.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="printClassroomReport()">🖨️ Imprimir / PDF</button>
+          <button type="button" class="btn btn-success" onclick="sendClassroomReportWhatsApp()">📲 Enviar WhatsApp</button>
+          <button type="button" class="btn btn-secondary" onclick="sendClassroomReportEmail()">✉️ Enviar E-mail</button>
+        </div>
+      `);
+    }
+    function printClassroomReport() {
+      const sc = window.appState.activeSchool;
+      const loans = window.appState.loans || [];
+      const w = window.open('', '_blank');
+      w.document.write(
+        '<div style="font-family:Segoe UI,sans-serif;padding:20px;">' +
+        '<h2>Relatório de Uso de Equipamentos em Sala</h2>' +
+        '<p><strong>' + (sc?.name || '') + '</strong> • CIE: ' + (sc?.cie || '-') + ' • Emitido em: ' + new Date().toLocaleString('pt-BR') + '</p>' +
+        '<table border="1" cellspacing="0" cellpadding="6" width="100%" style="border-collapse:collapse;font-size:12px;">' +
+        '<tr><th>Equipamento</th><th>Professor</th><th>Aluno / Turma</th><th>Aulas</th><th>Ocorrência</th><th>Status</th></tr>' +
+        (loans.map(l => '<tr><td>' + l.equip_label + '</td><td>' + (l.teacher_name || '-') + '</td><td>' + l.student_name + ' (' + l.class_name + ')</td><td>' + (l.slot || '-') + '</td><td>' + (l.incident || '-') + '</td><td>' + (l.returned_at ? 'DEVOLVIDO' : 'EM USO') + '</td></tr>').join('') || '<tr><td colspan="6">Nenhum registro.</td></tr>') +
+        '</table><br><br><p>_________________________________________<br>Assinatura do Docente: ' + (window.appState.user?.name || '') + '</p></div>'
+      );
+      w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
+    }
+    function sendClassroomReportWhatsApp() {
+      const text = buildClassroomReportText();
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+    }
+    function sendClassroomReportEmail() {
+      const sc = window.appState.activeSchool;
+      const subject = `Relatório de Uso em Sala - ${sc?.name || 'SIGE-Tech'} (${new Date().toLocaleDateString('pt-BR')})`;
+      const body = buildClassroomReportText();
+      window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }
     window.sendReportWhatsApp = () => {
       const sc = window.appState.activeSchool; const eqs = window.appState.equipments;
       window.open('https://wa.me/?text=' + encodeURIComponent(`Relatório SIGE-Tech - ${sc?.name || 'Escola'}\nTotal: ${eqs.length} | Em uso: ${eqs.filter(e => e.status === 'em_uso').length}`), '_blank');
