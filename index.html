@@ -320,7 +320,7 @@
           <button type="submit" class="btn btn-success btn-block" style="padding:11px;">✨ Cadastrar</button>
         </form>
         <div class="auth-hint-footer">
-          💡 <strong>Acesso Padrão:</strong> <strong>admin@sige-tech.educacao.local</strong> (ou <strong>admin</strong>) • Senha <strong>Admin@2026</strong>
+          🔒 <strong>Acesso Restrito:</strong> Utilize seu usuário ou e-mail institucional cadastrado. No primeiro acesso, a troca da senha provisória será solicitada automaticamente.
         </div>
       </div>
     </div>
@@ -787,30 +787,7 @@
               </table>
             </div>
 
-            <div style="border-top:1px solid #e2e8f0;padding-top:14px;">
-              <strong style="display:block;margin-bottom:8px;">👥 Equipe Escolar (Professores, Adm., Pedagógico e Gestão)</strong>
-              <form class="form-row" onsubmit="return createStaff(event);">
-                <div class="form-group" style="margin-bottom:0;"><input id="staffNameInput" placeholder="Nome completo" required /></div>
-                <div class="form-group" style="margin-bottom:0;max-width:190px;">
-                  <select id="staffCategoryInput">
-                    <option value="Administrativo">Administrativo</option>
-                    <option value="Diretor">Diretor</option>
-                    <option value="Docente">Docente</option>
-                    <option value="Gestão">Gestão</option>
-                    <option value="Gestão Pedagógica">Gestão Pedagógica</option>
-                    <option value="Vice">Vice</option>
-                  </select>
-                </div>
-                <div class="form-group" style="margin-bottom:0;"><input id="staffEmailInput" placeholder="E-mail (opcional)" /></div>
-                <button type="submit" class="btn btn-primary">➕ Adicionar</button>
-              </form>
-              <div class="table-responsive" style="margin-top:10px;">
-                <table class="data-table">
-                  <thead><tr><th>Nome</th><th>Perfil / Categoria</th><th>E-mail</th><th>Ações</th></tr></thead>
-                  <tbody id="adminStaffTableBody"></tbody>
-                </table>
-              </div>
-            </div>
+
           </div>
         </section>
       </main>
@@ -1276,7 +1253,8 @@
         : '<p class="muted-hint">Nenhuma unidade escolar cadastrada ainda.</p>';
 
       const staffProfiles = ['Administrativo', 'Diretor', 'Docente', 'Gestão', 'Gestão Pedagógica', 'Vice'];
-      document.getElementById('adminStaffTableBody').innerHTML = window.appState.staff.map(st => `
+      const staffTb = document.getElementById('adminStaffTableBody');
+      if (staffTb) staffTb.innerHTML = window.appState.staff.map(st => `
         <tr>
           <td><strong>${st.name}</strong></td>
           <td>
@@ -1293,10 +1271,14 @@
 
       document.getElementById('adminUsersTableBody').innerHTML = db.users.map(u => `
         <tr>
-          <td><strong>${u.name}</strong><br><small>${u.username}</small></td>
+          <td><strong>${u.name}</strong><br><small>${u.username} ${u.email && u.email !== u.username ? '• ' + u.email : ''}</small></td>
           <td><span class="badge badge-use">${u.role}</span></td>
           <td style="font-size:11px;">${(u.allowedModules || []).join(', ')}</td>
-          <td><button class="btn btn-warning btn-sm" onclick="adminResetPassword(${u.id})">Resetar Senha</button></td>
+          <td style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" onclick="openEditUserModal(${u.id})">Editar</button>
+            <button class="btn btn-warning btn-sm" onclick="adminResetPassword(${u.id})">Resetar Senha</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">Excluir</button>
+          </td>
         </tr>`).join('');
 
       renderManagementReport();
@@ -1308,7 +1290,10 @@
       const tSel = document.getElementById('schedTeacherSelect');
       const cSel = document.getElementById('schedClassSelect');
       const eBox = document.getElementById('schedEquipCheckboxes');
-      if (tSel) tSel.innerHTML = window.appState.staff.map(s => `<option value="${s.name}">${s.name} (${s.category})</option>`).join('') || `<option value="${window.appState.user?.name || 'Docente'}">${window.appState.user?.name || 'Docente'}</option>`;
+      if (tSel) {
+        const rbacUsers = window.appState.db.users.map(u => `<option value="${u.name}">${u.name} (${u.role})</option>`).join('');
+        tSel.innerHTML = rbacUsers || window.appState.staff.map(s => `<option value="${s.name}">${s.name} (${s.category})</option>`).join('') || `<option value="${window.appState.user?.name || 'Docente'}">${window.appState.user?.name || 'Docente'}</option>`;
+      }
       if (cSel) cSel.innerHTML = window.appState.classes.map(c => `<option value="${c.name}">${c.name}</option>`).join('') || '<option value="Geral">Geral</option>';
       if (eBox) {
         const selSet = new Set(selectedEquipIds.map(String));
@@ -1903,13 +1888,87 @@
       addAudit('RESET_ADMIN', '-', `Senha resetada para ${u.username}`); saveDB(window.appState.db);
       alert('Senha resetada! Troca obrigatória ativada no próximo login.');
     }
+    function openEditUserModal(userId) {
+      const u = window.appState.db.users.find(x => x.id === userId);
+      if (!u) return;
+      const roles = ['SUPER_ADMIN', 'Administrativo', 'Diretor', 'Docente', 'Gestão Pedagógica', 'Vice'];
+      const modsSet = new Set(u.allowedModules || []);
+      showModal('Editar Usuário (RBAC)', `
+        <input type="hidden" id="editUserId" value="${u.id}" />
+        <div class="form-row">
+          <div class="form-group"><label>Nome</label><input id="euName" value="${u.name || ''}" /></div>
+          <div class="form-group"><label>Login (Username)</label><input id="euLogin" value="${u.username || ''}" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>E-mail</label><input id="euEmail" value="${u.email || ''}" /></div>
+          <div class="form-group"><label>Celular</label><input id="euPhone" value="${u.phone || ''}" /></div>
+        </div>
+        <div class="form-group">
+          <label>Perfil</label>
+          <select id="euRole">
+            ${roles.map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${r}</option>`).join('')}
+          </select>
+        </div>
+        <label style="font-size:12px;font-weight:700;">Módulos Liberados:</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 14px;">
+          ${ALL_MODULES.map(m => `<label style="display:flex;gap:6px;align-items:center;font-weight:400;"><input type="checkbox" style="width:auto;" class="eu-mod" value="${m.id}" ${modsSet.has(m.id) ? 'checked' : ''} /> ${m.label}</label>`).join('')}
+        </div>
+        <button class="btn btn-primary btn-block" onclick="saveEditUser()">💾 Salvar Alterações</button>
+      `);
+    }
+    function saveEditUser() {
+      const id = Number(document.getElementById('editUserId').value);
+      const u = window.appState.db.users.find(x => x.id === id);
+      if (!u) return;
+      const name = document.getElementById('euName').value.trim();
+      const username = document.getElementById('euLogin').value.trim();
+      const email = document.getElementById('euEmail').value.trim();
+      const phone = document.getElementById('euPhone').value.trim();
+      const role = document.getElementById('euRole').value;
+      const mods = [...document.querySelectorAll('.eu-mod:checked')].map(el => el.value);
+      if (!name || !username) return alert('Nome e Login são obrigatórios.');
+      u.name = name;
+      u.username = username;
+      u.email = email;
+      u.phone = phone;
+      u.role = role;
+      u.allowedModules = mods;
+      if (window.appState.user && window.appState.user.id === u.id) {
+        window.appState.user = u;
+        localStorage.setItem(SESSION_KEY, JSON.stringify(u));
+        document.getElementById('topbarUserName').textContent = u.name;
+        document.getElementById('topbarUserRole').textContent = u.role;
+      }
+      addAudit('EDICAO_USUARIO', '-', `Usuário atualizado: ${u.username} (${u.role})`);
+      saveDB(window.appState.db);
+      closeModal();
+      renderAll();
+    }
+    function deleteUser(userId) {
+      const u = window.appState.db.users.find(x => x.id === userId);
+      if (!u) return;
+      if (window.appState.user && window.appState.user.id === u.id) {
+        return alert('Você não pode excluir o usuário que está logado no momento.');
+      }
+      if (window.appState.db.users.length <= 1) {
+        return alert('Não é possível excluir o único usuário do sistema.');
+      }
+      if (!confirm(`Tem certeza que deseja excluir o usuário "${u.name}" (${u.username})?`)) return;
+      window.appState.db.users = window.appState.db.users.filter(x => x.id !== userId);
+      addAudit('EXCLUSAO_USUARIO', '-', `Usuário excluído: ${u.username}`);
+      saveDB(window.appState.db);
+      renderAll();
+    }
 
     /* ================= CONTROLE EM SALA ================= */
     function populateLoanDropdowns() {
       const tSel = document.getElementById('loanTeacherSelect');
       const cSel = document.getElementById('loanClassSelect');
       const eSel = document.getElementById('loanEquipSelect');
-      if (tSel) tSel.innerHTML = window.appState.staff.map(s => `<option value="${s.name}">${s.name} (${s.category})</option>`).join('') || '<option value="Gestão">Gestão</option>';
+      if (tSel) {
+        const rbacUsers = window.appState.db.users.map(u => `<option value="${u.name}">${u.name} (${u.role})</option>`).join('');
+        tSel.innerHTML = rbacUsers || window.appState.staff.map(s => `<option value="${s.name}">${s.name} (${s.category})</option>`).join('') || '<option value="Gestão">Gestão</option>';
+      }
       if (cSel) cSel.innerHTML = window.appState.classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('') || '<option value="">Geral</option>';
       if (eSel) {
         const avail = window.appState.equipments.filter(e => e.status === 'disponivel' && !isFixedAsset(e));
