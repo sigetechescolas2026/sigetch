@@ -446,7 +446,7 @@
         <section id="view-classes" class="app-view hidden">
           <div class="section-header">
             <h2>🎓 Turmas &amp; Alunos</h2>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div id="classesMgmtActions" style="display:flex;gap:8px;flex-wrap:wrap;">
               <label class="btn btn-success btn-sm" style="cursor:pointer;">
                 📥 Importar Alunos (Adicionar)
                 <input type="file" accept=".csv,.xlsx,.xls" class="hidden" onchange="importStudentsSpreadsheet(event, false)" />
@@ -511,6 +511,15 @@
                 <div class="form-group"><label>Professor (da Gestão/Equipe)</label><select id="loanTeacherSelect"></select></div>
                 <div class="form-group"><label>Turma</label><select id="loanClassSelect" onchange="populateLoanStudents()"></select></div>
                 <div class="form-group"><label>Aluno (Ordem Alfabética)</label><select id="loanStudentSelect"></select></div>
+              </div>
+              <div class="form-row" style="align-items:flex-end;">
+                <div class="form-group">
+                  <label>📷 Vincular Aluno por QR Code (Leitor USB ou Câmera)</label>
+                  <input id="loanQrInput" placeholder="Aponte o leitor aqui ou digite o RA / Nome..." onkeydown="if(event.key==='Enter'){event.preventDefault();processStudentQrInput(this.value);}" />
+                </div>
+                <div style="margin-bottom:12px;">
+                  <button type="button" class="btn btn-secondary" onclick="openQrCameraModal()">📱 Ler pela Câmera</button>
+                </div>
               </div>
               <div class="form-row">
                 <div class="form-group"><label>Equipamento Disponível (Hard Lock)</label><select id="loanEquipSelect" required></select></div>
@@ -1097,6 +1106,8 @@
 
       const mgmtBox = document.getElementById('mgmtLoanControls');
       if (mgmtBox) mgmtBox.classList.toggle('hidden', !isMgmtUser());
+      const clsMgmt = document.getElementById('classesMgmtActions');
+      if (clsMgmt) clsMgmt.classList.toggle('hidden', !isMgmtUser());
 
       const eqs = window.appState.equipments;
       document.getElementById('kpiTotalEquip').textContent = eqs.length;
@@ -1156,7 +1167,7 @@
           <td><span class="badge ${l.returned_at ? 'badge-ok' : 'badge-use'}">${l.returned_at ? 'DEVOLVIDO' : 'EM USO'}</span></td>
           <td style="display:flex;gap:4px;flex-wrap:wrap;">
             ${!l.returned_at ? `
-              <button class="btn btn-warning btn-sm" onclick="swapLoanEquipment(${l.id})">Trocar</button>
+              <button class="btn btn-warning btn-sm" onclick="swapLoanEquipment(${l.id})">🔄 Trocar</button>
               ${canManage ? `<button class="btn btn-primary btn-sm" onclick="reallocateLoanTeacher(${l.id})">Realocar</button>` : ''}
               ${canManage ? `<button class="btn btn-danger btn-sm" onclick="cancelLoanAllocation(${l.id})">Cancelar</button>` : ''}
               <button class="btn btn-success btn-sm" onclick="returnSingleLoan(${l.id})">Baixa</button>
@@ -1691,11 +1702,13 @@
       const chkAll = document.getElementById('selectAllStudentsChk');
       if (chkAll) chkAll.checked = false;
       const sts = (cls?.students || []).slice().sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+      const canEditStudents = isMgmtUser();
+      if (chkAll) chkAll.disabled = !canEditStudents;
       document.getElementById('studentsTableBody').innerHTML = sts.map((s, i) => `
         <tr>
-          <td><input type="checkbox" class="st-batch-chk" data-id="${s.id}" /></td>
+          <td>${canEditStudents ? `<input type="checkbox" class="st-batch-chk" data-id="${s.id}" />` : ''}</td>
           <td>${i + 1}</td><td>${s.name}</td><td>${s.ra}</td><td>${s.email || '-'}</td><td>${s.email2 || '-'}</td>
-          <td><button class="btn btn-danger btn-sm" onclick="removeStudent(${cid}, '${s.id}')">Excluir</button></td>
+          <td>${canEditStudents ? `<button class="btn btn-danger btn-sm" onclick="removeStudent(${cid}, '${s.id}')">Excluir</button>` : '<span class="muted-hint">Restrito</span>'}</td>
         </tr>`).join('') || '<tr><td colspan="7" class="muted-hint">Nenhum aluno nesta turma.</td></tr>';
     }
     function removeStudent(cid, sid) {
@@ -1838,8 +1851,89 @@
       const sSel = document.getElementById('loanStudentSelect');
       const cid = Number(document.getElementById('loanClassSelect')?.value);
       const cls = window.appState.classes.find(c => c.id === cid);
-      const sts = (cls?.students || []).slice().sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
-      if (sSel) sSel.innerHTML = '<option value="">— Uso Coletivo —</option>' + sts.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+      const activeStudents = new Set(
+        window.appState.loans.filter(l => !l.returned_at && l.student_name && l.student_name !== '-').map(l => l.student_name)
+      );
+      const sts = (cls?.students || [])
+        .filter(s => !activeStudents.has(s.name))
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+      if (sSel) sSel.innerHTML = '<option value="">— Uso Coletivo —</option>' + sts.map(s => `<option value="${s.name}">${s.name} ${s.ra ? '(' + s.ra + ')' : ''}</option>`).join('');
+    }
+    function processStudentQrInput(raw) {
+      const val = String(raw || '').trim();
+      if (!val) return;
+      const lower = val.toLowerCase();
+      let foundClass = null;
+      let foundStudent = null;
+      for (const cls of window.appState.classes) {
+        const hit = (cls.students || []).find(s => {
+          const raClean = String(s.ra || '').split('-')[0].toLowerCase();
+          return (s.ra && lower.includes(s.ra.toLowerCase())) ||
+                 (raClean && raClean.length >= 5 && lower.includes(raClean)) ||
+                 (s.name && lower.includes(s.name.toLowerCase()));
+        });
+        if (hit) { foundClass = cls; foundStudent = hit; break; }
+      }
+      if (!foundStudent) {
+        alert('Aluno não localizado com o QR Code/RA informado: ' + val);
+        return;
+      }
+      const alreadyActive = window.appState.loans.some(l => !l.returned_at && l.student_name === foundStudent.name);
+      if (alreadyActive) {
+        alert(`Bloqueado: o aluno "${foundStudent.name}" já possui um equipamento vinculado. Faça a baixa ou troca primeiro.`);
+        document.getElementById('loanQrInput').value = '';
+        return;
+      }
+      document.getElementById('loanClassSelect').value = foundClass.id;
+      populateLoanStudents();
+      document.getElementById('loanStudentSelect').value = foundStudent.name;
+      document.getElementById('loanQrInput').value = '';
+      document.getElementById('loanEquipSelect').focus();
+    }
+    let _qrStream = null;
+    async function openQrCameraModal() {
+      showModal('📱 Leitura de QR Code pela Câmera', `
+        <p class="muted-hint" style="margin-bottom:8px;">Aponte a câmera do celular para o QR Code da carteirinha do aluno.</p>
+        <video id="qrVideoPreview" autoplay playsinline style="width:100%;max-height:300px;border-radius:10px;background:#000;"></video>
+        <div id="qrCameraStatus" class="muted-hint" style="margin-top:8px;">Iniciando câmera...</div>
+        <button type="button" class="btn btn-danger btn-block" style="margin-top:10px;" onclick="stopQrCamera();closeModal();">Fechar Câmera</button>
+      `);
+      try {
+        _qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const video = document.getElementById('qrVideoPreview');
+        if (video) video.srcObject = _qrStream;
+        const status = document.getElementById('qrCameraStatus');
+        if ('BarcodeDetector' in window) {
+          const detector = new BarcodeDetector({ formats: ['qr_code'] });
+          if (status) status.textContent = 'Câmera ativa. Lendo QR Code...';
+          const scan = async () => {
+            if (!_qrStream || !video) return;
+            try {
+              const codes = await detector.detect(video);
+              if (codes.length && codes[0].rawValue) {
+                stopQrCamera();
+                closeModal();
+                processStudentQrInput(codes[0].rawValue);
+                return;
+              }
+            } catch (_) {}
+            requestAnimationFrame(scan);
+          };
+          requestAnimationFrame(scan);
+        } else {
+          if (status) status.textContent = 'Seu navegador não suporta leitura automática de QR pela câmera. Use o leitor USB ou digite o RA no campo.';
+        }
+      } catch (err) {
+        const status = document.getElementById('qrCameraStatus');
+        if (status) status.textContent = 'Não foi possível acessar a câmera: ' + err.message;
+      }
+    }
+    function stopQrCamera() {
+      if (_qrStream) {
+        _qrStream.getTracks().forEach(t => t.stop());
+        _qrStream = null;
+      }
     }
     function submitLoan(e) {
       e.preventDefault();
