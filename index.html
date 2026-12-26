@@ -597,9 +597,20 @@
                   <button type="button" class="btn btn-secondary" onclick="openQrCameraModal()">📱 Ler pela Câmera</button>
                 </div>
               </div>
+              <div class="form-group">
+                <label>Aulas / Períodos (Selecione uma ou mais — 1ª a 7ª Aula)</label>
+                <div id="loanSlotsCheckboxes" style="display:flex;flex-wrap:wrap;gap:12px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;">
+                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="loanSlotChk" value="1ª Aula" /> 1ª Aula</label>
+                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="loanSlotChk" value="2ª Aula" /> 2ª Aula</label>
+                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="loanSlotChk" value="3ª Aula" /> 3ª Aula</label>
+                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="loanSlotChk" value="4ª Aula" /> 4ª Aula</label>
+                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="loanSlotChk" value="5ª Aula" /> 5ª Aula</label>
+                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="loanSlotChk" value="6ª Aula" /> 6ª Aula</label>
+                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="loanSlotChk" value="7ª Aula" /> 7ª Aula</label>
+                </div>
+              </div>
               <div class="form-row">
                 <div class="form-group"><label>Equipamento Disponível (Hard Lock)</label><select id="loanEquipSelect" required></select></div>
-                <div class="form-group" style="max-width:190px;"><label>Aulas / Períodos (1ª a 6ª)</label><input id="loanSlot" placeholder="Ex.: 1ª e 2ª Aula" /></div>
                 <div class="form-group"><label>Observações / Ocorrência</label><input id="loanIncident" placeholder="Pane, bateria, avaria..." /></div>
               </div>
               <button type="submit" class="btn btn-primary">⚡ Registrar Retirada / Bloquear</button>
@@ -2112,6 +2123,8 @@
       if (studentName !== '-' && window.appState.db.loans.some(l => l.school_id === window.appState.activeSchoolId && !l.returned_at && l.student_name === studentName)) {
         return alert('Bloqueado: este aluno já possui um equipamento ativo.');
       }
+      const selectedLoanSlots = [...document.querySelectorAll('input[name="loanSlotChk"]:checked')].map(el => el.value);
+      if (!selectedLoanSlots.length) return alert('Selecione ao menos uma aula (1ª a 7ª Aula).');
       const cls = window.appState.classes.find(c => c.id === Number(document.getElementById('loanClassSelect').value));
       eq.status = 'em_uso';
       window.appState.db.loans.unshift({
@@ -2119,10 +2132,12 @@
         equip_id: eq.id, equip_label: `Nº ${eq.num} ${eq.category} ${eq.brand}`,
         teacher_name: document.getElementById('loanTeacherSelect').value,
         student_name: studentName, class_name: cls?.name || 'Geral',
-        slot: document.getElementById('loanSlot').value.trim() || '1ª Aula',
+        slot: selectedLoanSlots.join(', '),
         incident: document.getElementById('loanIncident').value.trim(), returned_at: null
       });
       addAudit('EMPRÉSTIMO SALA', eq.asset_tag, `Bloqueado para ${studentName}`);
+      document.querySelectorAll('input[name="loanSlotChk"]').forEach(c => c.checked = false);
+      document.getElementById('loanIncident').value = '';
       saveDB(window.appState.db); renderAll(); return false;
     }
     function reallocateLoanTeacher(loanId) {
