@@ -283,7 +283,7 @@
         <div id="loginStep1">
           <div class="form-group">
             <label>Usuário ou E-mail</label>
-            <input type="text" id="loginUsernameInput" placeholder="admin@sige-tech.educacao.local" value="admin@sige-tech.educacao.local" required />
+            <input type="text" id="loginUsernameInput" placeholder="" value="" required />
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <button type="button" class="btn-link" onclick="forgotPasswordFlow()">Esqueci minha senha</button>
@@ -294,7 +294,7 @@
           <p class="muted-hint" style="margin-bottom:8px;">Usuário: <strong id="loginUserPreview"></strong></p>
           <div class="form-group">
             <label>Senha (mínimo 8 caracteres)</label>
-            <input type="password" id="loginPasswordInput" minlength="8" placeholder="Admin@2026" required />
+            <input type="password" id="loginPasswordInput" minlength="8" placeholder="" required />
           </div>
           <div style="display:flex;gap:8px;">
             <button type="button" class="btn btn-secondary" onclick="backLoginStep1()">← Voltar</button>
@@ -314,8 +314,8 @@
         </div>
         <form id="registerForm" class="hidden" onsubmit="return handleRegister(event);">
           <p class="muted-hint" style="margin-bottom:10px;">Informe o <strong>usuário/e-mail</strong> e a <strong>senha provisória</strong> fornecidos pelo Administrador/Gestão. Em seguida, você definirá sua nova senha definitiva.</p>
-          <div class="form-group"><label>Usuário ou E-mail Cadastrado</label><input type="text" id="regEmailInput" placeholder="Ex.: aicram ou usuario@escola.sp.gov.br" required /></div>
-          <div class="form-group"><label>Senha Provisória (fornecida pela Gestão)</label><input type="password" id="regPasswordInput" minlength="8" required /></div>
+          <div class="form-group"><label>Usuário ou E-mail Cadastrado</label><input type="text" id="regEmailInput" placeholder="" required /></div>
+          <div class="form-group"><label>Senha Provisória (fornecida pela Gestão)</label><input type="password" id="regPasswordInput" minlength="8" placeholder="" required /></div>
           <button type="submit" class="btn btn-success btn-block" style="padding:11px;">🔑 Validar Primeiro Acesso →</button>
         </form>
         <div class="auth-hint-footer">
@@ -1021,7 +1021,7 @@
       const pass = document.getElementById('loginPasswordInput').value;
       withLoading('Verificando credenciais...', () => {
         const user = window.appState.pendingUser;
-        if (!user || user.password !== pass) return showAuthFeedback('Senha inválida.', true);
+        if (!user || String(user.password || '').trim() !== String(pass || '').trim()) return showAuthFeedback('Senha inválida.', true);
         if (user.mustChangePassword) {
           document.getElementById('loginStep2').classList.add('hidden');
           document.getElementById('loginForceChange').classList.remove('hidden');
@@ -1072,7 +1072,7 @@
           return uEmail === login || uName === login || uFull === login;
         });
         if (!user) return showAuthFeedback('Usuário ou e-mail não encontrado. Solicite o cadastro à Gestão.', true);
-        if (user.password !== tempPwd) return showAuthFeedback('Senha provisória incorreta.', true);
+        if (String(user.password || '').trim() !== String(tempPwd || '').trim()) return showAuthFeedback('Senha provisória incorreta.', true);
         window.appState.pendingUser = user;
         document.getElementById('authFeedback').className = 'auth-feedback hidden';
         document.getElementById('registerForm').classList.add('hidden');
@@ -1954,7 +1954,7 @@
       `);
     }
     function saveNewUser() {
-      const pwd = document.getElementById('uPwd').value;
+      const pwd = (document.getElementById('uPwd').value || '').trim();
       if (pwd.length < 8) return alert('A senha temporária deve ter no mínimo 8 caracteres.');
       const mods = [...document.querySelectorAll('.u-mod:checked')].map(el => el.value);
       const uNameVal = document.getElementById('uName').value.trim();
@@ -1972,7 +1972,7 @@
       const u = window.appState.db.users.find(x => x.id === userId); if (!u) return;
       const temp = prompt(`Defina a senha temporária (mín 8) para ${u.name}:`, '');
       if (!temp || temp.length < 8) return alert('Mínimo 8 caracteres.');
-      u.password = temp; u.mustChangePassword = true;
+      u.password = temp.trim(); u.mustChangePassword = true;
       addAudit('RESET_ADMIN', '-', `Senha resetada para ${u.username}`); saveDB(window.appState.db);
       alert('Senha resetada! Troca obrigatória ativada no próximo login.');
     }
