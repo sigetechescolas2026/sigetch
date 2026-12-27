@@ -313,11 +313,10 @@
           <button type="button" class="btn btn-success btn-block" onclick="enterApp()">Entrar no Painel →</button>
         </div>
         <form id="registerForm" class="hidden" onsubmit="return handleRegister(event);">
-          <div class="form-group"><label>Nome Completo</label><input type="text" id="regNameInput" placeholder="Ex.: Maria Silva" required /></div>
-          <div class="form-group"><label>E-mail</label><input type="email" id="regEmailInput" placeholder="maria@escola.sp.gov.br" required /></div>
-          <div class="form-group"><label>Celular (recuperação)</label><input type="text" id="regPhoneInput" placeholder="11999999999" /></div>
-          <div class="form-group"><label>Criar Senha (mín. 8 caracteres)</label><input type="password" id="regPasswordInput" minlength="8" required /></div>
-          <button type="submit" class="btn btn-success btn-block" style="padding:11px;">✨ Cadastrar</button>
+          <p class="muted-hint" style="margin-bottom:10px;">Informe o <strong>usuário/e-mail</strong> e a <strong>senha provisória</strong> fornecidos pelo Administrador/Gestão. Em seguida, você definirá sua nova senha definitiva.</p>
+          <div class="form-group"><label>Usuário ou E-mail Cadastrado</label><input type="text" id="regEmailInput" placeholder="Ex.: aicram ou usuario@escola.sp.gov.br" required /></div>
+          <div class="form-group"><label>Senha Provisória (fornecida pela Gestão)</label><input type="password" id="regPasswordInput" minlength="8" required /></div>
+          <button type="submit" class="btn btn-success btn-block" style="padding:11px;">🔑 Validar Primeiro Acesso →</button>
         </form>
         <div class="auth-hint-footer">
           🔒 <strong>Acesso Restrito:</strong> Utilize seu usuário ou e-mail institucional cadastrado. No primeiro acesso, a troca da senha provisória será solicitada automaticamente.
@@ -923,7 +922,7 @@
 
     function isFixedAsset(eq) {
       const t = String((eq.category || '') + ' ' + (eq.model || '') + ' ' + (eq.brand || '')).toLowerCase();
-      return /estac[aã]o|recarga|gabinete|carregador.*coletivo|desktop|computador de mesa|pc de mesa|projetor|datashow|impressora|tv |televis[aã]o|roteador|switch|monitor/.test(t);
+      return /estac[aã]o|recarga|gabinete|carregador.*coletivo|desktop|computador|thinkcentre|pc de mesa|all[- ]?in[- ]?one|projetor|datashow|impressora|tv |televis[aã]o|roteador|switch|monitor/.test(t);
     }
     function syncActiveSlice() {
       const db = window.appState.db;
@@ -1062,14 +1061,23 @@
     }
     function handleRegister(event) {
       event.preventDefault();
-      const name = document.getElementById('regNameInput').value.trim();
-      const email = document.getElementById('regEmailInput').value.trim().toLowerCase();
-      const phone = document.getElementById('regPhoneInput').value.trim();
-      const password = document.getElementById('regPasswordInput').value;
-      withLoading('Realizando cadastro...', () => {
-        if (window.appState.db.users.some(u => u.email.toLowerCase() === email)) return showAuthFeedback('Este e-mail já está cadastrado.', true);
-        window.appState.db.users.push({ id: Date.now(), username: email, email, phone, password, name, role: 'Docente', mustChangePassword: false, allowedModules: ['dashboard', 'schedule', 'loans', 'cards'] });
-        saveDB(window.appState.db); showAuthFeedback('Cadastro realizado! Faça login.', false); switchAuthTab('login');
+      window.appState.db = loadDB();
+      const login = (document.getElementById('regEmailInput').value || '').trim().toLowerCase();
+      const tempPwd = document.getElementById('regPasswordInput').value;
+      withLoading('Validando primeiro acesso...', () => {
+        const user = (window.appState.db.users || []).find(u => {
+          const uEmail = String(u.email || '').trim().toLowerCase();
+          const uName = String(u.username || '').trim().toLowerCase();
+          const uFull = String(u.name || '').trim().toLowerCase();
+          return uEmail === login || uName === login || uFull === login;
+        });
+        if (!user) return showAuthFeedback('Usuário ou e-mail não encontrado. Solicite o cadastro à Gestão.', true);
+        if (user.password !== tempPwd) return showAuthFeedback('Senha provisória incorreta.', true);
+        window.appState.pendingUser = user;
+        document.getElementById('authFeedback').className = 'auth-feedback hidden';
+        document.getElementById('registerForm').classList.add('hidden');
+        document.getElementById('loginForceChange').classList.remove('hidden');
+        setAuthDot(2);
       });
       return false;
     }
@@ -1325,7 +1333,7 @@
       const cSel = document.getElementById('schedClassSelect');
       const eBox = document.getElementById('schedEquipCheckboxes');
       if (tSel) {
-        const rbacUsers = window.appState.db.users.map(u => `<option value="${u.name}">${u.name} (${u.role})</option>`).join('');
+        const rbacUsers = window.appState.db.users.map(u => `<option value="${u.name}">${u.name}</option>`).join('');
         tSel.innerHTML = rbacUsers || window.appState.staff.map(s => `<option value="${s.name}">${s.name} (${s.category})</option>`).join('') || `<option value="${window.appState.user?.name || 'Docente'}">${window.appState.user?.name || 'Docente'}</option>`;
       }
       if (cSel) cSel.innerHTML = window.appState.classes.map(c => `<option value="${c.name}">${c.name}</option>`).join('') || '<option value="Geral">Geral</option>';
@@ -1577,16 +1585,27 @@
       });
     }
     function openBatchCheckoutModal() {
-      const avail = window.appState.equipments.filter(e => e.status === 'disponivel');
-      const teachers = window.appState.staff;
+      const avail = window.appState.equipments
+        .filter(e => e.status === 'disponivel' && !isFixedAsset(e))
+        .slice()
+        .sort((a, b) => {
+          const cmpBrand = String(a.brand || '').localeCompare(String(b.brand || ''), 'pt-BR');
+          if (cmpBrand !== 0) return cmpBrand;
+          const cmpType = String(a.category || '').localeCompare(String(b.category || ''), 'pt-BR');
+          if (cmpType !== 0) return cmpType;
+          const cmpSn = String(a.serial || '').localeCompare(String(b.serial || ''), 'pt-BR');
+          if (cmpSn !== 0) return cmpSn;
+          return (parseInt(a.num, 10) || 0) - (parseInt(b.num, 10) || 0);
+        });
+      const users = (window.appState.db.users || []).slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR'));
       showModal('Retirada / Alocação em Lote (Docente)', `
-        <div class="form-group"><label>Docente Responsável</label><select id="bcTeacher">${teachers.map(t => `<option value="${t.name}">${t.name} (${t.category})</option>`).join('') || '<option value="Gestão">Gestão</option>'}</select></div>
+        <div class="form-group"><label>Docente Responsável</label><select id="bcTeacher">${users.map(u => `<option value="${u.name}">${u.name}</option>`).join('') || '<option value="Gestão">Gestão</option>'}</select></div>
         <div class="form-group"><label>Aulas / Período</label><input id="bcSlot" value="1ª e 2ª Aula" /></div>
         <div style="max-height:220px;overflow-y:auto;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:12px;">
           ${avail.map(eq => `<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-bottom:6px;">
             <input type="checkbox" style="width:auto;" class="bc-eq" value="${eq.id}" />
             Nº ${eq.num} ${eq.category} ${eq.brand} ${eq.model || ''} | SN: ${eq.serial} | IMEI: ${eq.imei || '-'}
-          </label>`).join('') || '<p class="muted-hint">Nenhum equipamento disponível.</p>'}
+          </label>`).join('') || '<p class="muted-hint">Nenhum equipamento portátil disponível.</p>'}
         </div>
         <button class="btn btn-success btn-block" onclick="confirmBatchCheckout()">Confirmar Alocação em Lote</button>
       `);
@@ -2034,14 +2053,35 @@
       const tSel = document.getElementById('loanTeacherSelect');
       const cSel = document.getElementById('loanClassSelect');
       const eSel = document.getElementById('loanEquipSelect');
+      const currentName = window.appState.user?.name || '';
       if (tSel) {
-        const rbacUsers = window.appState.db.users.map(u => `<option value="${u.name}">${u.name} (${u.role})</option>`).join('');
-        tSel.innerHTML = rbacUsers || window.appState.staff.map(s => `<option value="${s.name}">${s.name} (${s.category})</option>`).join('') || '<option value="Gestão">Gestão</option>';
+        const users = (window.appState.db.users || []).slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR'));
+        const rbacUsers = users.map(u => `<option value="${u.name}" ${u.name === currentName ? 'selected' : ''}>${u.name}</option>`).join('');
+        tSel.innerHTML = rbacUsers || `<option value="${currentName || 'Gestão'}">${currentName || 'Gestão'}</option>`;
       }
       if (cSel) cSel.innerHTML = window.appState.classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('') || '<option value="">Geral</option>';
       if (eSel) {
-        const avail = window.appState.equipments.filter(e => e.status === 'disponivel' && !isFixedAsset(e));
-        eSel.innerHTML = avail.map(e => `<option value="${e.id}">Nº ${e.num} ${e.category} - ${e.brand} ${e.model || ''}</option>`).join('')
+        const selectedTeacher = (tSel && tSel.value) ? tSel.value : currentName;
+        // Equipamentos agendados para o docente selecionado (qualquer data/aula ativa)
+        const schedEquipIds = new Set();
+        (window.appState.schedules || []).forEach(s => {
+          if (String(s.teacher_name || '').trim().toLowerCase() === String(selectedTeacher || '').trim().toLowerCase()) {
+            const ids = Array.isArray(s.equip_ids) && s.equip_ids.length ? s.equip_ids : (s.equip_id ? [s.equip_id] : []);
+            ids.forEach(id => schedEquipIds.add(Number(id)));
+          }
+        });
+        const avail = window.appState.equipments
+          .filter(e => !isFixedAsset(e) && (e.status === 'disponivel' || schedEquipIds.has(Number(e.id))))
+          .slice()
+          .sort((a, b) => {
+            const aSched = schedEquipIds.has(Number(a.id)) ? 0 : 1;
+            const bSched = schedEquipIds.has(Number(b.id)) ? 0 : 1;
+            if (aSched !== bSched) return aSched - bSched;
+            const cmpBrand = String(a.brand || '').localeCompare(String(b.brand || ''), 'pt-BR');
+            if (cmpBrand !== 0) return cmpBrand;
+            return (parseInt(a.num, 10) || 0) - (parseInt(b.num, 10) || 0);
+          });
+        eSel.innerHTML = avail.map(e => `<option value="${e.id}">${schedEquipIds.has(Number(e.id)) ? '📅 [Agendado] ' : ''}Nº ${e.num} ${e.category} - ${e.brand} ${e.model || ''}</option>`).join('')
           || '<option value="">Nenhum disponível (Hard Lock ativo)</option>';
       }
       populateLoanStudents();
