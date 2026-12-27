@@ -999,8 +999,15 @@
       setAuthDot(1);
     }
     function goLoginStep2() {
-      const login = document.getElementById('loginUsernameInput').value.trim().toLowerCase();
-      const user = window.appState.db.users.find(u => u.email.toLowerCase() === login || u.username.toLowerCase() === login);
+      window.appState.db = loadDB();
+      const login = (document.getElementById('loginUsernameInput').value || '').trim().toLowerCase();
+      if (!login) return showAuthFeedback('Informe o usuário ou e-mail.', true);
+      const user = (window.appState.db.users || []).find(u => {
+        const uEmail = String(u.email || '').trim().toLowerCase();
+        const uName = String(u.username || '').trim().toLowerCase();
+        const uFull = String(u.name || '').trim().toLowerCase();
+        return uEmail === login || uName === login || uFull === login;
+      });
       if (!user) return showAuthFeedback('Usuário ou e-mail não encontrado.', true);
       window.appState.pendingUser = user;
       document.getElementById('loginUserPreview').textContent = `${user.name} (${user.role})`;
@@ -1117,7 +1124,17 @@
     function renderMgmtInventoryView() {
       const container = document.getElementById('mgmtInventoryContainer');
       if (!container) return;
-      const eqs = window.appState.equipments;
+      const eqs = window.appState.equipments.slice().sort((a, b) => {
+        const cmpBrand = String(a.brand || '').localeCompare(String(b.brand || ''), 'pt-BR');
+        if (cmpBrand !== 0) return cmpBrand;
+        const cmpType = String(a.category || '').localeCompare(String(b.category || ''), 'pt-BR');
+        if (cmpType !== 0) return cmpType;
+        const cmpSn = String(a.serial || '').localeCompare(String(b.serial || ''), 'pt-BR');
+        if (cmpSn !== 0) return cmpSn;
+        const cmpNum = (parseInt(a.num, 10) || 0) - (parseInt(b.num, 10) || 0);
+        if (cmpNum !== 0) return cmpNum;
+        return String(a.asset_tag || '').localeCompare(String(b.asset_tag || ''), 'pt-BR');
+      });
       const counts = {
         total: eqs.length,
         disponivel: eqs.filter(e => e.status === 'disponivel').length,
@@ -1921,9 +1938,12 @@
       const pwd = document.getElementById('uPwd').value;
       if (pwd.length < 8) return alert('A senha temporária deve ter no mínimo 8 caracteres.');
       const mods = [...document.querySelectorAll('.u-mod:checked')].map(el => el.value);
+      const uNameVal = document.getElementById('uName').value.trim();
+      const uLoginVal = document.getElementById('uLogin').value.trim();
+      const uEmailVal = document.getElementById('uEmail').value.trim();
       window.appState.db.users.push({
-        id: Date.now(), name: document.getElementById('uName').value.trim(),
-        username: document.getElementById('uLogin').value.trim(), email: document.getElementById('uEmail').value.trim(),
+        id: Date.now(), name: uNameVal || uLoginVal || uEmailVal,
+        username: (uLoginVal || uEmailVal).toLowerCase(), email: (uEmailVal || uLoginVal).toLowerCase(),
         phone: document.getElementById('uPhone').value.trim(), role: document.getElementById('uRole').value,
         password: pwd, mustChangePassword: true, allowedModules: mods
       });
