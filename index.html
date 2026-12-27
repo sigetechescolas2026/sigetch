@@ -350,7 +350,7 @@
 
     <div class="main-layout">
       <aside class="sidebar no-print">
-        <input type="search" class="sidebar-search" placeholder="🔍 Buscar módulo..." oninput="filterSidebar(this.value)" />
+        <input type="search" class="sidebar-search" placeholder="" oninput="filterSidebar(this.value)" />
         <nav class="sidebar-nav" id="sidebarNavList">
           <button type="button" class="nav-item active" data-view="dashboard" onclick="navigateTo('dashboard')">🏠 Painel Geral</button>
           <button type="button" class="nav-item" data-view="schedule" onclick="navigateTo('schedule')">📅 Agendamento</button>
@@ -390,18 +390,18 @@
             <div class="kpi-card"><span class="kpi-dot" style="background:#dc2626;"></span><span class="kpi-label">Danif. / Manut.</span><div id="kpiMaintEquip" class="kpi-value" style="color:#dc2626;">0</div></div>
             <div class="kpi-card"><span class="kpi-dot" style="background:#64748b;"></span><span class="kpi-label">Extraviados</span><div id="kpiLostEquip" class="kpi-value" style="color:#475569;">0</div></div>
           </div>
-          <div class="modules-grid-12">
-            <div class="module-tile" onclick="navigateTo('schedule')"><span class="m-icon">📅</span><strong>Agendamento</strong><small>Datas &amp; Aulas</small></div>
-            <div class="module-tile" onclick="navigateTo('loans')"><span class="m-icon">🏫</span><strong>Controle em Sala</strong><small>Bloqueio rígido</small></div>
-            <div class="module-tile" onclick="navigateTo('custody')"><span class="m-icon">📋</span><strong>Termo de Posse</strong><small>Termo &amp; Impressão</small></div>
-            <div class="module-tile" onclick="navigateTo('interschool')"><span class="m-icon">🏫</span><strong>Interescolar</strong><small>Outras Escolas</small></div>
-            <div class="module-tile" onclick="navigateTo('inventory')"><span class="m-icon">💻</span><strong>Equipamentos</strong><small>Lote e CSV/XLS</small></div>
-            <div class="module-tile" onclick="navigateTo('mgmt-inventory')"><span class="m-icon">📊</span><strong>Inventário (Gestão)</strong><small>Parque &amp; Status</small></div>
-            <div class="module-tile" onclick="navigateTo('classes')"><span class="m-icon">🎓</span><strong>Turmas &amp; Alunos</strong><small>Listas e CSV/XLS</small></div>
-            <div class="module-tile" onclick="navigateTo('cards')"><span class="m-icon">🪪</span><strong>Carteirinhas</strong><small>CR80 com QR Code</small></div>
-            <div class="module-tile" onclick="navigateTo('reports')"><span class="m-icon">📑</span><strong>Relatórios &amp; PDF</strong><small>Filtros &amp; Backup</small></div>
-            <div class="module-tile" onclick="navigateTo('audit')"><span class="m-icon">🛡️</span><strong>Auditoria</strong><small>Histórico</small></div>
-            <div class="module-tile" onclick="navigateTo('admin')"><span class="m-icon">⚙️</span><strong>Administração</strong><small>Escolas, Equipe &amp; RBAC</small></div>
+          <div class="modules-grid-12" id="dashboardModulesGrid">
+            <div class="module-tile" data-module="schedule" onclick="navigateTo('schedule')"><span class="m-icon">📅</span><strong>Agendamento</strong><small>Datas &amp; Aulas</small></div>
+            <div class="module-tile" data-module="loans" onclick="navigateTo('loans')"><span class="m-icon">🏫</span><strong>Controle em Sala</strong><small>Bloqueio rígido</small></div>
+            <div class="module-tile" data-module="custody" onclick="navigateTo('custody')"><span class="m-icon">📋</span><strong>Termo de Posse</strong><small>Termo &amp; Impressão</small></div>
+            <div class="module-tile" data-module="interschool" onclick="navigateTo('interschool')"><span class="m-icon">🏫</span><strong>Interescolar</strong><small>Outras Escolas</small></div>
+            <div class="module-tile" data-module="inventory" onclick="navigateTo('inventory')"><span class="m-icon">💻</span><strong>Equipamentos</strong><small>Lote e CSV/XLS</small></div>
+            <div class="module-tile" data-module="mgmt-inventory" onclick="navigateTo('mgmt-inventory')"><span class="m-icon">📊</span><strong>Inventário (Gestão)</strong><small>Parque &amp; Status</small></div>
+            <div class="module-tile" data-module="classes" onclick="navigateTo('classes')"><span class="m-icon">🎓</span><strong>Turmas &amp; Alunos</strong><small>Listas e CSV/XLS</small></div>
+            <div class="module-tile" data-module="cards" onclick="navigateTo('cards')"><span class="m-icon">🪪</span><strong>Carteirinhas</strong><small>CR80 com QR Code</small></div>
+            <div class="module-tile" data-module="reports" onclick="navigateTo('reports')"><span class="m-icon">📑</span><strong>Relatórios &amp; PDF</strong><small>Filtros &amp; Backup</small></div>
+            <div class="module-tile" data-module="audit" onclick="navigateTo('audit')"><span class="m-icon">🛡️</span><strong>Auditoria</strong><small>Histórico</small></div>
+            <div class="module-tile" data-module="admin" onclick="navigateTo('admin')"><span class="m-icon">⚙️</span><strong>Administração</strong><small>Escolas, Equipe &amp; RBAC</small></div>
           </div>
         </section>
 
@@ -439,7 +439,7 @@
                   <label>Equipamentos (Marque para vincular ou desmarque para desvincular)</label>
                   <div id="schedEquipCheckboxes" style="max-height:140px;overflow-y:auto;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;background:#f8fafc;"></div>
                 </div>
-                <div class="form-group"><label>Observações / Atividade</label><input id="schedObsInput" placeholder="Ex.: Pesquisa no Laboratório / Prova digital" /></div>
+                <div class="form-group"><label>Observações / Atividade</label><input id="schedObsInput" placeholder="" /></div>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="submit" id="schedSubmitBtn" class="btn btn-success">📅 Confirmar Agendamento</button>
@@ -482,18 +482,18 @@
           <div class="card-box">
             <form onsubmit="return createEquipment(event);">
               <div class="form-row">
-                <div class="form-group" style="max-width:90px;"><label>Nº</label><input id="eqNum" placeholder="01" /></div>
-                <div class="form-group"><label>Equipamento (Tipo)</label><input id="eqCategory" placeholder="Ex.: Tablet / Notebook" required /></div>
-                <div class="form-group"><label>Marca</label><input id="eqBrand" placeholder="Ex.: Samsung" /></div>
-                <div class="form-group"><label>Modelo</label><input id="eqModel" placeholder="Ex.: Tab A9" /></div>
-                <div class="form-group"><label>N° Série (Texto)</label><input id="eqSerial" placeholder="Ex.: SN123456" /></div>
+                <div class="form-group" style="max-width:90px;"><label>Nº</label><input id="eqNum" placeholder="" /></div>
+                <div class="form-group"><label>Equipamento (Tipo)</label><input id="eqCategory" placeholder="" required /></div>
+                <div class="form-group"><label>Marca</label><input id="eqBrand" placeholder="" /></div>
+                <div class="form-group"><label>Modelo</label><input id="eqModel" placeholder="" /></div>
+                <div class="form-group"><label>N° Série (Texto)</label><input id="eqSerial" placeholder="" /></div>
               </div>
               <div class="form-row">
-                <div class="form-group"><label>IMEI (Texto 15+ dígitos)</label><input id="eqImei" placeholder="Ex.: 350000000000000" /></div>
-                <div class="form-group"><label>ICCID (Texto 15+ dígitos)</label><input id="eqIccid" placeholder="Ex.: 8955000000000000000" /></div>
-                <div class="form-group"><label>Linha</label><input id="eqLine" placeholder="Ex.: 11900000000" /></div>
-                <div class="form-group"><label>Patrimônio (Texto)</label><input id="eqAsset" placeholder="Ex.: PAT-001" /></div>
-                <div class="form-group"><label>Departamento</label><input id="eqDept" placeholder="Ex.: Sala do Futuro" /></div>
+                <div class="form-group"><label>IMEI (Texto 15+ dígitos)</label><input id="eqImei" placeholder="" /></div>
+                <div class="form-group"><label>ICCID (Texto 15+ dígitos)</label><input id="eqIccid" placeholder="" /></div>
+                <div class="form-group"><label>Linha</label><input id="eqLine" placeholder="" /></div>
+                <div class="form-group"><label>Patrimônio (Texto)</label><input id="eqAsset" placeholder="" /></div>
+                <div class="form-group"><label>Departamento</label><input id="eqDept" placeholder="" /></div>
               </div>
               <button type="submit" class="btn btn-primary">➕ Adicionar Equipamento</button>
             </form>
@@ -534,17 +534,17 @@
           </div>
           <div class="card-box">
             <form class="form-row" onsubmit="return createClass(event);" style="align-items:flex-end;">
-              <div class="form-group" style="margin-bottom:0;"><label>Nova Turma</label><input id="newClassNameInput" placeholder="Ex.: 1ª Série A - Manhã" required /></div>
+              <div class="form-group" style="margin-bottom:0;"><label>Nova Turma</label><input id="newClassNameInput" placeholder="" required /></div>
               <button type="submit" class="btn btn-primary">➕ Criar Turma</button>
             </form>
           </div>
           <div class="card-box">
             <div class="form-group"><label>Turma Selecionada</label><select id="studentsClassSelect" onchange="renderStudentsTable()"></select></div>
             <form class="form-row" onsubmit="return createStudent(event);">
-              <div class="form-group" style="margin-bottom:0;"><input id="newStudentNameInput" placeholder="Nome completo do aluno" required /></div>
-              <div class="form-group" style="margin-bottom:0;max-width:170px;"><input id="newStudentRaInput" placeholder="RA com dígito/UF" required /></div>
-              <div class="form-group" style="margin-bottom:0;"><input id="newStudentEmailInput" placeholder="E-mail Google / SEDUC" /></div>
-              <div class="form-group" style="margin-bottom:0;"><input id="newStudentEmail2Input" placeholder="E-mail Microsoft (2º e-mail)" /></div>
+              <div class="form-group" style="margin-bottom:0;"><input id="newStudentNameInput" placeholder="" required /></div>
+              <div class="form-group" style="margin-bottom:0;max-width:170px;"><input id="newStudentRaInput" placeholder="" required /></div>
+              <div class="form-group" style="margin-bottom:0;"><input id="newStudentEmailInput" placeholder="" /></div>
+              <div class="form-group" style="margin-bottom:0;"><input id="newStudentEmail2Input" placeholder="" /></div>
               <button type="submit" class="btn btn-success">➕ Adicionar Aluno</button>
             </form>
           </div>
@@ -590,7 +590,7 @@
               <div class="form-row" style="align-items:flex-end;">
                 <div class="form-group">
                   <label>📷 Vincular Aluno por QR Code (Leitor USB ou Câmera)</label>
-                  <input id="loanQrInput" placeholder="Aponte o leitor aqui ou digite o RA / Nome..." onkeydown="if(event.key==='Enter'){event.preventDefault();processStudentQrInput(this.value);}" />
+                  <input id="loanQrInput" placeholder="" onkeydown="if(event.key==='Enter'){event.preventDefault();processStudentQrInput(this.value);}" />
                 </div>
                 <div style="margin-bottom:12px;">
                   <button type="button" class="btn btn-secondary" onclick="openQrCameraModal()">📱 Ler pela Câmera</button>
@@ -610,7 +610,7 @@
               </div>
               <div class="form-row">
                 <div class="form-group"><label>Equipamento Disponível (Hard Lock)</label><select id="loanEquipSelect" required></select></div>
-                <div class="form-group"><label>Observações / Ocorrência</label><input id="loanIncident" placeholder="Pane, bateria, avaria..." /></div>
+                <div class="form-group"><label>Observações / Ocorrência</label><input id="loanIncident" placeholder="" /></div>
               </div>
               <button type="submit" class="btn btn-primary">⚡ Registrar Retirada / Bloquear</button>
             </form>
@@ -634,12 +634,12 @@
             <form onsubmit="return createCustody(event);">
               <div class="form-row">
                 <div class="form-group"><label>Equipamento Disponível</label><select id="custodyEquipSelect" required></select></div>
-                <div class="form-group"><label>Responsável</label><input id="custodyRespInput" placeholder="Nome do servidor ou aluno" required /></div>
+                <div class="form-group"><label>Responsável</label><input id="custodyRespInput" placeholder="" required /></div>
                 <div class="form-group" style="max-width:170px;"><label>Data</label><input type="date" id="custodyDateInput" required /></div>
               </div>
               <div class="form-group">
                 <label>Observações / Acessórios (ex.: fonte, carregador, capa, mouse)</label>
-                <input id="custodyObsInput" placeholder="Ex.: Acompanha fonte original 65W e capa protetora" />
+                <input id="custodyObsInput" placeholder="" />
               </div>
               <button type="submit" class="btn btn-primary">📄 Emitir Termo</button>
             </form>
@@ -756,16 +756,16 @@
             <strong style="display:block;margin-bottom:10px;">🏫 Cadastrar Nova Unidade Escolar</strong>
             <form onsubmit="return createSchool(event);">
               <div class="form-row">
-                <div class="form-group"><label>Nome da Escola</label><input id="adminSchoolNameInput" placeholder="Ex.: E.E. Nome da Escola" required /></div>
-                <div class="form-group" style="max-width:140px;"><label>CIE</label><input id="adminSchoolCieInput" placeholder="000000" required /></div>
-                <div class="form-group"><label>Endereço</label><input id="adminSchoolAddressInput" placeholder="Rua / Av., Nº" /></div>
-                <div class="form-group" style="max-width:160px;"><label>Bairro</label><input id="adminSchoolDistrictInput" placeholder="Ex.: Centro" /></div>
-                <div class="form-group" style="max-width:120px;"><label>CEP</label><input id="adminSchoolCepInput" placeholder="00000-000" /></div>
+                <div class="form-group"><label>Nome da Escola</label><input id="adminSchoolNameInput" placeholder="" required /></div>
+                <div class="form-group" style="max-width:140px;"><label>CIE</label><input id="adminSchoolCieInput" placeholder="" required /></div>
+                <div class="form-group"><label>Endereço</label><input id="adminSchoolAddressInput" placeholder="" /></div>
+                <div class="form-group" style="max-width:160px;"><label>Bairro</label><input id="adminSchoolDistrictInput" placeholder="" /></div>
+                <div class="form-group" style="max-width:120px;"><label>CEP</label><input id="adminSchoolCepInput" placeholder="" /></div>
               </div>
               <div class="form-row">
-                <div class="form-group"><label>Município / UF</label><input id="adminSchoolCityInput" placeholder="Ex.: Taboão da Serra / SP" /></div>
-                <div class="form-group" style="max-width:95px;"><label>Ano</label><input type="number" id="adminSchoolYearInput" placeholder="2026" value="2026" /></div>
-                <div class="form-group"><label>Responsável da Escola</label><input id="adminSchoolRespInput" placeholder="Nome completo" /></div>
+                <div class="form-group"><label>Município / UF</label><input id="adminSchoolCityInput" placeholder="" /></div>
+                <div class="form-group" style="max-width:95px;"><label>Ano</label><input type="number" id="adminSchoolYearInput" placeholder="" value="2026" /></div>
+                <div class="form-group"><label>Responsável da Escola</label><input id="adminSchoolRespInput" placeholder="" /></div>
                 <div class="form-group">
                   <label>Cargo (Ordem Alfabética)</label>
                   <select id="adminSchoolRespRoleInput">
@@ -1044,6 +1044,8 @@
       return false;
     }
     function finishStep3(user) {
+      const fb = document.getElementById('authFeedback');
+      if (fb) fb.className = 'auth-feedback hidden';
       window.appState.user = user; localStorage.setItem(SESSION_KEY, JSON.stringify(user));
       setAuthDot(3);
       document.getElementById('loginStep2').classList.add('hidden');
@@ -1097,6 +1099,9 @@
         document.getElementById('topbarUserRole').textContent = window.appState.user.role;
       }
       renderAll();
+      const allowed = window.appState.user?.allowedModules || ALL_MODULES.map(m => m.id);
+      const targetView = allowed.includes('dashboard') ? 'dashboard' : (allowed[0] || 'dashboard');
+      showViewInstant(targetView);
     }
 
     /* ================= NAVEGAÇÃO & RENDER ================= */
@@ -1109,6 +1114,10 @@
       });
     }
     function showViewInstant(view) {
+      const allowed = window.appState.user?.allowedModules || ALL_MODULES.map(m => m.id);
+      if (view === 'admin' && !allowed.includes('admin') && !isMgmtUser()) {
+        view = allowed.includes('dashboard') ? 'dashboard' : (allowed[0] || 'schedule');
+      }
       document.querySelectorAll('.app-view').forEach(s => s.classList.toggle('hidden', s.id !== 'view-' + view));
       document.querySelectorAll('.sidebar-nav .nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view));
       if (view === 'cards') window.renderCardsView();
@@ -1191,6 +1200,9 @@
       const allowed = window.appState.user?.allowedModules || ALL_MODULES.map(m => m.id);
       document.querySelectorAll('#sidebarNavList .nav-item').forEach(btn => {
         btn.style.display = allowed.includes(btn.dataset.view) ? 'flex' : 'none';
+      });
+      document.querySelectorAll('#dashboardModulesGrid .module-tile').forEach(tile => {
+        tile.style.display = allowed.includes(tile.dataset.module) ? 'block' : 'none';
       });
 
       const mgmtBox = document.getElementById('mgmtLoanControls');
@@ -1698,15 +1710,15 @@
       showModal(isEdit ? 'Editar Empréstimo Interescolar' : 'Novo Empréstimo Interescolar', `
         <input type="hidden" id="ilEditId" value="${v.id}" />
         <div class="form-row">
-          <div class="form-group"><label>Escola Destino</label><input id="ilTarget" value="${v.target}" placeholder="EE Nome da Escola" /></div>
+          <div class="form-group"><label>Escola Destino</label><input id="ilTarget" value="${v.target}" placeholder="" /></div>
           <div class="form-group"><label>Tipo</label><input id="ilType" value="${v.type}" /></div>
           <div class="form-group"><label>Modelo</label><input id="ilModel" value="${v.model}" /></div>
           <div class="form-group" style="max-width:90px;"><label>Qtd</label><input type="number" id="ilQty" value="${v.qty}" min="1" /></div>
         </div>
         <div class="form-row">
-          <div class="form-group"><label>Marca</label><input id="ilBrand" value="${v.brand}" placeholder="Ex.: Positivo, Multilaser" /></div>
-          <div class="form-group"><label>S/N (Número de Série)</label><input id="ilSerial" value="${v.serial}" placeholder="Número de série" /></div>
-          <div class="form-group" style="max-width:130px;"><label>Nº Equipamento</label><input id="ilNum" value="${v.equipNum}" placeholder="Ex.: 12" /></div>
+          <div class="form-group"><label>Marca</label><input id="ilBrand" value="${v.brand}" placeholder="" /></div>
+          <div class="form-group"><label>S/N (Número de Série)</label><input id="ilSerial" value="${v.serial}" placeholder="" /></div>
+          <div class="form-group" style="max-width:130px;"><label>Nº Equipamento</label><input id="ilNum" value="${v.equipNum}" placeholder="" /></div>
         </div>
         <div class="form-row">
           <div class="form-group"><label>Saída (Data Retirada)</label><input type="date" id="ilOut" value="${v.out}" /></div>
@@ -1944,7 +1956,7 @@
         <div class="form-row"><div class="form-group"><label>E-mail</label><input id="uEmail" /></div><div class="form-group"><label>Celular</label><input id="uPhone" /></div></div>
         <div class="form-row">
           <div class="form-group"><label>Perfil</label><select id="uRole"><option>Administrativo</option><option>Diretor</option><option>Docente</option><option>Gestão Pedagógica</option><option>Vice</option></select></div>
-          <div class="form-group"><label>Senha Temporária (mín 8)</label><input id="uPwd" placeholder="Ex.: Sedu@2026" /></div>
+          <div class="form-group"><label>Senha Temporária (mín 8)</label><input id="uPwd" placeholder="" /></div>
         </div>
         <label style="font-size:12px;font-weight:700;">Módulos Liberados:</label>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 14px;">
@@ -2234,7 +2246,7 @@
         </div>
         <div class="form-group">
           <label>Motivo / Defeito do Equipamento Anterior</label>
-          <input id="swapReasonInput" value="Defeito / sem bateria" placeholder="Descreva o motivo da troca..." />
+          <input id="swapReasonInput" value="Defeito / sem bateria" placeholder="" />
         </div>
         <button type="button" class="btn btn-warning btn-block" onclick="confirmSwapLoanEquipment(${loanId})">✅ Confirmar Substituição</button>
       `);
