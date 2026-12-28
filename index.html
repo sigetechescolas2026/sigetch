@@ -116,7 +116,7 @@
 
     /* ================= MODAL ================= */
     .modal-backdrop { position: fixed; inset: 0; z-index: 9500; background: rgba(15,23,42,0.58); display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .modal-card { background: #fff; border-radius: 14px; padding: 20px; width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto; box-shadow: 0 25px 50px rgba(0,0,0,0.3); }
+    .modal-card { background: #fff; border-radius: 14px; padding: 18px 20px; width: 100%; max-width: 760px; max-height: 94vh; overflow-y: auto; box-shadow: 0 25px 50px rgba(0,0,0,0.3); }
 
     /* ================= INFOGRAFICO AGENDAMENTO ================= */
     .bar-chart { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
@@ -2069,35 +2069,84 @@
       saveDB(window.appState.db); closeModal(); renderAll();
       alert(`${list.length} membro(s) da equipe importado(s) com sucesso!`);
     }
+    const SEDUC_EMAIL_RE = /^[^\s@]+@([a-z0-9-]+\.)*educacao\.sp\.gov\.br$/i;
+    const PHONE_VALID_RE = /^\d{8,11}$|^\d{2}-\d{4,5}-\d{4}$|^\d{4,5}-\d{4}$/;
+
+    function validateUserFields({ name, username, email, phone, password, mods, ignoreId = 0, requirePassword = false }) {
+      if (!name || !username || !email || !phone || (requirePassword && !password)) {
+        alert('Todos os campos de cadastro são obrigatórios. Não deixe nenhum campo em branco.');
+        return false;
+      }
+      if (requirePassword && password.length < 8) {
+        alert('A senha temporária deve ter no mínimo 8 caracteres.');
+        return false;
+      }
+      if (!PHONE_VALID_RE.test(phone)) {
+        alert('Celular inválido. Informe apenas números inteiros (ex: 11999998888) ou separados por hífen "-" (ex: 11-99999-8888).');
+        return false;
+      }
+      if (!SEDUC_EMAIL_RE.test(email)) {
+        alert('E-mail inválido. É permitido apenas e-mail institucional com sufixo da SEDUC (ex: nome@educacao.sp.gov.br ou nome@professor.educacao.sp.gov.br).');
+        return false;
+      }
+      const normLogin = username.toLowerCase();
+      const dupLogin = (window.appState.db.users || []).find(u => u.id !== ignoreId && String(u.username || '').trim().toLowerCase() === normLogin);
+      if (dupLogin) {
+        alert(`Não é possível salvar: o Login (Username) "${username}" já está cadastrado para "${dupLogin.name}".`);
+        return false;
+      }
+      if (!mods || !mods.length) {
+        alert('Selecione ao menos um módulo liberado para o usuário.');
+        return false;
+      }
+      return true;
+    }
+
     function openAddUserModal() {
       showModal('Criar Usuário com RBAC', `
-        <div class="form-row"><div class="form-group"><label>Nome</label><input id="uName" /></div><div class="form-group"><label>Login (Username)</label><input id="uLogin" /></div></div>
-        <div class="form-row"><div class="form-group"><label>E-mail</label><input id="uEmail" /></div><div class="form-group"><label>Celular</label><input id="uPhone" /></div></div>
-        <div class="form-row">
-          <div class="form-group"><label>Perfil</label><select id="uRole"><option>Administrativo</option><option>Diretor</option><option>Docente</option><option>Gestão Pedagógica</option><option>Vice</option></select></div>
-          <div class="form-group"><label>Senha Temporária (mín 8)</label><input id="uPwd" placeholder="" /></div>
+        <div class="form-row" style="margin-bottom:4px;">
+          <div class="form-group" style="margin-bottom:8px;"><label>Nome *</label><input id="uName" placeholder="Nome completo" required /></div>
+          <div class="form-group" style="margin-bottom:8px;"><label>Login (Username) *</label><input id="uLogin" placeholder="Ex: marcia.alves" required /></div>
         </div>
-        <label style="font-size:12px;font-weight:700;">Módulos Liberados:</label>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 14px;">
-          ${ALL_MODULES.map(m => `<label style="display:flex;gap:6px;align-items:center;font-weight:400;"><input type="checkbox" style="width:auto;" class="u-mod" value="${m.id}" checked /> ${m.label}</label>`).join('')}
+        <div class="form-row" style="margin-bottom:4px;">
+          <div class="form-group" style="margin-bottom:8px;"><label>E-mail SEDUC *</label><input id="uEmail" placeholder="nome@educacao.sp.gov.br" required /></div>
+          <div class="form-group" style="margin-bottom:8px;"><label>Celular (nº inteiro ou com -) *</label><input id="uPhone" placeholder="11999998888 ou 11-99999-8888" required /></div>
+        </div>
+        <div class="form-row" style="margin-bottom:4px;">
+          <div class="form-group" style="margin-bottom:8px;"><label>Perfil *</label><select id="uRole"><option>Administrativo</option><option>Diretor</option><option>Docente</option><option>Gestão Pedagógica</option><option>Vice</option></select></div>
+          <div class="form-group" style="margin-bottom:8px;"><label>Senha Temporária (mín. 8) *</label><input id="uPwd" placeholder="Mínimo 8 caracteres" required /></div>
+        </div>
+        <label style="font-size:12px;font-weight:700;">Módulos Liberados: *</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 10px;margin:6px 0 12px;font-size:12.5px;">
+          ${ALL_MODULES.map(m => `<label style="display:flex;gap:5px;align-items:center;font-weight:400;margin:0;"><input type="checkbox" style="width:auto;" class="u-mod" value="${m.id}" checked /> ${m.label}</label>`).join('')}
         </div>
         <button class="btn btn-primary btn-block" onclick="saveNewUser()">Criar Usuário</button>
       `);
     }
     function saveNewUser() {
-      const pwd = (document.getElementById('uPwd').value || '').trim();
-      if (pwd.length < 8) return alert('A senha temporária deve ter no mínimo 8 caracteres.');
+      const name = document.getElementById('uName').value.trim();
+      const username = document.getElementById('uLogin').value.trim();
+      const email = document.getElementById('uEmail').value.trim();
+      const phone = document.getElementById('uPhone').value.trim();
+      const role = document.getElementById('uRole').value;
+      const password = (document.getElementById('uPwd').value || '').trim();
       const mods = [...document.querySelectorAll('.u-mod:checked')].map(el => el.value);
-      const uNameVal = document.getElementById('uName').value.trim();
-      const uLoginVal = document.getElementById('uLogin').value.trim();
-      const uEmailVal = document.getElementById('uEmail').value.trim();
+      if (!validateUserFields({ name, username, email, phone, password, mods, requirePassword: true })) return;
+      if (!confirm(`Confirmar cadastro de novo usuário?
+
+Nome: ${name}
+Login: ${username}
+E-mail: ${email}
+Celular: ${phone}
+Perfil que será cadastrado: ${role}`)) return;
       window.appState.db.users.push({
-        id: Date.now(), name: uNameVal || uLoginVal || uEmailVal,
-        username: (uLoginVal || uEmailVal).toLowerCase(), email: (uEmailVal || uLoginVal).toLowerCase(),
-        phone: document.getElementById('uPhone').value.trim(), role: document.getElementById('uRole').value,
-        password: pwd, mustChangePassword: true, allowedModules: mods
+        id: Date.now(), name,
+        username: username.toLowerCase(), email: email.toLowerCase(),
+        phone, role, password, mustChangePassword: true, allowedModules: mods
       });
+      addAudit('NOVO_USUARIO', '-', `Usuário cadastrado: ${username} (${role})`);
       saveDB(window.appState.db); closeModal(); renderAll();
+      alert(`Usuário "${name}" cadastrado com sucesso com o perfil: ${role}.`);
     }
     function adminResetPassword(userId) {
       const u = window.appState.db.users.find(x => x.id === userId); if (!u) return;
@@ -2114,23 +2163,23 @@
       const modsSet = new Set(u.allowedModules || []);
       showModal('Editar Usuário (RBAC)', `
         <input type="hidden" id="editUserId" value="${u.id}" />
-        <div class="form-row">
-          <div class="form-group"><label>Nome</label><input id="euName" value="${u.name || ''}" /></div>
-          <div class="form-group"><label>Login (Username)</label><input id="euLogin" value="${u.username || ''}" /></div>
+        <div class="form-row" style="margin-bottom:4px;">
+          <div class="form-group" style="margin-bottom:8px;"><label>Nome *</label><input id="euName" value="${u.name || ''}" required /></div>
+          <div class="form-group" style="margin-bottom:8px;"><label>Login (Username) *</label><input id="euLogin" value="${u.username || ''}" required /></div>
         </div>
-        <div class="form-row">
-          <div class="form-group"><label>E-mail</label><input id="euEmail" value="${u.email || ''}" /></div>
-          <div class="form-group"><label>Celular</label><input id="euPhone" value="${u.phone || ''}" /></div>
+        <div class="form-row" style="margin-bottom:4px;">
+          <div class="form-group" style="margin-bottom:8px;"><label>E-mail SEDUC *</label><input id="euEmail" value="${u.email || ''}" placeholder="nome@educacao.sp.gov.br" required /></div>
+          <div class="form-group" style="margin-bottom:8px;"><label>Celular (nº inteiro ou com -) *</label><input id="euPhone" value="${u.phone || ''}" placeholder="11999998888 ou 11-99999-8888" required /></div>
         </div>
-        <div class="form-group">
-          <label>Perfil</label>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>Perfil *</label>
           <select id="euRole">
             ${roles.map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${r}</option>`).join('')}
           </select>
         </div>
-        <label style="font-size:12px;font-weight:700;">Módulos Liberados:</label>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 14px;">
-          ${ALL_MODULES.map(m => `<label style="display:flex;gap:6px;align-items:center;font-weight:400;"><input type="checkbox" style="width:auto;" class="eu-mod" value="${m.id}" ${modsSet.has(m.id) ? 'checked' : ''} /> ${m.label}</label>`).join('')}
+        <label style="font-size:12px;font-weight:700;">Módulos Liberados: *</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 10px;margin:6px 0 12px;font-size:12.5px;">
+          ${ALL_MODULES.map(m => `<label style="display:flex;gap:5px;align-items:center;font-weight:400;margin:0;"><input type="checkbox" style="width:auto;" class="eu-mod" value="${m.id}" ${modsSet.has(m.id) ? 'checked' : ''} /> ${m.label}</label>`).join('')}
         </div>
         <button class="btn btn-primary btn-block" onclick="saveEditUser()">💾 Salvar Alterações</button>
       `);
@@ -2145,10 +2194,17 @@
       const phone = document.getElementById('euPhone').value.trim();
       const role = document.getElementById('euRole').value;
       const mods = [...document.querySelectorAll('.eu-mod:checked')].map(el => el.value);
-      if (!name || !username) return alert('Nome e Login são obrigatórios.');
+      if (!validateUserFields({ name, username, email, phone, mods, ignoreId: id, requirePassword: false })) return;
+      if (!confirm(`Confirmar atualização do usuário?
+
+Nome: ${name}
+Login: ${username}
+E-mail: ${email}
+Celular: ${phone}
+Perfil que será salvo: ${role}`)) return;
       u.name = name;
-      u.username = username;
-      u.email = email;
+      u.username = username.toLowerCase();
+      u.email = email.toLowerCase();
       u.phone = phone;
       u.role = role;
       u.allowedModules = mods;
@@ -2162,6 +2218,7 @@
       saveDB(window.appState.db);
       closeModal();
       renderAll();
+      alert(`Usuário "${name}" atualizado com sucesso com o perfil: ${role}.`);
     }
     function deleteUser(userId) {
       const u = window.appState.db.users.find(x => x.id === userId);
