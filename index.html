@@ -268,8 +268,22 @@
     /* ================= ETIQUETAS PATRIMONIAIS (QR CODE) ================= */
     .eq-label-preview-wrap {
       background: #e2e8f0; padding: 14px; border-radius: 10px;
-      overflow: auto; max-height: 400px; display: flex; justify-content: center;
+      overflow: auto; max-height: 420px; display: block;
     }
+    .eq-label-group-header {
+      font-size: 11.5px; font-weight: 800; color: #0a2540; text-transform: uppercase;
+      margin: 10px 0 4px; padding: 4px 8px; background: #e2e8f0; border-radius: 6px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .eq-label-select-box {
+      max-height: 170px; overflow-y: auto; border: 1px solid #cbd5e1;
+      border-radius: 8px; padding: 8px 10px; background: #f8fafc; margin-bottom: 10px;
+    }
+    .eq-label-select-item {
+      display: flex; align-items: center; gap: 6px; font-size: 12px;
+      padding: 2px 0; font-weight: 400; margin: 0;
+    }
+    .eq-label-select-item input { width: auto; }
     .eq-print-area { background: #fff; color: #000; display: grid; box-sizing: border-box; }
     .eq-label {
       border: 1px solid #000; border-radius: 3px; display: flex; align-items: stretch;
@@ -304,8 +318,11 @@
       body.printing-labels .no-print,
       body.printing-labels .modal-backdrop { display: none !important; }
       body.printing-labels #labelPrintMount {
-        display: block !important; position: fixed; left: 0; top: 0;
+        display: block !important; position: static !important;
         width: 100%; background: #fff; margin: 0; padding: 0;
+      }
+      body.printing-labels .eq-print-area {
+        overflow: visible !important;
       }
       body.printing-labels .eq-label { border: 0.6pt solid #000; }
     }
@@ -3228,6 +3245,34 @@ Perfil que será salvo: ${role}`)) return;
     window._labelSingleId = null;
     window._labelCustomLogo = '';
 
+    function getOrderedEquipmentsForLabels() {
+      const sid = window.appState.activeSchoolId;
+      // Respeita exatamente a ordem original de importação em db.equipments
+      const raw = (window.appState.db.equipments || []).filter(e => e.school_id === sid);
+      // Agrupa por tipo/categoria mantendo a ordem em que cada grupo aparece na importação
+      const groupOrder = [];
+      const groups = {};
+      raw.forEach(eq => {
+        const cat = (eq.category || 'Outros').trim();
+        if (!groups[cat]) {
+          groups[cat] = [];
+          groupOrder.push(cat);
+        }
+        groups[cat].push(eq);
+      });
+      return { groupOrder, groups, flat: groupOrder.flatMap(cat => groups[cat]) };
+    }
+
+    function toggleAllLabelSelections(checked) {
+      document.querySelectorAll('.lbl-eq-chk').forEach(c => { c.checked = checked; });
+      renderLabelModalPreview();
+    }
+
+    function toggleLabelGroupSelection(catKey, checked) {
+      document.querySelectorAll(`.lbl-eq-chk[data-group="${catKey}"]`).forEach(c => { c.checked = checked; });
+      renderLabelModalPreview();
+    }
+
     function openLabelModal(singleId = null) {
       window._labelSingleId = singleId;
       const sc = window.appState.activeSchool;
@@ -3238,6 +3283,36 @@ Perfil que será salvo: ${role}`)) return;
         `<optgroup label="${g}">${list.map(p => `<option value="${p.id}" ${p.id === 'a4_3x10' ? 'selected' : ''}>${p.name}</option>`).join('')}</optgroup>`
       ).join('');
 
+      const { groupOrder, groups } = getOrderedEquipmentsForLabels();
+      const selHtml = singleId !== null ? '' : `
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+          <strong style="font-size:12.5px;color:#0a2540;">Selecionar etiquetas (agrupadas por equipamento / ordem de importação)</strong>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleAllLabelSelections(true)">Selecionar todas</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleAllLabelSelections(false)">Limpar</button>
+          </div>
+        </div>
+        <div class="eq-label-select-box">
+          ${groupOrder.map((cat, gIdx) => {
+            const items = groups[cat];
+            return `
+              <div class="eq-label-group-header">
+                <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+                  <input type="checkbox" style="width:auto;" checked onchange="toggleLabelGroupSelection('g${gIdx}', this.checked)" />
+                  ${cat} (${items.length})
+                </label>
+              </div>
+              ${items.map(eq => `
+                <label class="eq-label-select-item">
+                  <input type="checkbox" class="lbl-eq-chk" data-group="g${gIdx}" value="${eq.id}" checked onchange="renderLabelModalPreview()" />
+                  <span><strong>Nº ${eq.num || '-'}</strong> • ${eq.brand || '-'} ${eq.model || ''} • SN: ${eq.serial || '-'}${eq.asset_tag && eq.asset_tag !== '-' ? ' • Patr: ' + eq.asset_tag : ''}</span>
+                </label>
+              `).join('')}
+            `;
+          }).join('') || '<p class="muted-hint">Nenhum equipamento cadastrado.</p>'}
+        </div>
+      `;
+
       showModal('🏷️ Imprimir Etiquetas Patrimoniais (QR Code)', `
         <div class="form-row">
           <div class="form-group"><label>Padrão de Etiqueta</label><select id="lblPresetSelect" onchange="renderLabelModalPreview()">${optionsHtml}</select></div>
@@ -3247,6 +3322,8 @@ Perfil que será salvo: ${role}`)) return;
           <input type="checkbox" id="lblShowLogoChk" style="width:auto;" ${hasCrest ? 'checked' : ''} onchange="renderLabelModalPreview()" />
           Exibir logo/brasão quando disponível
         </label>
+        ${selHtml}
+        <div id="lblCountInfo" class="muted-hint" style="margin-bottom:6px;"></div>
         <div class="eq-label-preview-wrap"><div id="lblPreviewArea" class="eq-print-area"></div></div>
         <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
           <button type="button" class="btn btn-secondary btn-sm" onclick="clearLabelCustomLogo()">Remover logo</button>
@@ -3285,9 +3362,21 @@ Perfil que será salvo: ${role}`)) return;
       const logoSrc = window._labelCustomLogo || (sc && sc.crest && sc.crest !== './brasao-sp.jpg' ? sc.crest : '');
       const showLogo = Boolean(document.getElementById('lblShowLogoChk')?.checked && logoSrc);
 
-      const list = window._labelSingleId !== null
-        ? window.appState.equipments.filter(e => Number(e.id) === Number(window._labelSingleId))
-        : window.appState.equipments.slice();
+      const { flat } = getOrderedEquipmentsForLabels();
+      let list;
+      if (window._labelSingleId !== null) {
+        list = flat.filter(e => Number(e.id) === Number(window._labelSingleId));
+      } else {
+        const chks = [...document.querySelectorAll('.lbl-eq-chk')];
+        if (chks.length) {
+          const selectedIds = new Set(chks.filter(c => c.checked).map(c => Number(c.value)));
+          list = flat.filter(e => selectedIds.has(Number(e.id)));
+        } else {
+          list = flat;
+        }
+      }
+      const countEl = document.getElementById('lblCountInfo');
+      if (countEl) countEl.textContent = `Exibindo ${list.length} etiqueta(s) selecionada(s) para impressão.`;
 
       const dyn = document.getElementById('dynamicPageStyle');
       if (dyn) {
@@ -3370,7 +3459,7 @@ Perfil que será salvo: ${role}`)) return;
           if (lineVal) qrParts.push(`LINHA:${lineVal}`);
           new QRCode(qrDiv, {
             text: qrParts.join('|'),
-            width: preset.qrPx, height: preset.qrPx, correctLevel: QRCode.CorrectLevel.M
+            width: preset.qrPx, height: preset.qrPx, correctLevel: QRCode.CorrectLevel.L
           });
         }
       });
