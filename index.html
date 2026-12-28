@@ -612,7 +612,7 @@
           <div class="card-box">
             <form onsubmit="return submitLoan(event);">
               <div class="form-row">
-                <div class="form-group"><label>Professor (da Gestão/Equipe)</label><select id="loanTeacherSelect"></select></div>
+                <div class="form-group"><label>Perfil</label><select id="loanTeacherSelect"></select></div>
                 <div class="form-group"><label>Turma</label><select id="loanClassSelect" onchange="populateLoanStudents()"></select></div>
                 <div class="form-group"><label>Aluno (Ordem Alfabética)</label><select id="loanStudentSelect"></select></div>
               </div>
@@ -2263,9 +2263,11 @@ Perfil que será salvo: ${role}`)) return;
       const eSel = document.getElementById('loanEquipSelect');
       const currentName = window.appState.user?.name || '';
       if (tSel) {
+        const prevTeacher = tSel.value || currentName;
         const users = (window.appState.db.users || []).slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR'));
-        const rbacUsers = users.map(u => `<option value="${u.name}" ${u.name === currentName ? 'selected' : ''}>${u.name}</option>`).join('');
-        tSel.innerHTML = rbacUsers || `<option value="${currentName || 'Gestão'}">${currentName || 'Gestão'}</option>`;
+        const rbacUsers = users.map(u => `<option value="${u.name}" ${u.name === prevTeacher ? 'selected' : ''}>${u.name}</option>`).join('');
+        tSel.innerHTML = rbacUsers || `<option value="${prevTeacher || 'Gestão'}">${prevTeacher || 'Gestão'}</option>`;
+        if (prevTeacher) tSel.value = prevTeacher;
       }
       if (cSel) cSel.innerHTML = window.appState.classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('') || '<option value="">Geral</option>';
       if (eSel) {
@@ -2404,7 +2406,6 @@ Perfil que será salvo: ${role}`)) return;
         incident: document.getElementById('loanIncident').value.trim(), returned_at: null
       });
       addAudit('EMPRÉSTIMO SALA', eq.asset_tag, `Bloqueado para ${studentName}`);
-      document.querySelectorAll('input[name="loanSlotChk"]').forEach(c => c.checked = false);
       document.getElementById('loanIncident').value = '';
       saveDB(window.appState.db); renderAll(); return false;
     }
@@ -2895,15 +2896,22 @@ Perfil que será salvo: ${role}`)) return;
     function printClassroomReport() {
       const sc = window.appState.activeSchool;
       const loans = window.appState.loans || [];
+      const allEquips = (window.appState.db && window.appState.db.equipments) ? window.appState.db.equipments : (window.appState.equipments || []);
+      const profs = [...new Set(loans.map(l => String(l.teacher_name || '').trim()).filter(Boolean))];
+      const signName = profs.length ? profs.join(' / ') : (document.getElementById('loanTeacherSelect')?.value || window.appState.user?.name || '');
       const w = window.open('', '_blank');
       w.document.write(
         '<div style="font-family:Segoe UI,sans-serif;padding:20px;">' +
         '<h2>Relatório de Uso de Equipamentos em Sala</h2>' +
         '<p><strong>' + (sc?.name || '') + '</strong> • CIE: ' + (sc?.cie || '-') + ' • Emitido em: ' + new Date().toLocaleString('pt-BR') + '</p>' +
         '<table border="1" cellspacing="0" cellpadding="6" width="100%" style="border-collapse:collapse;font-size:12px;">' +
-        '<tr><th>Equipamento</th><th>Professor</th><th>Aluno / Turma</th><th>Aulas</th><th>Ocorrência</th><th>Status</th></tr>' +
-        (loans.map(l => '<tr><td>' + l.equip_label + '</td><td>' + (l.teacher_name || '-') + '</td><td>' + l.student_name + ' (' + l.class_name + ')</td><td>' + (l.slot || '-') + '</td><td>' + (l.incident || '-') + '</td><td>' + (l.returned_at ? 'DEVOLVIDO' : 'EM USO') + '</td></tr>').join('') || '<tr><td colspan="6">Nenhum registro.</td></tr>') +
-        '</table><br><br><p>_________________________________________<br>Assinatura do Docente: ' + (window.appState.user?.name || '') + '</p></div>'
+        '<tr><th>Equipamento</th><th>SN</th><th>Perfil</th><th>Aluno / Turma</th><th>Aulas</th><th>Ocorrência</th><th>Status</th><th style="width:180px;">Assinatura do Aluno</th></tr>' +
+        (loans.map(l => {
+          const eq = allEquips.find(item => Number(item.id) === Number(l.equip_id));
+          const sn = l.sn || (eq && (eq.sn || eq.serial || eq.asset_tag)) || '-';
+          return '<tr><td>' + l.equip_label + '</td><td>' + sn + '</td><td>' + (l.teacher_name || '-') + '</td><td>' + l.student_name + ' (' + l.class_name + ')</td><td>' + (l.slot || '-') + '</td><td>' + (l.incident || '-') + '</td><td>' + (l.returned_at ? 'DEVOLVIDO' : 'EM USO') + '</td><td style="height:28px;">&nbsp;</td></tr>';
+        }).join('') || '<tr><td colspan="8">Nenhum registro.</td></tr>') +
+        '</table><br><br><p>_________________________________________<br>Assinatura do Docente / Perfil: ' + signName + '</p></div>'
       );
       w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
     }
