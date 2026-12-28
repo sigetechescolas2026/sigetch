@@ -539,20 +539,33 @@
             </form>
           </div>
           <div class="card-box">
-            <div class="form-group"><label>Turma Selecionada</label><select id="studentsClassSelect" onchange="renderStudentsTable()"></select></div>
-            <form class="form-row" onsubmit="return createStudent(event);">
-              <div class="form-group" style="margin-bottom:0;"><input id="newStudentNameInput" placeholder="" required /></div>
-              <div class="form-group" style="margin-bottom:0;max-width:170px;"><input id="newStudentRaInput" placeholder="" required /></div>
-              <div class="form-group" style="margin-bottom:0;"><input id="newStudentEmailInput" placeholder="" /></div>
-              <div class="form-group" style="margin-bottom:0;"><input id="newStudentEmail2Input" placeholder="" /></div>
+            <div class="form-row" style="align-items:flex-end;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Turma Selecionada (Exibindo apenas esta turma)</label>
+                <select id="studentsClassSelect" onchange="renderStudentsTable()"></select>
+              </div>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteSelectedClass()" title="Excluir a turma selecionada">🗑️ Excluir Turma</button>
+            </div>
+            <form class="form-row" onsubmit="return createStudent(event);" style="margin-top:12px;">
+              <div class="form-group" style="margin-bottom:0;"><input id="newStudentNameInput" placeholder="Nome completo do aluno" required /></div>
+              <div class="form-group" style="margin-bottom:0;max-width:170px;"><input id="newStudentRaInput" placeholder="RA (ex: 123456-7/SP)" required /></div>
+              <div class="form-group" style="margin-bottom:0;"><input id="newStudentEmailInput" placeholder="E-mail 1 (Google)" /></div>
+              <div class="form-group" style="margin-bottom:0;"><input id="newStudentEmail2Input" placeholder="E-mail 2 (Microsoft)" /></div>
               <button type="submit" class="btn btn-success">➕ Adicionar Aluno</button>
             </form>
           </div>
           <div class="card-box table-responsive">
+            <div id="activeClassHeader" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #e2e8f0;">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <strong style="color:var(--sige-navy);">📋 Alunos da Turma</strong>
+                <span id="activeClassCountBadge" class="badge badge-ok">0 aluno(s)</span>
+              </div>
+              <input type="search" id="studentSearchInput" placeholder="🔍 Buscar por Nome ou RA..." oninput="renderStudentsTable()" style="max-width:260px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;" />
+            </div>
             <table class="data-table">
               <thead><tr>
                 <th style="width:36px;"><input type="checkbox" id="selectAllStudentsChk" onclick="toggleSelectAllStudents(this.checked)" /></th>
-                <th>Nº</th><th>Aluno (Ordem Alfabética)</th><th>RA / Dígito / UF</th><th>E-mail 1 (Google)</th><th>E-mail 2 (Microsoft)</th><th>Ação</th>
+                <th>Nº</th><th>Aluno (Ordem Alfabética)</th><th>RA / Dígito / UF</th><th>E-mail 1 (Google)</th><th>E-mail 2 (Microsoft)</th><th>Status</th><th>Ação</th>
               </tr></thead>
               <tbody id="studentsTableBody"></tbody>
             </table>
@@ -1255,9 +1268,15 @@
       renderInterSchoolModule();
 
       const classes = window.appState.classes;
-      const classOpts = classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-      document.getElementById('studentsClassSelect').innerHTML = classOpts || '<option value="">Nenhuma turma</option>';
-      document.getElementById('cardsClassSelect').innerHTML = classOpts || '<option value="">Nenhuma turma</option>';
+      const prevStudentsCid = document.getElementById('studentsClassSelect')?.value || '';
+      const prevCardsCid = document.getElementById('cardsClassSelect')?.value || '';
+      const classOpts = classes.map(c => `<option value="${c.id}">${c.name} (${(c.students || []).length} aluno(s))</option>`).join('');
+      const stSel = document.getElementById('studentsClassSelect');
+      const cdSel = document.getElementById('cardsClassSelect');
+      stSel.innerHTML = classOpts || '<option value="">Nenhuma turma</option>';
+      cdSel.innerHTML = classOpts || '<option value="">Nenhuma turma</option>';
+      if (prevStudentsCid && classes.some(c => String(c.id) === String(prevStudentsCid))) stSel.value = prevStudentsCid;
+      if (prevCardsCid && classes.some(c => String(c.id) === String(prevCardsCid))) cdSel.value = prevCardsCid;
       renderStudentsTable();
       populateLoanDropdowns();
       populateCustodyEquipDropdown();
@@ -1821,6 +1840,15 @@
       });
       return false;
     }
+    function deleteSelectedClass() {
+      const cid = Number(document.getElementById('studentsClassSelect').value);
+      const cls = window.appState.db.classes.find(c => c.id === cid);
+      if (!cls) return alert('Selecione uma turma para excluir.');
+      if (!confirm(`Tem certeza que deseja excluir a turma "${cls.name}" e todos os ${(cls.students || []).length} aluno(s) vinculados?`)) return;
+      window.appState.db.classes = window.appState.db.classes.filter(c => c.id !== cid);
+      saveDB(window.appState.db);
+      renderAll();
+    }
     function importStudentsSpreadsheet(event, replaceExisting = false) {
       const file = event.target.files?.[0];
       const cid = Number(document.getElementById('studentsClassSelect').value);
@@ -1829,32 +1857,74 @@
       if (replaceExisting && !confirm(`Substituir TODOS os alunos atuais da turma "${cls.name}" pelos do arquivo?`)) {
         event.target.value = ''; return;
       }
-      window.showLoading('Importando alunos...');
+      window.showLoading('Validando e importando alunos...');
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const wb = XLSX.read(reader.result, { type: 'array', raw: false });
           const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { raw: false, defval: '' });
           if (replaceExisting) cls.students = [];
+
+          // Conjunto de chaves existentes para evitar duplicidade na turma
+          const existingKeys = new Set();
+          (cls.students || []).forEach(s => {
+            if (s.ra) existingKeys.add('RA:' + String(s.ra).replace(/[^0-9A-Z]/gi, '').toUpperCase());
+            if (s.name) existingKeys.add('NAME:' + normalizeKey(s.name));
+          });
+
+          let added = 0, skippedDup = 0, skippedInvalid = 0, skippedStatus = 0;
           rows.forEach(r => {
             const norm = {};
             Object.keys(r).forEach(k => norm[normalizeKey(k)] = normalizeTextId(r[k]));
-            const raBase = pickField(norm, ['RA', 'REGISTRO DO ALUNO']);
+            const raBase = pickField(norm, ['RA', 'REGISTRO DO ALUNO', 'NUMERO RA']);
             const dv = pickField(norm, ['DIGITO', 'DV', 'DIGITO RA']);
             const uf = pickField(norm, ['UF', 'ESTADO']) || 'SP';
             const email1 = pickField(norm, ['EMAIL GOOGLE', 'E MAIL GOOGLE', 'EMAIL SEDUC', 'EMAIL 1', 'E MAIL 1', 'EMAIL INSTITUCIONAL', 'EMAIL ALUNO', 'E MAIL', 'EMAIL']);
             const email2 = pickField(norm, ['EMAIL MICROSOFT', 'E MAIL MICROSOFT', 'EMAIL 2', 'E MAIL 2', 'OUTLOOK', 'TEAMS', 'HOTMAIL']);
-            const name = pickField(norm, ['NOME DO ALUNO', 'NOME', 'ALUNO']);
-            if (!name && !raBase) return;
+            const name = pickField(norm, ['NOME DO ALUNO', 'NOME COMPLETO', 'NOME', 'ALUNO']);
+            const rawStatus = pickField(norm, ['SITUACAO DO ALUNO', 'SITUACAO MATRICULA', 'SITUACAO', 'STATUS', 'MOVIMENTACAO']);
+
+            // Filtro de status: se houver coluna de situação/status, aceita apenas ATIVO(S) e REMANEJADO(S)
+            let statusLabel = 'ATIVO';
+            if (rawStatus) {
+              const stNorm = normalizeKey(rawStatus);
+              if (stNorm.includes('ATIVO')) {
+                statusLabel = 'ATIVO';
+              } else if (stNorm.includes('REMANEJ')) {
+                statusLabel = 'REMANEJADO';
+              } else {
+                skippedStatus++;
+                return;
+              }
+            }
+
+            // Ignora linhas vazias, cabeçalhos repetidos ou lixo numérico (ex: "1", "/SP")
+            const cleanName = String(name || '').trim();
+            const isGarbageName = !cleanName || /^\d+$/.test(cleanName) || normalizeKey(cleanName) === 'NOME' || normalizeKey(cleanName) === 'ALUNO';
+            const raFull = raBase ? (raBase + (dv ? '-' + dv : '') + (uf ? '/' + uf : '')) : '';
+            if (isGarbageName && !raBase) { skippedInvalid++; return; }
+            if (isGarbageName) { skippedInvalid++; return; }
+
+            const raKey = raFull ? 'RA:' + raFull.replace(/[^0-9A-Z]/gi, '').toUpperCase() : '';
+            const nameKey = 'NAME:' + normalizeKey(cleanName);
+            if ((raKey && existingKeys.has(raKey)) || existingKeys.has(nameKey)) {
+              skippedDup++;
+              return;
+            }
+            if (raKey) existingKeys.add(raKey);
+            existingKeys.add(nameKey);
+
             cls.students.push({
               id: Date.now() + Math.random(), num: cls.students.length + 1,
-              name: name || 'Sem Nome',
-              ra: raBase + (dv ? '-' + dv : '') + (uf ? '/' + uf : ''),
-              email: email1, email2: email2 && email2 !== email1 ? email2 : '', photo: ''
+              name: cleanName,
+              ra: raFull || '-',
+              email: email1, email2: email2 && email2 !== email1 ? email2 : '',
+              status: statusLabel, photo: ''
             });
+            added++;
           });
           saveDB(window.appState.db); renderAll();
-          alert(`${rows.length} aluno(s) importado(s) com sucesso!`);
+          alert(`Importação concluída para "${cls.name}":\n• Adicionados (Ativos/Remanejados): ${added}\n• Ignorados por outro status: ${skippedStatus}\n• Duplicados ignorados: ${skippedDup}\n• Linhas inválidas ignoradas: ${skippedInvalid}`);
         } finally { window.hideLoading(); event.target.value = ''; }
       };
       reader.readAsArrayBuffer(file);
@@ -1876,15 +1946,28 @@
       const cls = window.appState.classes.find(c => c.id === cid);
       const chkAll = document.getElementById('selectAllStudentsChk');
       if (chkAll) chkAll.checked = false;
-      const sts = (cls?.students || []).slice().sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+      const allSts = (cls?.students || []).slice().sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+      const query = (document.getElementById('studentSearchInput')?.value || '').trim().toLowerCase();
+      const sts = query
+        ? allSts.filter(s => String(s.name || '').toLowerCase().includes(query) || String(s.ra || '').toLowerCase().includes(query))
+        : allSts;
+      const headerEl = document.getElementById('activeClassHeader');
+      const countEl = document.getElementById('activeClassCountBadge');
+      if (headerEl && cls) headerEl.querySelector('strong').textContent = `📋 Alunos da Turma: ${cls.name}`;
+      if (countEl) countEl.textContent = query ? `${sts.length} de ${allSts.length} aluno(s)` : `${allSts.length} aluno(s)`;
       const canEditStudents = isMgmtUser();
       if (chkAll) chkAll.disabled = !canEditStudents;
-      document.getElementById('studentsTableBody').innerHTML = sts.map((s, i) => `
+      document.getElementById('studentsTableBody').innerHTML = sts.map((s, i) => {
+        const stLabel = s.status || 'ATIVO';
+        const stBadge = stLabel === 'REMANEJADO' ? 'badge-use' : 'badge-ok';
+        return `
         <tr>
           <td>${canEditStudents ? `<input type="checkbox" class="st-batch-chk" data-id="${s.id}" />` : ''}</td>
           <td>${i + 1}</td><td>${s.name}</td><td>${s.ra}</td><td>${s.email || '-'}</td><td>${s.email2 || '-'}</td>
+          <td><span class="badge ${stBadge}">${stLabel}</span></td>
           <td>${canEditStudents ? `<button class="btn btn-danger btn-sm" onclick="removeStudent(${cid}, '${s.id}')">Excluir</button>` : '<span class="muted-hint">Restrito</span>'}</td>
-        </tr>`).join('') || '<tr><td colspan="7" class="muted-hint">Nenhum aluno nesta turma.</td></tr>';
+        </tr>`;
+      }).join('') || '<tr><td colspan="8" class="muted-hint">Nenhum aluno encontrado nesta turma.</td></tr>';
     }
     function removeStudent(cid, sid) {
       const cls = window.appState.db.classes.find(c => c.id === cid); if (!cls) return;
