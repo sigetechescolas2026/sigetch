@@ -286,9 +286,9 @@
     .eq-label-select-item input { width: auto; }
     .eq-print-area { background: #fff; color: #000; display: grid; box-sizing: border-box; }
     .eq-label {
-      border: 1px solid #000; border-radius: 3px; display: flex; align-items: stretch;
+      border: none; border-radius: 0; display: flex; align-items: stretch;
       overflow: hidden; background: #fff; color: #000;
-      page-break-inside: avoid; break-inside: avoid;
+      page-break-inside: avoid; break-inside: avoid; box-sizing: border-box;
     }
     .eq-label-qr {
       display: flex; align-items: center; justify-content: center;
@@ -336,10 +336,10 @@
       }
       body.printing-labels .eq-print-area {
         overflow: visible !important;
-        margin: 0 !important;
+        margin: 0 auto !important;
         padding: 0 !important;
       }
-      body.printing-labels .eq-label { border: 0.6pt solid #000; }
+      body.printing-labels .eq-label { border: none !important; }
     }
   </style>
 </head>
@@ -3400,7 +3400,7 @@ Perfil que será salvo: ${role}`)) return;
       if (dyn) {
         dyn.textContent = preset.mode === 'thermal'
           ? `@media print { @page { size: ${preset.pageW}mm ${preset.pageH}mm; margin: 0; } }`
-          : `@media print { @page { size: ${preset.pageW}mm ${preset.pageH}mm; margin: ${calcMarginT}mm ${calcMarginL}mm; } }`;
+          : `@media print { @page { size: ${preset.pageW}mm ${preset.pageH}mm; margin: 0; } body.printing-labels #labelPrintMount { padding: ${calcMarginT}mm ${calcMarginL}mm !important; box-sizing: border-box !important; width: ${preset.pageW}mm !important; } }`;
       }
 
       area.innerHTML = '';
