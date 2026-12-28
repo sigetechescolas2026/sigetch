@@ -1816,8 +1816,22 @@
     /* ================= TURMAS & ALUNOS ================= */
     function createClass(e) {
       e.preventDefault();
+      const input = document.getElementById('newClassNameInput');
+      const name = (input?.value || '').trim();
+      if (!name) {
+        alert('Informe o nome da turma.');
+        return false;
+      }
+      const normName = normalizeKey(name);
+      const duplicate = (window.appState.db.classes || []).find(
+        c => c.school_id === window.appState.activeSchoolId && normalizeKey(c.name) === normName
+      );
+      if (duplicate) {
+        alert(`Não é possível criar a turma "${name}".\nJá existe uma turma cadastrada nesta unidade com os mesmos dados: "${duplicate.name}".`);
+        input.focus();
+        return false;
+      }
       withLoading('Criando turma...', () => {
-        const name = document.getElementById('newClassNameInput').value.trim();
         window.appState.db.classes.push({ id: Date.now(), school_id: window.appState.activeSchoolId, name, students: [] });
         addAudit('NOVA TURMA', '-', name); saveDB(window.appState.db); e.target.reset(); renderAll();
       });
