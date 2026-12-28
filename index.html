@@ -7,6 +7,8 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon-app.svg" type="image/svg+xml" />
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <style id="dynamicPageStyle"></style>
   <style>
     :root {
       --sige-navy: #0a2540; --sige-gold: #f59e0b; --sige-bg: #f1f5f9;
@@ -262,6 +264,51 @@
       body.printing-single-card .cr80-item { display: none !important; }
       body.printing-single-card .cr80-item.print-target { display: block !important; }
     }
+
+    /* ================= ETIQUETAS PATRIMONIAIS (QR CODE) ================= */
+    .eq-label-preview-wrap {
+      background: #e2e8f0; padding: 14px; border-radius: 10px;
+      overflow: auto; max-height: 400px; display: flex; justify-content: center;
+    }
+    .eq-print-area { background: #fff; color: #000; display: grid; box-sizing: border-box; }
+    .eq-label {
+      border: 1px solid #000; border-radius: 3px; display: flex; align-items: stretch;
+      overflow: hidden; background: #fff; color: #000;
+      page-break-inside: avoid; break-inside: avoid;
+    }
+    .eq-label-qr {
+      display: flex; align-items: center; justify-content: center;
+      border-right: 1px solid #000; padding: 1.5mm; flex-shrink: 0;
+    }
+    .eq-label-qr img, .eq-label-qr canvas { display: block; max-width: 100%; max-height: 100%; }
+    .eq-label-info {
+      flex: 1; display: flex; flex-direction: column; justify-content: center;
+      padding: 1.2mm 2mm; min-width: 0; font-family: Arial, Helvetica, sans-serif;
+    }
+    .eq-label-header {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border-bottom: 1px solid #000; padding-bottom: 0.8mm; margin-bottom: 0.8mm; text-align: center;
+    }
+    .eq-label-logo {
+      max-height: 7mm; max-width: 14mm; object-fit: contain;
+      filter: grayscale(100%) contrast(160%); margin-bottom: 0.5mm;
+    }
+    .eq-label-title { font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; line-height: 1.05; }
+    .eq-label-details { display: flex; flex-direction: column; gap: 0.35mm; line-height: 1.15; }
+    .eq-label-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+
+    @media print {
+      body.printing-labels .app-view,
+      body.printing-labels .sidebar,
+      body.printing-labels .topbar,
+      body.printing-labels .no-print,
+      body.printing-labels .modal-backdrop { display: none !important; }
+      body.printing-labels #labelPrintMount {
+        display: block !important; position: fixed; left: 0; top: 0;
+        width: 100%; background: #fff; margin: 0; padding: 0;
+      }
+      body.printing-labels .eq-label { border: 0.6pt solid #000; }
+    }
   </style>
 </head>
 <body>
@@ -477,6 +524,7 @@
               <p class="muted-hint">Ordenados por Marca → Tipo → S/N → Nº → Patrimônio • Ativos fixos (estação de recarga, desktop, projetor) ficam listados em <strong>Inventário (Gestão)</strong>.</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="openLabelModal()">🏷️ Imprimir Etiquetas (QR)</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="openBatchCheckoutModal()">📦 Retirada em Lote (Prof.)</button>
               <label class="btn btn-success btn-sm" style="cursor:pointer;">
                 📥 Importar (Adicionar)
@@ -1305,7 +1353,7 @@
             <option value="manutencao" ${e.status==='manutencao'?'selected':''}>Em manutenção</option>
             <option value="extraviado" ${e.status==='extraviado'?'selected':''}>Extraviado</option>
           </select></td>
-          <td><button class="btn btn-danger btn-sm" onclick="deleteEquipment(${e.id})">Excluir</button></td>
+          <td style="display:flex;gap:4px;flex-wrap:wrap;"><button class="btn btn-primary btn-sm" onclick="openLabelModal(${e.id})">🏷️ Etiqueta</button><button class="btn btn-danger btn-sm" onclick="deleteEquipment(${e.id})">Excluir</button></td>
         </tr>`).join('') || '<tr><td colspan="9" class="muted-hint">Nenhum equipamento móvel cadastrado para uso em sala.</td></tr>';
 
       renderInterSchoolModule();
@@ -3154,6 +3202,179 @@ Perfil que será salvo: ${role}`)) return;
       }
       if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
+
+    /* ================= ETIQUETAS PATRIMONIAIS (QR CODE) ================= */
+    const LABEL_PRESETS = [
+      { id: 'a4_3x10', group: 'Folha A4 (Adesivas)', name: 'A4 — 30 etiquetas (66,7 × 25,4 mm • 3×10)', mode: 'sheet', cols: 3, widthMm: 66.7, heightMm: 25.4, gapXMm: 2.5, gapYMm: 0, pageW: 210, pageH: 297, qrPx: 68, fontScale: 0.78 },
+      { id: 'a4_2x7', group: 'Folha A4 (Adesivas)', name: 'A4 — 14 etiquetas (99,1 × 38,1 mm • 2×7)', mode: 'sheet', cols: 2, widthMm: 99.1, heightMm: 38.1, gapXMm: 2.5, gapYMm: 0, pageW: 210, pageH: 297, qrPx: 98, fontScale: 1.0 },
+      { id: 'a4_2x5', group: 'Folha A4 (Adesivas)', name: 'A4 — 10 etiquetas (99,1 × 55,0 mm • 2×5)', mode: 'sheet', cols: 2, widthMm: 99.1, heightMm: 55.0, gapXMm: 2.5, gapYMm: 0, pageW: 210, pageH: 297, qrPx: 118, fontScale: 1.1 },
+      { id: 'a4_3x7', group: 'Folha A4 (Adesivas)', name: 'A4 — 21 etiquetas (63,5 × 38,1 mm • 3×7)', mode: 'sheet', cols: 3, widthMm: 63.5, heightMm: 38.1, gapXMm: 2.5, gapYMm: 0, pageW: 210, pageH: 297, qrPx: 82, fontScale: 0.86 },
+      { id: 'a4_3x8', group: 'Folha A4 (Adesivas)', name: 'A4 — 24 etiquetas (64,6 × 33,8 mm • 3×8)', mode: 'sheet', cols: 3, widthMm: 64.6, heightMm: 33.8, gapXMm: 2.5, gapYMm: 0, pageW: 210, pageH: 297, qrPx: 76, fontScale: 0.82 },
+      { id: 'a4_3x9', group: 'Folha A4 (Adesivas)', name: 'A4 — 27 etiquetas (63,5 × 29,6 mm • 3×9)', mode: 'sheet', cols: 3, widthMm: 63.5, heightMm: 29.6, gapXMm: 2.5, gapYMm: 0, pageW: 210, pageH: 297, qrPx: 70, fontScale: 0.8 },
+      { id: 'a4_4x11', group: 'Folha A4 (Adesivas)', name: 'A4 — 44 etiquetas (48,5 × 25,4 mm • 4×11)', mode: 'sheet', cols: 4, widthMm: 48.5, heightMm: 25.4, gapXMm: 2, gapYMm: 0, pageW: 210, pageH: 297, qrPx: 58, fontScale: 0.68 },
+      { id: 'a4_4x15', group: 'Folha A4 (Adesivas)', name: 'A4 — 60 etiquetas (48,0 × 16,9 mm • 4×15)', mode: 'sheet', cols: 4, widthMm: 48.0, heightMm: 16.9, gapXMm: 2, gapYMm: 0, pageW: 210, pageH: 297, qrPx: 46, fontScale: 0.56 },
+      { id: 'a4_2x10', group: 'Folha A4 (Adesivas)', name: 'A4 — 20 etiquetas (101,6 × 25,4 mm • 2×10)', mode: 'sheet', cols: 2, widthMm: 101.6, heightMm: 25.4, gapXMm: 2.5, gapYMm: 0, pageW: 210, pageH: 297, qrPx: 72, fontScale: 0.85 },
+      { id: 'a4_2x4', group: 'Folha A4 (Adesivas)', name: 'A4 — 8 etiquetas (99,1 × 67,7 mm • 2×4)', mode: 'sheet', cols: 2, widthMm: 99.1, heightMm: 67.7, gapXMm: 2.5, gapYMm: 0, pageW: 210, pageH: 297, qrPx: 124, fontScale: 1.15 },
+      { id: 'letter_3x10', group: 'Folha Carta (Adesivas)', name: 'Carta — 30 etiquetas (66,7 × 25,4 mm • 3×10)', mode: 'sheet', cols: 3, widthMm: 66.7, heightMm: 25.4, gapXMm: 3.1, gapYMm: 0, pageW: 215.9, pageH: 279.4, qrPx: 68, fontScale: 0.78 },
+      { id: 'letter_2x10', group: 'Folha Carta (Adesivas)', name: 'Carta — 20 etiquetas (101,6 × 25,4 mm • 2×10)', mode: 'sheet', cols: 2, widthMm: 101.6, heightMm: 25.4, gapXMm: 3.1, gapYMm: 0, pageW: 215.9, pageH: 279.4, qrPx: 72, fontScale: 0.85 },
+      { id: 'letter_2x7', group: 'Folha Carta (Adesivas)', name: 'Carta — 14 etiquetas (101,6 × 33,9 mm • 2×7)', mode: 'sheet', cols: 2, widthMm: 101.6, heightMm: 33.9, gapXMm: 3.1, gapYMm: 0, pageW: 215.9, pageH: 279.4, qrPx: 90, fontScale: 0.96 },
+      { id: 'thermal_60x40', group: 'Impressora Térmica (Rolo)', name: 'Térmica — 60 × 40 mm (Padrão Patrimônio)', mode: 'thermal', cols: 1, widthMm: 60, heightMm: 40, gapXMm: 0, gapYMm: 0, pageW: 60, pageH: 40, qrPx: 88, fontScale: 0.86 },
+      { id: 'thermal_50x30', group: 'Impressora Térmica (Rolo)', name: 'Térmica — 50 × 30 mm (Compacta)', mode: 'thermal', cols: 1, widthMm: 50, heightMm: 30, gapXMm: 0, gapYMm: 0, pageW: 50, pageH: 30, qrPx: 68, fontScale: 0.72 },
+      { id: 'thermal_40x25', group: 'Impressora Térmica (Rolo)', name: 'Térmica — 40 × 25 mm (Mini)', mode: 'thermal', cols: 1, widthMm: 40, heightMm: 25, gapXMm: 0, gapYMm: 0, pageW: 40, pageH: 25, qrPx: 54, fontScale: 0.6 },
+      { id: 'thermal_80x50', group: 'Impressora Térmica (Rolo)', name: 'Térmica — 80 × 50 mm (Grande)', mode: 'thermal', cols: 1, widthMm: 80, heightMm: 50, gapXMm: 0, gapYMm: 0, pageW: 80, pageH: 50, qrPx: 112, fontScale: 1.0 },
+      { id: 'thermal_100x50', group: 'Impressora Térmica (Rolo)', name: 'Térmica — 100 × 50 mm (Larga)', mode: 'thermal', cols: 1, widthMm: 100, heightMm: 50, gapXMm: 0, gapYMm: 0, pageW: 100, pageH: 50, qrPx: 116, fontScale: 1.05 }
+    ];
+
+    window._labelSingleId = null;
+    window._labelCustomLogo = '';
+
+    function openLabelModal(singleId = null) {
+      window._labelSingleId = singleId;
+      const sc = window.appState.activeSchool;
+      const hasCrest = Boolean((sc && sc.crest && sc.crest !== './brasao-sp.jpg') || window._labelCustomLogo);
+      const grouped = {};
+      LABEL_PRESETS.forEach(p => { (grouped[p.group] = grouped[p.group] || []).push(p); });
+      const optionsHtml = Object.entries(grouped).map(([g, list]) =>
+        `<optgroup label="${g}">${list.map(p => `<option value="${p.id}" ${p.id === 'a4_3x10' ? 'selected' : ''}>${p.name}</option>`).join('')}</optgroup>`
+      ).join('');
+
+      showModal('🏷️ Imprimir Etiquetas Patrimoniais (QR Code)', `
+        <div class="form-row">
+          <div class="form-group"><label>Padrão de Etiqueta</label><select id="lblPresetSelect" onchange="renderLabelModalPreview()">${optionsHtml}</select></div>
+          <div class="form-group"><label>Logo/Brasão (opcional)</label><input type="file" accept="image/*" onchange="handleLabelLogoUpload(event)" /></div>
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin-bottom:10px;">
+          <input type="checkbox" id="lblShowLogoChk" style="width:auto;" ${hasCrest ? 'checked' : ''} onchange="renderLabelModalPreview()" />
+          Exibir logo/brasão quando disponível
+        </label>
+        <div class="eq-label-preview-wrap"><div id="lblPreviewArea" class="eq-print-area"></div></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="clearLabelCustomLogo()">Remover logo</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="printEquipmentLabels()">🖨️ Imprimir</button>
+        </div>
+      `);
+      renderLabelModalPreview();
+    }
+
+    function handleLabelLogoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        window._labelCustomLogo = r.result;
+        const chk = document.getElementById('lblShowLogoChk');
+        if (chk) chk.checked = true;
+        renderLabelModalPreview();
+      };
+      r.readAsDataURL(file);
+    }
+
+    function clearLabelCustomLogo() {
+      window._labelCustomLogo = '';
+      const chk = document.getElementById('lblShowLogoChk');
+      if (chk) chk.checked = false;
+      renderLabelModalPreview();
+    }
+
+    function renderLabelModalPreview() {
+      const area = document.getElementById('lblPreviewArea');
+      if (!area) return;
+      const presetId = document.getElementById('lblPresetSelect')?.value || 'a4_3x10';
+      const preset = LABEL_PRESETS.find(p => p.id === presetId) || LABEL_PRESETS[0];
+      const sc = window.appState.activeSchool;
+      const logoSrc = window._labelCustomLogo || (sc && sc.crest && sc.crest !== './brasao-sp.jpg' ? sc.crest : '');
+      const showLogo = Boolean(document.getElementById('lblShowLogoChk')?.checked && logoSrc);
+
+      const list = window._labelSingleId !== null
+        ? window.appState.equipments.filter(e => Number(e.id) === Number(window._labelSingleId))
+        : window.appState.equipments.slice();
+
+      const dyn = document.getElementById('dynamicPageStyle');
+      if (dyn) {
+        dyn.textContent = preset.mode === 'thermal'
+          ? `@media print { @page { size: ${preset.pageW}mm ${preset.pageH}mm; margin: 0; } }`
+          : `@media print { @page { size: ${preset.pageW}mm ${preset.pageH}mm; margin: 4mm; } }`;
+      }
+
+      area.innerHTML = '';
+      area.style.gridTemplateColumns = `repeat(${preset.cols}, ${preset.widthMm}mm)`;
+      area.style.columnGap = `${preset.gapXMm}mm`;
+      area.style.rowGap = `${preset.gapYMm}mm`;
+
+      if (!list.length) {
+        area.innerHTML = '<p class="muted-hint">Nenhum equipamento cadastrado nesta unidade.</p>';
+        return;
+      }
+
+      list.forEach((eq, idx) => {
+        const label = document.createElement('div');
+        label.className = 'eq-label';
+        label.style.width = `${preset.widthMm}mm`;
+        label.style.height = `${preset.heightMm}mm`;
+
+        const qrWrap = document.createElement('div');
+        qrWrap.className = 'eq-label-qr';
+        qrWrap.style.width = `${Math.min(preset.heightMm, preset.widthMm * 0.42)}mm`;
+        const qrDiv = document.createElement('div');
+        qrDiv.id = `sige-qr-${idx}`;
+        qrWrap.appendChild(qrDiv);
+
+        const info = document.createElement('div');
+        info.className = 'eq-label-info';
+        const header = document.createElement('div');
+        header.className = 'eq-label-header';
+        if (showLogo) {
+          const img = document.createElement('img');
+          img.className = 'eq-label-logo';
+          img.src = logoSrc;
+          img.alt = '';
+          header.appendChild(img);
+        }
+        const title = document.createElement('div');
+        title.className = 'eq-label-title';
+        title.style.fontSize = `${10.2 * preset.fontScale}pt`;
+        title.textContent = 'PATRIMÔNIO';
+        header.appendChild(title);
+
+        const details = document.createElement('div');
+        details.className = 'eq-label-details';
+        details.style.fontSize = `${6.6 * preset.fontScale}pt`;
+        details.innerHTML = `
+          <div class="eq-label-line">EQUIPAMENTO: ${(eq.category || '-').toUpperCase()}</div>
+          <div class="eq-label-line">SN: ${eq.serial || '-'}</div>
+          <div class="eq-label-line">ID: ${eq.num || '-'}</div>
+        `;
+
+        info.appendChild(header);
+        info.appendChild(details);
+        label.appendChild(qrWrap);
+        label.appendChild(info);
+        area.appendChild(label);
+
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(qrDiv, {
+            text: `PATRIMONIO|ID:${eq.num || '-'}|SN:${eq.serial || '-'}|TIPO:${eq.category || '-'}`,
+            width: preset.qrPx, height: preset.qrPx, correctLevel: QRCode.CorrectLevel.M
+          });
+        }
+      });
+    }
+
+    function printEquipmentLabels() {
+      const area = document.getElementById('lblPreviewArea');
+      const mount = document.getElementById('labelPrintMount');
+      if (!area || !mount) return;
+      mount.innerHTML = area.outerHTML;
+      mount.classList.remove('hidden');
+      document.body.classList.add('printing-labels');
+      setTimeout(() => {
+        window.print();
+        document.body.classList.remove('printing-labels');
+        mount.classList.add('hidden');
+        mount.innerHTML = '';
+      }, 250);
+    }
   </script>
+  <div id="labelPrintMount" class="hidden"></div>
 </body>
 </html>
