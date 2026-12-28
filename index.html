@@ -259,6 +259,7 @@
     .eq-label {
       border: none; border-radius: 0; display: flex; align-items: stretch;
       overflow: hidden; background: #fff; color: #000;
+      min-width: 0; max-width: 100%; max-height: 100%;
       page-break-inside: avoid; break-inside: avoid; box-sizing: border-box;
     }
     .eq-label-qr {
@@ -276,7 +277,8 @@
     }
     .eq-label-info {
       flex: 1; display: flex; flex-direction: column; justify-content: center;
-      padding: 1.2mm 2mm; min-width: 0; overflow: hidden; font-family: Arial, Helvetica, sans-serif;
+      padding: 1.2mm 1.8mm; min-width: 0; max-width: 100%; overflow: hidden;
+      font-family: Arial, Helvetica, sans-serif; box-sizing: border-box;
     }
     .eq-label-header {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -3210,7 +3212,7 @@
       { id: 'a4_3x10', group: 'Folha A4 (Adesivas)', name: 'A4 — 30 etiquetas (66,7 × 25,4 mm • 3×10)', mode: 'sheet', cols: 3, rows: 10, widthMm: 66.7, heightMm: 25.4, gapXMm: 2.5, gapYMm: 0, marginTopMm: 21.5, marginLeftMm: 2.45, pageW: 210, pageH: 297, qrPx: 68, fontScale: 0.78 },
       { id: 'a4_2x7', group: 'Folha A4 (Adesivas)', name: 'A4 — 14 etiquetas (99,1 × 38,1 mm • 2×7)', mode: 'sheet', cols: 2, rows: 7, widthMm: 99.1, heightMm: 38.1, gapXMm: 2.5, gapYMm: 0, marginTopMm: 15.15, marginLeftMm: 4.65, pageW: 210, pageH: 297, qrPx: 98, fontScale: 1.0 },
       { id: 'a4_2x5', group: 'Folha A4 (Adesivas)', name: 'A4 — 10 etiquetas (99,1 × 55,0 mm • 2×5)', mode: 'sheet', cols: 2, rows: 5, widthMm: 99.1, heightMm: 55.0, gapXMm: 2.5, gapYMm: 0, marginTopMm: 11.0, marginLeftMm: 4.65, pageW: 210, pageH: 297, qrPx: 118, fontScale: 1.1 },
-      { id: 'a4_3x7', group: 'Folha A4 (Adesivas)', name: 'A4 — 21 etiquetas (Pimaco A4360 • 63,5 × 38,1 mm • 3×7)', mode: 'sheet', cols: 3, rows: 7, widthMm: 63.5, heightMm: 38.1, gapXMm: 2.5, gapYMm: 0, marginTopMm: 15.15, marginLeftMm: 7.25, marginRightMm: 7.25, pageW: 210, pageH: 297, qrMm: 16, qrPx: 128, fontScale: 0.80 },
+      { id: 'a4_3x7', group: 'Folha A4 (Adesivas)', name: 'A4 — 21 etiquetas (Pimaco A4360 • 63,5 × 38,1 mm • 3×7)', mode: 'sheet', cols: 3, rows: 7, widthMm: 63.5, heightMm: 38.1, gapXMm: 2.5, gapYMm: 0, marginTopMm: 15.15, marginLeftMm: 7.25, marginRightMm: 7.25, pageW: 210, pageH: 297, qrMm: 16, qrPx: 128, fontScale: 1.05 },
       { id: 'a4_3x8', group: 'Folha A4 (Adesivas)', name: 'A4 — 24 etiquetas (64,6 × 33,8 mm • 3×8)', mode: 'sheet', cols: 3, rows: 8, widthMm: 64.6, heightMm: 33.8, gapXMm: 2.5, gapYMm: 0, marginTopMm: 13.3, marginLeftMm: 5.6, pageW: 210, pageH: 297, qrPx: 76, fontScale: 0.82 },
       { id: 'a4_3x9', group: 'Folha A4 (Adesivas)', name: 'A4 — 27 etiquetas (63,5 × 29,6 mm • 3×9)', mode: 'sheet', cols: 3, rows: 9, widthMm: 63.5, heightMm: 29.6, gapXMm: 2.55, gapYMm: 0, marginTopMm: 15.3, marginLeftMm: 7.2, pageW: 210, pageH: 297, qrPx: 70, fontScale: 0.8 },
       { id: 'a4_4x11', group: 'Folha A4 (Adesivas)', name: 'A4 — 44 etiquetas (48,5 × 25,4 mm • 4×11)', mode: 'sheet', cols: 4, rows: 11, widthMm: 48.5, heightMm: 25.4, gapXMm: 2, gapYMm: 0, marginTopMm: 8.8, marginLeftMm: 5.0, pageW: 210, pageH: 297, qrPx: 58, fontScale: 0.68 },
@@ -3229,6 +3231,75 @@
 
     window._labelSingleId = null;
     window._labelCustomLogo = '';
+    window._qrDataUrlCache = new Map();
+    window._labelPreviewTimer = null;
+
+    function getQrDataUrl(text) {
+      if (window._qrDataUrlCache.has(text)) return window._qrDataUrlCache.get(text);
+      if (typeof QRCode === 'undefined') return '';
+      try {
+        const tmp = document.createElement('div');
+        tmp.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:128px;height:128px;';
+        document.body.appendChild(tmp);
+        new QRCode(tmp, {
+          text,
+          width: 128,
+          height: 128,
+          colorDark: '#000000',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+        const canvas = tmp.querySelector('canvas');
+        const img = tmp.querySelector('img');
+        const dataUrl = (canvas && canvas.toDataURL)
+          ? canvas.toDataURL('image/png')
+          : (img ? img.src : '');
+        document.body.removeChild(tmp);
+        if (dataUrl) window._qrDataUrlCache.set(text, dataUrl);
+        return dataUrl;
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function scheduleLabelPreview() {
+      updateLabelSelectionCount();
+      if (window._labelPreviewTimer) clearTimeout(window._labelPreviewTimer);
+      window._labelPreviewTimer = setTimeout(() => renderLabelPreview(), 220);
+    }
+
+    function updateLabelSelectionCount() {
+      const btn = document.getElementById('labelPrintBtn');
+      const countEl = document.getElementById('labelSelectedCount');
+      const count = window._labelSingleId
+        ? 1
+        : document.querySelectorAll('.lbl-eq-chk:checked').length;
+      if (btn) btn.textContent = `🖨️ Imprimir Selecionadas (${count})`;
+      if (countEl) countEl.textContent = `${count} selecionado(s)`;
+    }
+
+    function applyLabelQuickFilter() {
+      const raw = (document.getElementById('labelRangeInput')?.value || '').trim();
+      if (!raw) return;
+      const wanted = new Set();
+      raw.split(',').forEach(part => {
+        const p = part.trim();
+        if (!p) return;
+        const m = p.match(/^(\d+)\s*-\s*(\d+)$/);
+        if (m) {
+          const a = parseInt(m[1], 10), b = parseInt(m[2], 10);
+          for (let i = Math.min(a, b); i <= Math.max(a, b); i++) wanted.add(String(i));
+        } else {
+          wanted.add(p.toLowerCase());
+        }
+      });
+      document.querySelectorAll('.lbl-eq-chk').forEach(chk => {
+        const num = String(chk.dataset.num || '').trim().toLowerCase();
+        const serial = String(chk.dataset.serial || '').trim().toLowerCase();
+        chk.checked = wanted.has(num) || (serial && wanted.has(serial));
+      });
+      scheduleLabelPreview();
+    }
 
     function getOrderedEquipmentsForLabels() {
       const sid = window.appState.activeSchoolId;
@@ -3270,8 +3341,10 @@
         });
         selectorHtml = `
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
-            <strong style="font-size:12.5px;">Selecione os Equipamentos (agrupados por Tipo → Marca → Modelo → Nº):</strong>
-            <div style="display:flex;gap:6px;">
+            <strong style="font-size:12.5px;">Selecione os Equipamentos <span id="labelSelectedCount" class="badge badge-ok" style="margin-left:6px;">0 selecionado(s)</span></strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <input id="labelRangeInput" placeholder="Ex: 1-5, 12, 35" style="width:140px;padding:4px 8px;font-size:12px;border:1px solid #cbd5e1;border-radius:6px;" onkeydown="if(event.key==='Enter'){event.preventDefault();applyLabelQuickFilter();}" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="applyLabelQuickFilter()">Selecionar Faixa</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="toggleAllLabelEquips(true)">Marcar Todos</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="toggleAllLabelEquips(false)">Limpar</button>
             </div>
@@ -3281,12 +3354,12 @@
               <div class="eq-label-group-header">
                 <span>${escapeHtml(gName)} (${items.length})</span>
                 <label style="font-weight:600;font-size:10.5px;margin:0;display:flex;align-items:center;gap:4px;">
-                  <input type="checkbox" style="width:auto;" checked onchange="toggleLabelGroup('${escapeHtml(gName)}', this.checked)" /> Grupo
+                  <input type="checkbox" style="width:auto;" onchange="toggleLabelGroup('${escapeHtml(gName)}', this.checked)" /> Grupo
                 </label>
               </div>
               ${items.map(eq => `
                 <label class="eq-label-select-item">
-                  <input type="checkbox" class="lbl-eq-chk" data-group="${escapeHtml(gName)}" value="${eq.id}" checked onchange="renderLabelPreview()" />
+                  <input type="checkbox" class="lbl-eq-chk" data-group="${escapeHtml(gName)}" data-num="${escapeHtml(eq.num || '')}" data-serial="${escapeHtml(eq.serial || '')}" value="${eq.id}" onchange="scheduleLabelPreview()" />
                   <strong>Nº ${escapeHtml(eq.num || '-')}</strong> • ${escapeHtml(eq.brand || '-')} ${escapeHtml(eq.model || '')} | S/N: ${escapeHtml(eq.serial || '-')}
                 </label>
               `).join('')}
@@ -3302,23 +3375,31 @@
         <div class="form-row">
           <div class="form-group">
             <label>Modelo / Dimensão da Etiqueta (Impressão exata 1:1)</label>
-            <select id="labelPresetSelect" onchange="renderLabelPreview()">${groupedOptions}</select>
+            <select id="labelPresetSelect" onchange="scheduleLabelPreview()">${groupedOptions}</select>
           </div>
-          <div class="form-group" style="max-width:130px;">
-            <label>Cópias por item</label>
-            <input type="number" id="labelCopiesInput" value="1" min="1" max="50" onchange="renderLabelPreview()" />
+          <div class="form-group" style="max-width:110px;">
+            <label>Cópias/item</label>
+            <input type="number" id="labelCopiesInput" value="1" min="1" max="50" onchange="scheduleLabelPreview()" />
+          </div>
+          <div class="form-group" style="max-width:120px;">
+            <label>Posição Inicial</label>
+            <input type="number" id="labelStartPosInput" value="1" min="1" max="60" onchange="scheduleLabelPreview()" title="Para reaproveitar folhas adesivas já usadas" />
           </div>
         </div>
         <div class="form-row" style="align-items:flex-end;">
-          <div class="form-group" style="max-width:180px;">
-            <label>Começar na Posição Nº</label>
-            <input type="number" id="labelStartPosInput" value="1" min="1" max="60" onchange="renderLabelPreview()" title="Para reaproveitar folhas adesivas já usadas" />
+          <div class="form-group" style="max-width:120px;">
+            <label>Ajuste X (mm)</label>
+            <input type="number" step="0.5" id="labelOffsetXInput" value="0" onchange="scheduleLabelPreview()" title="Desloca esquerda (-) ou direita (+)" />
           </div>
-          <div class="form-group" style="max-width:210px;">
-            <label>Logo no cabeçalho (opcional)</label>
-            <select id="labelLogoMode" onchange="renderLabelPreview()">
+          <div class="form-group" style="max-width:120px;">
+            <label>Ajuste Y (mm)</label>
+            <input type="number" step="0.5" id="labelOffsetYInput" value="0" onchange="scheduleLabelPreview()" title="Desloca cima (-) ou baixo (+)" />
+          </div>
+          <div class="form-group" style="max-width:190px;">
+            <label>Logo no cabeçalho</label>
+            <select id="labelLogoMode" onchange="scheduleLabelPreview()">
               <option value="none" selected>Sem logo (somente texto)</option>
-              <option value="school">Usar logo da Escola (P&amp;B)</option>
+              <option value="school">Logo da Escola (P&amp;B)</option>
               <option value="custom">Enviar outro logo...</option>
             </select>
           </div>
@@ -3326,37 +3407,38 @@
             <label>Arquivo do Logo</label>
             <input type="file" accept="image/*" onchange="uploadLabelCustomLogo(event)" />
           </div>
-          <div class="form-group" style="max-width:220px;">
+          <div class="form-group" style="max-width:150px;">
             <label style="display:flex;align-items:center;gap:6px;margin-top:8px;">
-              <input type="checkbox" id="labelShowBrandChk" style="width:auto;" checked onchange="renderLabelPreview()" /> Mostrar Marca
+              <input type="checkbox" id="labelShowBrandChk" style="width:auto;" checked onchange="scheduleLabelPreview()" /> Mostrar Marca
             </label>
           </div>
         </div>
         <div class="eq-label-preview-wrap" id="labelPreviewMount"></div>
         <p class="muted-hint" style="margin:8px 0 12px;">
-          💡 <strong>Dica:</strong> Na janela de impressão, selecione <strong>Escala: 100% (Tamanho real)</strong> e desmarque <strong>Cabeçalhos e rodapés</strong>.
+          💡 <strong>Dica:</strong> Na janela de impressão, selecione <strong>Escala: 100% (Tamanho real)</strong>, <strong>Margens: Nenhuma</strong> e desmarque <strong>Cabeçalhos e rodapés</strong>.
         </p>
         <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary" onclick="closeModal()">Fechar</button>
-          <button type="button" class="btn btn-primary" onclick="printEquipmentLabels()">🖨️ Imprimir Etiquetas</button>
+          <button type="button" id="labelPrintBtn" class="btn btn-primary" onclick="printEquipmentLabels()">🖨️ Imprimir Selecionadas (0)</button>
         </div>
       `);
+      updateLabelSelectionCount();
       renderLabelPreview();
     }
 
     function toggleAllLabelEquips(checked) {
       document.querySelectorAll('.lbl-eq-chk').forEach(c => c.checked = checked);
-      renderLabelPreview();
+      scheduleLabelPreview();
     }
     function toggleLabelGroup(groupName, checked) {
       document.querySelectorAll(`.lbl-eq-chk[data-group="${groupName}"]`).forEach(c => c.checked = checked);
-      renderLabelPreview();
+      scheduleLabelPreview();
     }
     async function uploadLabelCustomLogo(event) {
       const f = event.target.files?.[0];
       if (!f) return;
       window._labelCustomLogo = await compressImage(f, 160, 120, 0.85);
-      renderLabelPreview();
+      scheduleLabelPreview();
     }
 
     function buildLabelQrText(eq) {
@@ -3371,22 +3453,11 @@
       return `NUM ${num || eq.id}`;
     }
 
-    function renderLabelPreview() {
-      const mount = document.getElementById('labelPreviewMount');
-      if (!mount) return;
+    function buildLabelItems() {
       const presetId = document.getElementById('labelPresetSelect')?.value || 'a4_3x7';
       const preset = LABEL_PRESETS.find(p => p.id === presetId) || LABEL_PRESETS[0];
       const copies = Math.max(1, parseInt(document.getElementById('labelCopiesInput')?.value || '1', 10));
       const startPos = Math.max(1, parseInt(document.getElementById('labelStartPosInput')?.value || '1', 10));
-      const showBrand = !!document.getElementById('labelShowBrandChk')?.checked;
-      const logoMode = document.getElementById('labelLogoMode')?.value || 'school';
-      const customWrap = document.getElementById('labelCustomLogoWrap');
-      if (customWrap) customWrap.style.display = logoMode === 'custom' ? 'block' : 'none';
-
-      const sc = window.appState.activeSchool;
-      let logoSrc = '';
-      if (logoMode === 'school') logoSrc = sc?.crest || '';
-      else if (logoMode === 'custom') logoSrc = window._labelCustomLogo || '';
 
       const ordered = getOrderedEquipmentsForLabels();
       const selected = window._labelSingleId
@@ -3396,87 +3467,123 @@
             return ordered.filter(e => ids.has(Number(e.id)));
           })();
 
-      if (!selected.length) {
-        mount.innerHTML = '<p class="muted-hint" style="padding:12px;">Marque ao menos 1 equipamento para gerar a pré-visualização.</p>';
-        return;
-      }
-
       const items = [];
       if (preset.mode === 'sheet' && startPos > 1) {
         const blanks = Math.min(startPos - 1, preset.cols * preset.rows - 1);
         for (let b = 0; b < blanks; b++) items.push(null);
       }
       selected.forEach(eq => { for (let c = 0; c < copies; c++) items.push(eq); });
+      return { preset, selected, items };
+    }
 
-      const scale = preset.fontScale || 0.85;
+    function createLabelElement(eq, preset, { logoSrc, showBrand, scale, titlePt, linePt, qrBoxMm }) {
+      const cell = document.createElement('div');
+      if (!eq) {
+        cell.className = 'eq-label eq-label-blank';
+        cell.style.cssText = `width:${preset.widthMm}mm;height:${preset.heightMm}mm;border-color:transparent;background:transparent;box-sizing:border-box;overflow:hidden;`;
+        return cell;
+      }
+      const qrSrc = getQrDataUrl(buildLabelQrText(eq));
+      cell.className = 'eq-label';
+      cell.style.cssText = `width:${preset.widthMm}mm;height:${preset.heightMm}mm;max-width:${preset.widthMm}mm;max-height:${preset.heightMm}mm;min-width:0;overflow:hidden;box-sizing:border-box;`;
+      cell.innerHTML = `
+        <div class="eq-label-qr" style="width:${qrBoxMm}mm;height:${preset.heightMm}mm;padding:1mm;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-sizing:border-box;overflow:hidden;">
+          <div style="width:${qrBoxMm - 2}mm;height:${qrBoxMm - 2}mm;display:flex;align-items:center;justify-content:center;">
+            ${qrSrc ? `<img src="${qrSrc}" style="width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;display:block;" alt="QR" />` : ''}
+          </div>
+        </div>
+        <div class="eq-label-info" style="flex:1;min-width:0;max-width:100%;overflow:hidden;">
+          <div class="eq-label-header">
+            ${logoSrc ? `<img class="eq-label-logo" src="${logoSrc}" alt="Logo" />` : ''}
+            <span class="eq-label-title" style="font-size:${titlePt}pt;">${escapeHtml(eq.category || 'EQUIPAMENTO')}</span>
+          </div>
+          <div class="eq-label-details" style="font-size:${linePt}pt;">
+            <div class="eq-label-line">Nº: ${escapeHtml(eq.num || '-')}</div>
+            ${showBrand ? `<div class="eq-label-line">Marca: ${escapeHtml(eq.brand || '-')}</div>` : ''}
+            <div class="eq-label-line">Mod: ${escapeHtml(eq.model || '-')}</div>
+            <div class="eq-label-line">S/N: ${escapeHtml(eq.serial || '-')}</div>
+            ${eq.asset_tag && eq.asset_tag !== '-' ? `<div class="eq-label-line">Patr.: ${escapeHtml(eq.asset_tag)}</div>` : ''}
+            ${eq.iccid ? `<div class="eq-label-line" style="font-size:${(5.5 * scale).toFixed(1)}pt;">ICCID: ${escapeHtml(eq.iccid)}</div>` : ''}
+          </div>
+        </div>`;
+      return cell;
+    }
+
+    function renderLabelPreview() {
+      const mount = document.getElementById('labelPreviewMount');
+      if (!mount) return;
+      const { preset, selected, items } = buildLabelItems();
+      const showBrand = !!document.getElementById('labelShowBrandChk')?.checked;
+      const logoMode = document.getElementById('labelLogoMode')?.value || 'none';
+      const offsetX = parseFloat(document.getElementById('labelOffsetXInput')?.value || '0') || 0;
+      const offsetY = parseFloat(document.getElementById('labelOffsetYInput')?.value || '0') || 0;
+      const customWrap = document.getElementById('labelCustomLogoWrap');
+      if (customWrap) customWrap.style.display = logoMode === 'custom' ? 'block' : 'none';
+
+      if (!selected.length) {
+        mount.innerHTML = '<p class="muted-hint" style="padding:14px;text-align:center;">Marque os equipamentos desejados (ou digite uma faixa como <strong>1-5</strong> e clique em <em>Selecionar Faixa</em>) para visualizar e imprimir.</p>';
+        return;
+      }
+
+      const sc = window.appState.activeSchool;
+      let logoSrc = '';
+      if (logoMode === 'school') logoSrc = sc?.crest || '';
+      else if (logoMode === 'custom') logoSrc = window._labelCustomLogo || '';
+
+      const scale = preset.fontScale || 1.0;
       const titlePt = (7.0 * scale).toFixed(1);
       const linePt = (6.3 * scale).toFixed(1);
       const qrBoxMm = preset.qrMm || Math.min(16, Math.floor(preset.heightMm * 0.55));
-      const qrBoxW = qrBoxMm;
+      const padLeft = Math.max(0, preset.marginLeftMm + offsetX);
+      const padTop = Math.max(0, preset.marginTopMm + offsetY);
+      const padRight = Math.max(0, (preset.marginRightMm ?? preset.marginLeftMm) - offsetX);
+
+      // Limita pré-visualização à 1ª folha (perPage) para manter desempenho instantâneo
+      const perPage = Math.max(1, (preset.cols || 1) * (preset.rows || 1));
+      const previewItems = items.slice(0, perPage);
 
       const gridStyle = [
         `grid-template-columns: repeat(${preset.cols}, ${preset.widthMm}mm)`,
         `grid-template-rows: repeat(${preset.rows}, ${preset.heightMm}mm)`,
         `column-gap: ${preset.gapXMm}mm`,
         `row-gap: ${preset.gapYMm}mm`,
-        `padding: ${preset.marginTopMm}mm ${preset.marginRightMm ?? preset.marginLeftMm}mm 0 ${preset.marginLeftMm}mm`,
+        `padding: ${padTop}mm ${padRight}mm 0 ${padLeft}mm`,
         `width: ${preset.pageW}mm`,
-        `box-sizing: border-box`
+        `box-sizing: border-box`,
+        `overflow: hidden`
       ].join(';');
 
-      mount.innerHTML = `<div class="eq-print-area" id="eqPrintGrid" style="${gridStyle}"></div>`;
-      const grid = document.getElementById('eqPrintGrid');
+      const noticeHtml = items.length > perPage
+        ? `<div class="muted-hint" style="margin-bottom:6px;">Exibindo pré-visualização da <strong>1ª folha (${perPage} etiquetas)</strong>. Na impressão serão geradas todas as <strong>${items.length}</strong> etiquetas.</div>`
+        : '';
 
-      items.forEach((eq, idx) => {
-        const cell = document.createElement('div');
-        if (!eq) {
-          cell.className = 'eq-label eq-label-blank';
-          cell.style.cssText = `width:${preset.widthMm}mm;height:${preset.heightMm}mm;border-color:transparent;background:transparent;`;
-          grid.appendChild(cell);
-          return;
-        }
-        cell.className = 'eq-label';
-        cell.style.cssText = `width:${preset.widthMm}mm;height:${preset.heightMm}mm;`;
-        const qrId = `eqQrCanvas_${idx}`;
-        cell.innerHTML = `
-          <div class="eq-label-qr" style="width:${qrBoxW}mm;height:${preset.heightMm}mm;padding:1mm;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-sizing:border-box;">
-            <div id="${qrId}" style="width:${qrBoxMm - 2}mm;height:${qrBoxMm - 2}mm;display:flex;align-items:center;justify-content:center;"></div>
-          </div>
-          <div class="eq-label-info">
-            <div class="eq-label-header">
-              ${logoSrc ? `<img class="eq-label-logo" src="${logoSrc}" alt="Logo" />` : ''}
-              <span class="eq-label-title" style="font-size:${titlePt}pt;">${escapeHtml(eq.category || 'EQUIPAMENTO')}</span>
-            </div>
-            <div class="eq-label-details" style="font-size:${linePt}pt;">
-              <div class="eq-label-line">Nº: ${escapeHtml(eq.num || '-')}</div>
-              ${showBrand ? `<div class="eq-label-line">Marca: ${escapeHtml(eq.brand || '-')}</div>` : ''}
-              <div class="eq-label-line">Mod: ${escapeHtml(eq.model || '-')}</div>
-              <div class="eq-label-line">S/N: ${escapeHtml(eq.serial || '-')}</div>
-              ${eq.asset_tag && eq.asset_tag !== '-' ? `<div class="eq-label-line">Patr.: ${escapeHtml(eq.asset_tag)}</div>` : ''}
-              ${eq.iccid ? `<div class="eq-label-line" style="font-size:${(5.5 * scale).toFixed(1)}pt;">ICCID: ${escapeHtml(eq.iccid)}</div>` : ''}
-            </div>
-          </div>`;
-        grid.appendChild(cell);
-        if (typeof QRCode !== 'undefined') {
-          try {
-            new QRCode(document.getElementById(qrId), {
-              text: buildLabelQrText(eq),
-              width: 128,
-              height: 128,
-              colorDark: '#000000',
-              colorLight: '#ffffff',
-              correctLevel: QRCode.CorrectLevel.M
-            });
-          } catch (_) {}
-        }
-      });
+      mount.innerHTML = `${noticeHtml}<div class="eq-print-area" id="eqPrintGrid" style="${gridStyle}"></div>`;
+      const grid = document.getElementById('eqPrintGrid');
+      const frag = document.createDocumentFragment();
+      previewItems.forEach(eq => frag.appendChild(createLabelElement(eq, preset, { logoSrc, showBrand, scale, titlePt, linePt, qrBoxMm })));
+      grid.appendChild(frag);
     }
 
     function printEquipmentLabels() {
-      const grid = document.getElementById('eqPrintGrid');
-      if (!grid || !grid.children.length) return alert('Gere a pré-visualização antes de imprimir.');
-      const presetId = document.getElementById('labelPresetSelect')?.value || 'a4_3x7';
-      const preset = LABEL_PRESETS.find(p => p.id === presetId) || LABEL_PRESETS[0];
+      const { preset, selected, items } = buildLabelItems();
+      if (!selected.length || !items.length) return alert('Selecione ao menos 1 equipamento para imprimir.');
+
+      const showBrand = !!document.getElementById('labelShowBrandChk')?.checked;
+      const logoMode = document.getElementById('labelLogoMode')?.value || 'none';
+      const offsetX = parseFloat(document.getElementById('labelOffsetXInput')?.value || '0') || 0;
+      const offsetY = parseFloat(document.getElementById('labelOffsetYInput')?.value || '0') || 0;
+      const sc = window.appState.activeSchool;
+      let logoSrc = '';
+      if (logoMode === 'school') logoSrc = sc?.crest || '';
+      else if (logoMode === 'custom') logoSrc = window._labelCustomLogo || '';
+
+      const scale = preset.fontScale || 1.0;
+      const titlePt = (7.0 * scale).toFixed(1);
+      const linePt = (6.3 * scale).toFixed(1);
+      const qrBoxMm = preset.qrMm || Math.min(16, Math.floor(preset.heightMm * 0.55));
+      const padLeft = Math.max(0, preset.marginLeftMm + offsetX);
+      const padTop = Math.max(0, preset.marginTopMm + offsetY);
+      const padRight = Math.max(0, (preset.marginRightMm ?? preset.marginLeftMm) - offsetX);
 
       const dyn = document.getElementById('dynamicPageStyle');
       if (dyn) {
@@ -3495,43 +3602,27 @@
         document.body.appendChild(printMount);
       }
 
-      const labels = Array.from(grid.children);
       const perPage = Math.max(1, (preset.cols || 1) * (preset.rows || 1));
-      const padRight = preset.marginRightMm ?? preset.marginLeftMm;
       printMount.innerHTML = '';
 
-      for (let i = 0; i < labels.length; i += perPage) {
+      for (let i = 0; i < items.length; i += perPage) {
         const page = document.createElement('div');
         page.className = 'eq-sheet-page';
         page.style.cssText = [
           `width:${preset.pageW}mm`,
           `height:${preset.pageH}mm`,
-          `padding:${preset.marginTopMm}mm ${padRight}mm 0 ${preset.marginLeftMm}mm`,
+          `padding:${padTop}mm ${padRight}mm 0 ${padLeft}mm`,
           `grid-template-columns:repeat(${preset.cols}, ${preset.widthMm}mm)`,
           `grid-template-rows:repeat(${preset.rows}, ${preset.heightMm}mm)`,
           `column-gap:${preset.gapXMm}mm`,
           `row-gap:${preset.gapYMm}mm`,
           `background:#fff`,
-          `box-sizing:border-box`
+          `box-sizing:border-box`,
+          `overflow:hidden`
         ].join(';');
 
-        labels.slice(i, i + perPage).forEach(lbl => {
-          const cloned = lbl.cloneNode(true);
-          const origQrDiv = lbl.querySelector('.eq-label-qr > div');
-          const clonedQrDiv = cloned.querySelector('.eq-label-qr > div');
-
-          if (origQrDiv && clonedQrDiv) {
-            const origCanvas = origQrDiv.querySelector('canvas');
-            const origImg = origQrDiv.querySelector('img');
-            const imgSrc = (origCanvas && origCanvas.toDataURL)
-              ? origCanvas.toDataURL('image/png')
-              : (origImg ? origImg.src : '');
-
-            if (imgSrc) {
-              clonedQrDiv.innerHTML = `<img src="${imgSrc}" style="width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;display:block;" alt="QR" />`;
-            }
-          }
-          page.appendChild(cloned);
+        items.slice(i, i + perPage).forEach(eq => {
+          page.appendChild(createLabelElement(eq, preset, { logoSrc, showBrand, scale, titlePt, linePt, qrBoxMm }));
         });
         printMount.appendChild(page);
       }
