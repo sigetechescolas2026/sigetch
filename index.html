@@ -312,17 +312,32 @@
     .eq-label-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
 
     @media print {
+      body.printing-labels {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+      }
+      body.printing-labels #appWrapper,
       body.printing-labels .app-view,
       body.printing-labels .sidebar,
       body.printing-labels .topbar,
       body.printing-labels .no-print,
-      body.printing-labels .modal-backdrop { display: none !important; }
+      body.printing-labels .modal-backdrop,
+      body.printing-labels #modalRoot,
+      body.printing-labels #authOverlay,
+      body.printing-labels #globalLoading { display: none !important; }
       body.printing-labels #labelPrintMount {
-        display: block !important; position: static !important;
-        width: 100%; background: #fff; margin: 0; padding: 0;
+        display: block !important;
+        position: static !important;
+        width: 100%;
+        background: #fff;
+        margin: 0 !important;
+        padding: 0 !important;
       }
       body.printing-labels .eq-print-area {
         overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
       }
       body.printing-labels .eq-label { border: 0.6pt solid #000; }
     }
