@@ -430,18 +430,18 @@
               <div class="form-row">
                 <div class="form-group"><label>Docente</label><select id="schedTeacherSelect" required></select></div>
                 <div class="form-group"><label>Turma</label><select id="schedClassSelect" required></select></div>
-                <div class="form-group" style="max-width:170px;"><label>Data</label><input type="date" id="schedDateInput" required /></div>
+                <div class="form-group" style="max-width:170px;"><label>Data</label><input type="date" id="schedDateInput" required onchange="populateScheduleDropdowns()" /></div>
               </div>
               <div class="form-group">
                 <label>Aulas / Período (Selecione uma ou mais — 1ª a 7ª Aula)</label>
                 <div id="schedSlotsCheckboxes" style="display:flex;flex-wrap:wrap;gap:12px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;">
-                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" value="1ª Aula" /> 1ª Aula</label>
-                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" value="2ª Aula" /> 2ª Aula</label>
-                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" value="3ª Aula" /> 3ª Aula</label>
-                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" value="4ª Aula" /> 4ª Aula</label>
-                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" value="5ª Aula" /> 5ª Aula</label>
-                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" value="6ª Aula" /> 6ª Aula</label>
-                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" value="7ª Aula" /> 7ª Aula</label>
+                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" onchange="populateScheduleDropdowns()" value="1ª Aula" /> 1ª Aula</label>
+                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" onchange="populateScheduleDropdowns()" value="2ª Aula" /> 2ª Aula</label>
+                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" onchange="populateScheduleDropdowns()" value="3ª Aula" /> 3ª Aula</label>
+                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" onchange="populateScheduleDropdowns()" value="4ª Aula" /> 4ª Aula</label>
+                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" onchange="populateScheduleDropdowns()" value="5ª Aula" /> 5ª Aula</label>
+                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" onchange="populateScheduleDropdowns()" value="6ª Aula" /> 6ª Aula</label>
+                  <label style="display:flex;align-items:center;gap:5px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" onchange="populateScheduleDropdowns()" value="7ª Aula" /> 7ª Aula</label>
                 </div>
               </div>
               <div class="form-row">
@@ -1407,17 +1407,45 @@
     }
 
     /* ================= AGENDAMENTO ================= */
-    function populateScheduleDropdowns(selectedEquipIds = []) {
+    function populateScheduleDropdowns(selectedEquipIds = null) {
       const tSel = document.getElementById('schedTeacherSelect');
       const cSel = document.getElementById('schedClassSelect');
       const eBox = document.getElementById('schedEquipCheckboxes');
       if (tSel) {
+        const prevT = tSel.value;
         const rbacUsers = window.appState.db.users.map(u => `<option value="${u.name}">${u.name}</option>`).join('');
         tSel.innerHTML = rbacUsers || window.appState.staff.map(s => `<option value="${s.name}">${s.name} (${s.category})</option>`).join('') || `<option value="${window.appState.user?.name || 'Docente'}">${window.appState.user?.name || 'Docente'}</option>`;
+        if (prevT) tSel.value = prevT;
       }
-      if (cSel) cSel.innerHTML = window.appState.classes.map(c => `<option value="${c.name}">${c.name}</option>`).join('') || '<option value="Geral">Geral</option>';
+      if (cSel) {
+        const prevC = cSel.value;
+        cSel.innerHTML = window.appState.classes.map(c => `<option value="${c.name}">${c.name}</option>`).join('') || '<option value="Geral">Geral</option>';
+        if (prevC) cSel.value = prevC;
+      }
       if (eBox) {
-        const selSet = new Set(selectedEquipIds.map(String));
+        const currentlyChecked = selectedEquipIds !== null
+          ? selectedEquipIds
+          : [...document.querySelectorAll('input[name="schedEquipChk"]:checked')].map(el => el.value);
+        const selSet = new Set(currentlyChecked.map(String));
+
+        const editId = Number(document.getElementById('editScheduleId')?.value) || 0;
+        const dateVal = document.getElementById('schedDateInput')?.value || '';
+        const selectedSlots = [...document.querySelectorAll('input[name="schedSlotChk"]:checked')].map(el => el.value);
+
+        // Descobre equipamentos já reservados na mesma Data + Aulas
+        const reservedMap = new Map();
+        if (dateVal && selectedSlots.length) {
+          (window.appState.db.schedules || []).forEach(s => {
+            if (s.school_id !== window.appState.activeSchoolId || s.id === editId || s.date !== dateVal) return;
+            const slotOverlap = selectedSlots.some(sl => String(s.slots || '').includes(sl));
+            if (!slotOverlap) return;
+            const sEqs = Array.isArray(s.equip_ids) && s.equip_ids.length ? s.equip_ids : [s.equip_id];
+            sEqs.forEach(eid => {
+              reservedMap.set(String(eid), `${s.teacher_name} (${s.class_name})`);
+            });
+          });
+        }
+
         const mobileSchedEqs = window.appState.equipments
           .filter(e => !isFixedAsset(e))
           .slice()
@@ -1428,17 +1456,21 @@
             if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
             return String(a.num || '').localeCompare(String(b.num || ''), 'pt-BR');
           });
-        eBox.innerHTML = mobileSchedEqs.map(e => `
-          <label style="display:flex;gap:6px;align-items:center;font-weight:400;margin-bottom:4px;">
-            <input type="checkbox" style="width:auto;" name="schedEquipChk" value="${e.id}" ${selSet.has(String(e.id)) ? 'checked' : ''} />
-            ${e.category} • Nº ${e.num}
-          </label>`).join('') || '<span class="muted-hint">Nenhum equipamento móvel cadastrado para agendamento.</span>';
+        eBox.innerHTML = mobileSchedEqs.map(e => {
+          const isReserved = reservedMap.has(String(e.id));
+          const reservedInfo = isReserved ? ` <span class="badge badge-err" style="font-size:10px;">Indisponível — ${reservedMap.get(String(e.id))}</span>` : '';
+          return `
+          <label style="display:flex;gap:6px;align-items:center;font-weight:400;margin-bottom:4px;${isReserved ? 'opacity:0.6;cursor:not-allowed;' : ''}">
+            <input type="checkbox" style="width:auto;" name="schedEquipChk" value="${e.id}" ${isReserved ? 'disabled' : (selSet.has(String(e.id)) ? 'checked' : '')} />
+            ${e.category} • Nº ${e.num}${reservedInfo}
+          </label>`;
+        }).join('') || '<span class="muted-hint">Nenhum equipamento móvel cadastrado para agendamento.</span>';
       }
     }
     function cancelEditSchedule() {
       document.getElementById('editScheduleId').value = '';
       document.getElementById('scheduleForm').reset();
-      document.querySelectorAll('input[name="schedSlotChk"]').forEach(c => c.checked = false);
+      document.querySelectorAll('input[name="schedSlotChk" onchange="populateScheduleDropdowns()"]').forEach(c => c.checked = false);
       populateScheduleDropdowns([]);
       document.getElementById('schedSubmitBtn').textContent = '📅 Confirmar Agendamento';
       document.getElementById('schedCancelEditBtn').classList.add('hidden');
@@ -1454,7 +1486,7 @@
       document.getElementById('schedDateInput').value = s.date;
       document.getElementById('schedObsInput').value = s.obs || '';
       const slotList = String(s.slots || '').split(',').map(v => v.trim());
-      document.querySelectorAll('input[name="schedSlotChk"]').forEach(c => {
+      document.querySelectorAll('input[name="schedSlotChk" onchange="populateScheduleDropdowns()"]').forEach(c => {
         c.checked = slotList.some(sl => sl === c.value || String(s.slots).includes(c.value));
       });
       document.getElementById('schedSubmitBtn').textContent = '💾 Salvar Alterações';
@@ -1466,7 +1498,7 @@
       const editId = Number(document.getElementById('editScheduleId').value) || 0;
       const equipIds = [...document.querySelectorAll('input[name="schedEquipChk"]:checked')].map(el => Number(el.value));
       if (!equipIds.length) return alert('Selecione ao menos um equipamento.');
-      const selectedSlots = [...document.querySelectorAll('input[name="schedSlotChk"]:checked')].map(el => el.value);
+      const selectedSlots = [...document.querySelectorAll('input[name="schedSlotChk" onchange="populateScheduleDropdowns()"]:checked')].map(el => el.value);
       if (!selectedSlots.length) return alert('Selecione ao menos uma aula (1ª a 7ª Aula).');
       const date = document.getElementById('schedDateInput').value;
       const slots = selectedSlots.join(', ');
@@ -1512,11 +1544,14 @@
         addAudit('AGENDAMENTO', eqLabels, `${date} ${slots} - ${teacher} (${className})`);
       }
       saveDB(window.appState.db);
+      syncActiveSlice();
       cancelEditSchedule();
       renderScheduleTable();
+      populateScheduleDropdowns([]);
       return false;
     }
     function renderScheduleTable() {
+      syncActiveSlice();
       const filterDate = document.getElementById('schedFilterDate')?.value || '';
       const list = window.appState.schedules
         .filter(s => !filterDate || s.date === filterDate)
