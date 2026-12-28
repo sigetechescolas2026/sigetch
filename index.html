@@ -476,16 +476,24 @@
               <h2>📅 Agendamento de Equipamentos</h2>
               <p>Bloqueio automático de conflito por data, aula e equipamento • Agenda visível para todos os docentes</p>
             </div>
-            <button type="button" class="btn btn-primary btn-sm" onclick="openScheduleDemandModal()">📈 Infográfico de Demanda</button>
+            
           </div>
           <div class="card-box">
             <form id="scheduleForm" onsubmit="return createScheduleBooking(event);">
               <input type="hidden" id="editScheduleId" value="" />
               <div class="form-row">
-                <div class="form-group"><label>Docente</label><select id="schedTeacherSelect" required></select></div>
-                <div class="form-group"><label>Turma</label><select id="schedClassSelect" required></select></div>
+                <div class="form-group" id="schedTeacherGroup"><label>Docente (Gestão/Adm)</label><select id="schedTeacherSelect"></select></div>
+                <div class="form-group"><label>Turma</label><select id="schedClassSelect" required onchange="renderScheduleClassStudents()"></select></div>
+                <div class="form-group" style="max-width:210px;">
+                  <label>Período / Turno *</label>
+                  <select id="schedShiftSelect" required onchange="populateScheduleDropdowns()">
+                    <option value="Manhã (07:00–14:00)">Manhã (07h00 às 14h00)</option>
+                    <option value="Tarde (14:20–21:30)">Tarde (14h20 às 21h30)</option>
+                  </select>
+                </div>
                 <div class="form-group" style="max-width:170px;"><label>Data</label><input type="date" id="schedDateInput" required onchange="populateScheduleDropdowns()" /></div>
               </div>
+              <div id="schedStudentsPreviewBox" class="card-box hidden" style="margin:6px 0 12px;padding:10px 12px;background:#f8fafc;"></div>
               <div class="form-group">
                 <label>Aulas / Período (Selecione uma ou mais — 1ª a 7ª Aula)</label>
                 <div id="schedSlotsCheckboxes" style="display:flex;flex-wrap:wrap;gap:12px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;">
@@ -517,7 +525,7 @@
               <input type="date" id="schedFilterDate" style="width:auto;padding:5px 8px;border:1px solid #cbd5e1;border-radius:6px;" onchange="renderScheduleTable()" />
             </div>
             <table class="data-table">
-              <thead><tr><th>Data</th><th>Aulas</th><th>Equipamento</th><th>Docente</th><th>Turma</th><th>Observação</th><th>Ações (Gestão/Adm)</th></tr></thead>
+              <thead><tr><th>Data</th><th>Turno</th><th>Aulas</th><th>Equipamento</th><th>Docente</th><th>Turma</th><th>Observação</th><th>Ações</th></tr></thead>
               <tbody id="scheduleTableBody"></tbody>
             </table>
           </div>
@@ -650,7 +658,7 @@
               <button type="button" class="btn btn-primary btn-sm" onclick="openClassroomReportModal()">📄 Relatório de Fim de Aula</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="sendClassroomReportEmail()">✉️ E-mail</button>
               <button type="button" class="btn btn-success btn-sm" onclick="sendClassroomReportWhatsApp()">📲 WhatsApp</button>
-              <button type="button" id="batchReturnLoansBtn" class="btn btn-warning btn-sm" onclick="returnAllLoans()">↩️ Baixa em Lote</button>
+              <button type="button" id="batchReturnLoansBtn" class="btn btn-warning btn-sm" onclick="openBatchReturnLoansModal()">↩️ Baixa em Lote</button>
             </div>
           </div>
           <!-- PAINEL EXCLUSIVO GESTÃO -->
@@ -692,8 +700,13 @@
                 </div>
               </div>
               <div class="form-row">
-                <div class="form-group"><label>Equipamento Disponível (Hard Lock)</label><select id="loanEquipSelect" required></select></div>
+                <div class="form-group"><label>Equipamento Disponível (Hard Lock)</label><select id="loanEquipSelect"></select></div>
                 <div class="form-group"><label>Observações / Ocorrência</label><input id="loanIncident" placeholder="" /></div>
+              </div>
+              <div class="form-group" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;">
+                <label style="margin-bottom:6px;">Vincular Equipamento por Aluno (Caixa de Seleção — Sem Duplicidade)</label>
+                <div id="loanEquipCheckboxes" style="max-height:130px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;"></div>
+                <small class="muted-hint" style="display:block;margin-top:6px;">Dica: você pode selecionar 1 equipamento acima para o aluno escolhido, ou marcar múltiplos equipamentos abaixo para vincular em lote.</small>
               </div>
               <button type="submit" class="btn btn-primary">⚡ Registrar Retirada / Bloquear</button>
             </form>
@@ -719,7 +732,13 @@
               <div class="form-row">
                 <div class="form-group"><label>Equipamento Disponível</label><select id="custodyEquipSelect" required></select></div>
                 <div class="form-group"><label>Responsável</label><input id="custodyRespInput" placeholder="" required /></div>
-                <div class="form-group" style="max-width:170px;"><label>Data</label><input type="date" id="custodyDateInput" required /></div>
+                <div class="form-group" style="max-width:160px;"><label>Data Retirada</label><input type="date" id="custodyDateInput" required /></div>
+                <div class="form-group" style="max-width:160px;"><label>Data Devolução</label><input type="date" id="custodyReturnDateInput" /></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label>CPF do Docente / Responsável</label><input id="custodyCpfInput" placeholder="000.000.000-00" /></div>
+                <div class="form-group"><label>RG</label><input id="custodyRgInput" placeholder="00.000.000-0" /></div>
+                <div class="form-group"><label>Celular</label><input id="custodyPhoneInput" placeholder="(00) 00000-0000" /></div>
               </div>
               <div class="form-group">
                 <label>Observações / Acessórios (ex.: fonte, carregador, capa, mouse)</label>
@@ -730,7 +749,7 @@
           </div>
           <div class="card-box table-responsive">
             <table class="data-table">
-              <thead><tr><th>Equipamento</th><th>Responsável</th><th>Data</th><th>Observações / Acessórios</th><th>Status</th><th>Ações</th></tr></thead>
+              <thead><tr><th>Equipamento</th><th>Responsável / Doc.</th><th>Retirada / Devolução</th><th>Observações / Acessórios</th><th>Status</th><th>Ações</th></tr></thead>
               <tbody id="custodyTableBody"></tbody>
             </table>
           </div>
@@ -943,6 +962,15 @@
     function isMgmtUser() {
       const role = window.appState.user?.role || '';
       return MGMT_ROLES.includes(role);
+    }
+
+    function getClassesForCurrentUser() {
+      const all = window.appState.classes || [];
+      if (isMgmtUser()) return all;
+      const assigned = window.appState.user?.assignedClassIds;
+      if (!Array.isArray(assigned) || !assigned.length) return [];
+      const set = new Set(assigned.map(String));
+      return all.filter(c => set.has(String(c.id)));
     }
 
     function normalizeKey(k) {
@@ -1334,6 +1362,8 @@
       if (delClsBtn) delClsBtn.classList.toggle('hidden', !isMgmtUser());
       const loanTeacherGrp = document.getElementById('loanTeacherGroup');
       if (loanTeacherGrp) loanTeacherGrp.classList.toggle('hidden', !isMgmtUser());
+      const schedTeacherGrp = document.getElementById('schedTeacherGroup');
+      if (schedTeacherGrp) schedTeacherGrp.classList.toggle('hidden', !isMgmtUser());
       const batchRetBtn = document.getElementById('batchReturnLoansBtn');
       if (batchRetBtn) batchRetBtn.classList.remove('hidden');
 
@@ -1413,7 +1443,9 @@
 
       document.getElementById('custodyTableBody').innerHTML = window.appState.custody.map(c => `
         <tr>
-          <td>${escapeHtml(c.equip_label)}</td><td>${escapeHtml(c.responsible)}</td><td>${escapeHtml(c.start_date)}</td>
+          <td>${escapeHtml(c.equip_label)}</td>
+          <td><strong>${escapeHtml(c.responsible)}</strong><br><small class="muted-hint">CPF: ${escapeHtml(c.cpf || '-')} | RG: ${escapeHtml(c.rg || '-')}<br>Cel: ${escapeHtml(c.phone || '-')}</small></td>
+          <td>Ret: ${escapeHtml(c.start_date || '-')}<br><small class="muted-hint">Dev: ${escapeHtml(c.return_date || '-')}</small></td>
           <td>${escapeHtml(c.obs || '-')}</td>
           <td><span class="badge ${c.status === 'ATIVO' ? 'badge-use' : 'badge-ok'}">${escapeHtml(c.status)}</span></td>
           <td style="display:flex;gap:4px;flex-wrap:wrap;">
@@ -1500,9 +1532,12 @@
       }
       if (cSel) {
         const prevC = cSel.value;
-        cSel.innerHTML = window.appState.classes.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('') || '<option value="Geral">Geral</option>';
-        if (prevC) cSel.value = prevC;
+        const allowedClasses = getClassesForCurrentUser();
+        cSel.innerHTML = allowedClasses.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('')
+          || (isMgmtUser() ? '<option value="Geral">Geral</option>' : '<option value="">Nenhuma turma vinculada (solicite à Gestão)</option>');
+        if (prevC && allowedClasses.some(c => c.name === prevC)) cSel.value = prevC;
       }
+      renderScheduleClassStudents();
       if (eBox) {
         const currentlyChecked = selectedEquipIds !== null
           ? selectedEquipIds
@@ -1547,6 +1582,24 @@
         }).join('') || '<span class="muted-hint">Nenhum equipamento móvel cadastrado para agendamento.</span>';
       }
     }
+    function renderScheduleClassStudents() {
+      const box = document.getElementById('schedStudentsPreviewBox');
+      if (!box) return;
+      const clsName = document.getElementById('schedClassSelect')?.value || '';
+      const cls = (window.appState.classes || []).find(c => c.name === clsName);
+      if (!cls || !(cls.students || []).length) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      const sts = cls.students.slice().sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+      box.classList.remove('hidden');
+      box.innerHTML = `<strong style="font-size:12px;color:#0a2540;">👥 Alunos da Turma ${escapeHtml(cls.name)} (${sts.length}):</strong>
+        <div style="margin-top:4px;font-size:12px;max-height:76px;overflow-y:auto;color:#334155;">
+          ${sts.map((s, i) => `${i + 1}. ${escapeHtml(s.name)}${s.ra ? ' (' + escapeHtml(s.ra) + ')' : ''}`).join(' • ')}
+        </div>`;
+    }
+
     function cancelEditSchedule() {
       document.getElementById('editScheduleId').value = '';
       document.getElementById('scheduleForm').reset();
@@ -1582,7 +1635,8 @@
       if (!selectedSlots.length) return alert('Selecione ao menos uma aula (1ª a 7ª Aula).');
       const date = document.getElementById('schedDateInput').value;
       const slots = selectedSlots.join(', ');
-      const teacher = document.getElementById('schedTeacherSelect').value;
+      const teacher = isMgmtUser() ? (document.getElementById('schedTeacherSelect').value || window.appState.user?.name || 'Gestão') : (window.appState.user?.name || 'Docente');
+      const shift = document.getElementById('schedShiftSelect')?.value || 'Manhã (07:00–14:00)';
       const className = document.getElementById('schedClassSelect').value;
       const obs = document.getElementById('schedObsInput').value.trim();
 
@@ -1611,6 +1665,7 @@
           existing.teacher_name = teacher;
           existing.class_name = className;
           existing.date = date;
+          existing.shift = shift;
           existing.slots = slots;
           existing.obs = obs;
           addAudit('ALTERACAO_AGENDAMENTO', eqLabels, `${date} ${slots} - ${teacher} (${className})`);
@@ -1619,7 +1674,7 @@
         window.appState.db.schedules.unshift({
           id: genId(), school_id: window.appState.activeSchoolId,
           equip_id: equipIds[0], equip_ids: equipIds, equip_label: eqLabels,
-          teacher_name: teacher, class_name: className, date, slots, obs
+          teacher_name: teacher, class_name: className, date, shift, slots, obs
         });
         addAudit('AGENDAMENTO', eqLabels, `${date} ${slots} - ${teacher} (${className})`);
       }
@@ -1637,16 +1692,25 @@
         .filter(s => !filterDate || s.date === filterDate)
         .sort((a, b) => a.date.localeCompare(b.date));
       const canManage = isMgmtUser();
-      document.getElementById('scheduleTableBody').innerHTML = list.map(s => `
+      const myName = String(window.appState.user?.name || '').trim().toLowerCase();
+      document.getElementById('scheduleTableBody').innerHTML = list.map(s => {
+        const isOwner = String(s.teacher_name || '').trim().toLowerCase() === myName;
+        return `
         <tr>
-          <td><strong>${escapeHtml(s.date)}</strong></td><td>${escapeHtml(s.slots)}</td><td>${escapeHtml(s.equip_label)}</td>
-          <td>${escapeHtml(s.teacher_name)}</td><td>${escapeHtml(s.class_name)}</td><td>${escapeHtml(s.obs || '-')}</td>
+          <td><strong>${escapeHtml(s.date)}</strong></td>
+          <td><small>${escapeHtml(s.shift || 'Geral')}</small></td>
+          <td>${escapeHtml(s.slots)}</td>
+          <td>${escapeHtml(s.equip_label)}</td>
+          <td>${escapeHtml(s.teacher_name)}</td>
+          <td>${escapeHtml(s.class_name)}</td>
+          <td>${escapeHtml(s.obs || '-')}</td>
           <td style="display:flex;gap:4px;flex-wrap:wrap;">
-            ${canManage ? `<button class="btn btn-warning btn-sm" onclick="editSchedule(${s.id})">Alterar</button>
-            <button class="btn btn-primary btn-sm" onclick="reassignSchedule(${s.id})">Remanejar</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteSchedule(${s.id})">Cancelar</button>` : '<span class="muted-hint">Somente Gestão</span>'}
+            ${(canManage || isOwner) ? `<button class="btn btn-warning btn-sm" onclick="editSchedule(${s.id})">Editar Qtd/Aulas</button>` : ''}
+            ${canManage ? `<button class="btn btn-primary btn-sm" onclick="reassignSchedule(${s.id})">Remanejar</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteSchedule(${s.id})">Cancelar</button>` : (!isOwner ? '<span class="muted-hint">Somente Gestão</span>' : '')}
           </td>
-        </tr>`).join('') || '<tr><td colspan="7" class="muted-hint">Nenhum agendamento registrado.</td></tr>';
+        </tr>`;
+      }).join('') || '<tr><td colspan="8" class="muted-hint">Nenhum agendamento registrado.</td></tr>';
     }
     function reassignSchedule(id) {
       const s = window.appState.db.schedules.find(x => x.id === id); if (!s) return;
@@ -1897,8 +1961,21 @@
         out: editItem ? editItem.checkoutDate || '' : '',
         ret: editItem ? editItem.returnDate || '' : ''
       };
+      const availForInter = (window.appState.equipments || []).filter(e => e.status === 'disponivel');
+      const batchPickerHtml = isEdit ? '' : `
+        <div class="form-group" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;margin-bottom:10px;">
+          <label style="margin-bottom:4px;">Selecionar Equipamentos Cadastrados (Em Lote)</label>
+          <div style="max-height:130px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;">
+            ${availForInter.map(eq => `<label style="display:flex;align-items:center;gap:6px;font-weight:400;font-size:12px;margin:0;">
+              <input type="checkbox" style="width:auto;" class="il-eq-chk" value="${eq.id}" />
+              <strong>Nº ${escapeHtml(eq.num)}</strong> ${escapeHtml(eq.category)} • ${escapeHtml(eq.brand)} ${escapeHtml(eq.model || '')} | S/N: ${escapeHtml(eq.serial || '-')}
+            </label>`).join('') || '<span class="muted-hint">Nenhum equipamento disponível no inventário. Use o preenchimento manual abaixo.</span>'}
+          </div>
+          <small class="muted-hint" style="display:block;margin-top:4px;">Se nenhum item for marcado acima, será usado o cadastro manual abaixo.</small>
+        </div>`;
       showModal(isEdit ? 'Editar Empréstimo Interescolar' : 'Novo Empréstimo Interescolar', `
         <input type="hidden" id="ilEditId" value="${v.id}" />
+        ${batchPickerHtml}
         <div class="form-row">
           <div class="form-group"><label>Escola Destino</label><input id="ilTarget" value="${escapeHtml(v.target)}" placeholder="" /></div>
           <div class="form-group"><label>Tipo</label><input id="ilType" value="${escapeHtml(v.type)}" /></div>
@@ -1935,10 +2012,27 @@
         if (existing) Object.assign(existing, payload);
         addAudit('EDICAO_INTERESCOLAR', payload.serial || '-', `${payload.targetSchool} • ${payload.type}`);
       } else {
-        window.appState.db.interSchoolLoans.unshift(Object.assign({
-          id: genId(), school_id: window.appState.activeSchoolId, returned: false
-        }, payload));
-        addAudit('NOVO_INTERESCOLAR', payload.serial || '-', `${payload.targetSchool} • ${payload.type}`);
+        const pickedIds = [...document.querySelectorAll('.il-eq-chk:checked')].map(el => Number(el.value));
+        if (pickedIds.length) {
+          pickedIds.forEach((eid, idx) => {
+            const eq = window.appState.db.equipments.find(e => e.id === eid);
+            if (!eq) return;
+            eq.status = 'emprestado';
+            window.appState.db.interSchoolLoans.unshift({
+              id: genId() + idx, school_id: window.appState.activeSchoolId, returned: false,
+              targetSchool: payload.targetSchool,
+              type: eq.category || payload.type, model: eq.model || '', brand: eq.brand || '',
+              serial: eq.serial || '-', equipNum: eq.num || '-', qty: 1,
+              checkoutDate: payload.checkoutDate, returnDate: payload.returnDate
+            });
+          });
+          addAudit('NOVO_INTERESCOLAR_LOTE', '-', `${pickedIds.length} itens para ${payload.targetSchool}`);
+        } else {
+          window.appState.db.interSchoolLoans.unshift(Object.assign({
+            id: genId(), school_id: window.appState.activeSchoolId, returned: false
+          }, payload));
+          addAudit('NOVO_INTERESCOLAR', payload.serial || '-', `${payload.targetSchool} • ${payload.type}`);
+        }
       }
       saveDB(window.appState.db); closeModal(); renderAll();
     }
@@ -2268,8 +2362,12 @@
           <div class="form-group" style="margin-bottom:8px;"><label>Senha Temporária (mín. 8) *</label><input id="uPwd" placeholder="Mínimo 8 caracteres" required /></div>
         </div>
         <label style="font-size:12px;font-weight:700;">Módulos Liberados: *</label>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 10px;margin:6px 0 12px;font-size:12.5px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 10px;margin:6px 0 10px;font-size:12.5px;">
           ${ALL_MODULES.map(m => `<label style="display:flex;gap:5px;align-items:center;font-weight:400;margin:0;"><input type="checkbox" style="width:auto;" class="u-mod" value="${m.id}" checked /> ${m.label}</label>`).join('')}
+        </div>
+        <label style="font-size:12px;font-weight:700;">Turmas Vinculadas ao Docente (para Agendamento / Controle em Sala):</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:6px 0 12px;max-height:110px;overflow-y:auto;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font-size:12px;">
+          ${(window.appState.classes || []).map(c => `<label style="display:flex;gap:5px;align-items:center;font-weight:400;margin:0;"><input type="checkbox" style="width:auto;" class="u-cls" value="${c.id}" /> ${escapeHtml(c.name)}</label>`).join('') || '<span class="muted-hint">Nenhuma turma cadastrada ainda.</span>'}
         </div>
         <button class="btn btn-primary btn-block" onclick="saveNewUser()">Criar Usuário</button>
       `);
@@ -2282,12 +2380,13 @@
       const role = document.getElementById('uRole').value;
       const password = (document.getElementById('uPwd').value || '').trim();
       const mods = [...document.querySelectorAll('.u-mod:checked')].map(el => el.value);
+      const assignedClassIds = [...document.querySelectorAll('.u-cls:checked')].map(el => Number(el.value));
       if (!validateUserFields({ name, username, email, phone, password, mods, requirePassword: true })) return;
       if (!confirm(`Confirmar cadastro de novo usuário?\n\nNome: ${name}\nLogin: ${username}\nE-mail: ${email}\nCelular: ${phone}\nPerfil que será cadastrado: ${role}`)) return;
       window.appState.db.users.push({
         id: genId(), name,
         username: username.toLowerCase(), email: email.toLowerCase(),
-        phone, role, password, mustChangePassword: true, allowedModules: mods
+        phone, role, password, mustChangePassword: true, allowedModules: mods, assignedClassIds
       });
       addAudit('NOVO_USUARIO', '-', `Usuário cadastrado: ${username} (${role})`);
       saveDB(window.appState.db); closeModal(); renderAll();
@@ -2323,8 +2422,12 @@
           </select>
         </div>
         <label style="font-size:12px;font-weight:700;">Módulos Liberados: *</label>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 10px;margin:6px 0 12px;font-size:12.5px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 10px;margin:6px 0 10px;font-size:12.5px;">
           ${ALL_MODULES.map(m => `<label style="display:flex;gap:5px;align-items:center;font-weight:400;margin:0;"><input type="checkbox" style="width:auto;" class="eu-mod" value="${m.id}" ${modsSet.has(m.id) ? 'checked' : ''} /> ${m.label}</label>`).join('')}
+        </div>
+        <label style="font-size:12px;font-weight:700;">Turmas Vinculadas ao Docente:</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:6px 0 12px;max-height:110px;overflow-y:auto;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font-size:12px;">
+          ${(() => { const clsSet = new Set((u.assignedClassIds || []).map(String)); return (window.appState.classes || []).map(c => `<label style="display:flex;gap:5px;align-items:center;font-weight:400;margin:0;"><input type="checkbox" style="width:auto;" class="eu-cls" value="${c.id}" ${clsSet.has(String(c.id)) ? 'checked' : ''} /> ${escapeHtml(c.name)}</label>`).join('') || '<span class="muted-hint">Nenhuma turma cadastrada ainda.</span>'; })()}
         </div>
         <button class="btn btn-primary btn-block" onclick="saveEditUser()">💾 Salvar Alterações</button>
       `);
@@ -2339,6 +2442,7 @@
       const phone = document.getElementById('euPhone').value.trim();
       const role = document.getElementById('euRole').value;
       const mods = [...document.querySelectorAll('.eu-mod:checked')].map(el => el.value);
+      const assignedClassIds = [...document.querySelectorAll('.eu-cls:checked')].map(el => Number(el.value));
       if (!validateUserFields({ name, username, email, phone, mods, ignoreId: id, requirePassword: false })) return;
       if (!confirm(`Confirmar atualização do usuário?\n\nNome: ${name}\nLogin: ${username}\nE-mail: ${email}\nCelular: ${phone}\nPerfil que será salvo: ${role}`)) return;
       u.name = name;
@@ -2347,6 +2451,7 @@
       u.phone = phone;
       u.role = role;
       u.allowedModules = mods;
+      u.assignedClassIds = assignedClassIds;
       if (window.appState.user && window.appState.user.id === u.id) {
         window.appState.user = u;
         localStorage.setItem(SESSION_KEY, JSON.stringify(u));
@@ -2390,8 +2495,10 @@
       }
       if (cSel) {
         const prevClass = cSel.value;
-        cSel.innerHTML = window.appState.classes.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('') || '<option value="">Geral</option>';
-        if (prevClass && window.appState.classes.some(c => String(c.id) === String(prevClass))) cSel.value = prevClass;
+        const allowedClasses = getClassesForCurrentUser();
+        cSel.innerHTML = allowedClasses.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('')
+          || (isMgmtUser() ? '<option value="">Geral</option>' : '<option value="">Nenhuma turma vinculada</option>');
+        if (prevClass && allowedClasses.some(c => String(c.id) === String(prevClass))) cSel.value = prevClass;
       }
       if (eSel) {
         const selectedTeacher = (tSel && tSel.value) ? tSel.value : currentName;
@@ -2422,6 +2529,14 @@
           });
         eSel.innerHTML = avail.map(e => `<option value="${e.id}">${schedEquipIds.has(Number(e.id)) ? '📅 [Agendado] ' : ''}Nº ${escapeHtml(e.num)} ${escapeHtml(e.category)} - ${escapeHtml(e.brand)} ${escapeHtml(e.model || '')}</option>`).join('')
           || '<option value="">Nenhum disponível (Hard Lock ativo)</option>';
+        const eChkBox = document.getElementById('loanEquipCheckboxes');
+        if (eChkBox) {
+          eChkBox.innerHTML = avail.map(e => `<label style="display:flex;align-items:center;gap:6px;font-weight:400;font-size:12.5px;margin:0;">
+            <input type="checkbox" style="width:auto;" class="loan-eq-chk" value="${e.id}" />
+            ${schedEquipIds.has(Number(e.id)) ? '<span class="badge badge-ok" style="font-size:10px;">Agendado</span>' : ''}
+            <strong>Nº ${escapeHtml(e.num)}</strong> ${escapeHtml(e.category)} — ${escapeHtml(e.brand)} ${escapeHtml(e.model || '')}
+          </label>`).join('') || '<span class="muted-hint">Nenhum equipamento disponível para vinculação.</span>';
+        }
       }
       populateLoanStudents();
     }
@@ -2514,9 +2629,10 @@
     }
     function submitLoan(e) {
       e.preventDefault();
-      const eqId = Number(document.getElementById('loanEquipSelect').value);
-      const eq = window.appState.db.equipments.find(item => item.id === eqId);
-      if (!eq || eq.status !== 'disponivel') return alert('Equipamento indisponível (Hard Lock ativo).');
+      const checkedIds = [...document.querySelectorAll('.loan-eq-chk:checked')].map(el => Number(el.value));
+      const selectId = Number(document.getElementById('loanEquipSelect').value) || 0;
+      const targetIds = checkedIds.length ? checkedIds : (selectId ? [selectId] : []);
+      if (!targetIds.length) return alert('Selecione ao menos um equipamento disponível.');
       const studentName = document.getElementById('loanStudentSelect').value || '-';
       if (studentName !== '-' && window.appState.db.loans.some(l => l.school_id === window.appState.activeSchoolId && !l.returned_at && l.student_name === studentName)) {
         return alert('Bloqueado: este aluno já possui um equipamento ativo.');
@@ -2524,16 +2640,25 @@
       const selectedLoanSlots = [...document.querySelectorAll('input[name="loanSlotChk"]:checked')].map(el => el.value);
       if (!selectedLoanSlots.length) return alert('Selecione ao menos uma aula (1ª a 7ª Aula).');
       const cls = window.appState.classes.find(c => c.id === Number(document.getElementById('loanClassSelect').value));
-      eq.status = 'em_uso';
-      window.appState.db.loans.unshift({
-        id: genId(), school_id: window.appState.activeSchoolId,
-        equip_id: eq.id, equip_label: `Nº ${eq.num} ${eq.category} ${eq.brand}`,
-        teacher_name: document.getElementById('loanTeacherSelect').value,
-        student_name: studentName, class_name: cls?.name || 'Geral',
-        slot: selectedLoanSlots.join(', '),
-        incident: document.getElementById('loanIncident').value.trim(), returned_at: null
+      const teacherVal = isMgmtUser() ? (document.getElementById('loanTeacherSelect').value || window.appState.user?.name || 'Gestão') : (window.appState.user?.name || 'Docente');
+      const incidentVal = document.getElementById('loanIncident').value.trim();
+      let linked = 0;
+      targetIds.forEach((eid, idx) => {
+        const eq = window.appState.db.equipments.find(item => item.id === eid);
+        if (!eq || eq.status !== 'disponivel') return;
+        eq.status = 'em_uso';
+        window.appState.db.loans.unshift({
+          id: genId() + idx, school_id: window.appState.activeSchoolId,
+          equip_id: eq.id, equip_label: `Nº ${eq.num} ${eq.category} ${eq.brand}`,
+          teacher_name: teacherVal,
+          student_name: studentName, class_name: cls?.name || 'Geral',
+          slot: selectedLoanSlots.join(', '),
+          incident: incidentVal, returned_at: null
+        });
+        addAudit('EMPRÉSTIMO SALA', eq.asset_tag, `Bloqueado para ${studentName}`);
+        linked++;
       });
-      addAudit('EMPRÉSTIMO SALA', eq.asset_tag, `Bloqueado para ${studentName}`);
+      if (!linked) return alert('Nenhum dos equipamentos selecionados estava disponível (Hard Lock ativo).');
       document.getElementById('loanIncident').value = '';
       saveDB(window.appState.db); renderAll(); return false;
     }
@@ -2569,7 +2694,14 @@
           </select>
         </div>
         <div class="form-group">
-          <label>Motivo / Defeito do Equipamento Anterior</label>
+          <label>Condição do Equipamento Anterior</label>
+          <select id="swapOldStatusSelect">
+            <option value="danificado">Danificado / Defeito (bloquear para manutenção)</option>
+            <option value="disponivel">Funcional (liberar para outro aluno)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Motivo / Observação da Troca</label>
           <input id="swapReasonInput" value="Defeito / sem bateria" placeholder="" />
         </div>
         <button type="button" class="btn btn-warning btn-block" onclick="confirmSwapLoanEquipment(${loanId})">✅ Confirmar Substituição</button>
@@ -2583,7 +2715,8 @@
       const newEq = window.appState.db.equipments.find(e => e.id === newEqId);
       if (!newEq) return alert('Selecione um equipamento substituto válido.');
       const reason = document.getElementById('swapReasonInput').value.trim() || 'Substituição solicitada';
-      if (oldEq) oldEq.status = 'danificado';
+      const oldNewStatus = document.getElementById('swapOldStatusSelect')?.value || 'danificado';
+      if (oldEq) oldEq.status = oldNewStatus;
       l.returned_at = new Date().toLocaleString('pt-BR');
       l.incident = `Trocado: ${reason}`;
       newEq.status = 'em_uso';
@@ -2601,6 +2734,39 @@
       l.returned_at = new Date().toLocaleString('pt-BR');
       const eq = window.appState.db.equipments.find(e => e.id === l.equip_id); if (eq) eq.status = 'disponivel';
       addAudit('BAIXA_SALA', l.equip_label, 'Equipamento liberado'); localStorage.setItem('sigetech_last_release_msg', `${l.equip_label} foi liberado por ${window.appState.user?.name || 'Gestão'} em ${new Date().toLocaleTimeString('pt-BR')}.`); saveDB(window.appState.db); renderAll();
+    }
+    function openBatchReturnLoansModal() {
+      const active = (window.appState.loans || []).filter(l => !l.returned_at);
+      if (!active.length) return alert('Não há equipamentos vinculados/em uso no momento.');
+      showModal('↩️ Baixa em Lote — Equipamentos Vinculados', `
+        <p class="muted-hint" style="margin-bottom:8px;">Confira e marque os equipamentos que deseja devolver agora (${active.length} em uso):</p>
+        <div style="margin-bottom:8px;display:flex;gap:8px;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="document.querySelectorAll('.br-loan-chk').forEach(c=>c.checked=true)">Marcar Todos</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="document.querySelectorAll('.br-loan-chk').forEach(c=>c.checked=false)">Limpar</button>
+        </div>
+        <div style="max-height:260px;overflow-y:auto;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;margin-bottom:12px;">
+          ${active.map(l => `<label style="display:flex;align-items:center;gap:6px;font-weight:400;margin-bottom:6px;font-size:12.5px;">
+            <input type="checkbox" style="width:auto;" class="br-loan-chk" value="${l.id}" checked />
+            <strong>${escapeHtml(l.equip_label)}</strong> — ${escapeHtml(l.student_name)} (${escapeHtml(l.class_name)}) • Prof.: ${escapeHtml(l.teacher_name || '-')}
+          </label>`).join('')}
+        </div>
+        <button type="button" class="btn btn-success btn-block" onclick="confirmBatchReturnLoans()">✅ Confirmar Baixa dos Selecionados</button>
+      `);
+    }
+    function confirmBatchReturnLoans() {
+      const ids = [...document.querySelectorAll('.br-loan-chk:checked')].map(el => Number(el.value));
+      if (!ids.length) return alert('Selecione ao menos um equipamento para dar baixa.');
+      const now = new Date().toLocaleString('pt-BR');
+      ids.forEach(lid => {
+        const l = window.appState.db.loans.find(x => x.id === lid);
+        if (!l || l.returned_at) return;
+        l.returned_at = now;
+        const eq = window.appState.db.equipments.find(e => e.id === l.equip_id);
+        if (eq) eq.status = 'disponivel';
+      });
+      addAudit('BAIXA_LOTE_SALA', '-', `${ids.length} equipamento(s) devolvido(s)`);
+      localStorage.setItem('sigetech_last_release_msg', `${ids.length} equipamento(s) foram liberados em lote por ${window.appState.user?.name || 'Gestão'} em ${new Date().toLocaleTimeString('pt-BR')}.`);
+      saveDB(window.appState.db); closeModal(); renderAll();
     }
     function returnAllLoans() {
       withLoading('Devolvendo todos...', () => {
@@ -2621,11 +2787,16 @@
         eq.status = 'emprestado';
         const resp = document.getElementById('custodyRespInput').value.trim();
         const obs = document.getElementById('custodyObsInput').value.trim();
+        const cpf = (document.getElementById('custodyCpfInput')?.value || '').trim();
+        const rg = (document.getElementById('custodyRgInput')?.value || '').trim();
+        const phone = (document.getElementById('custodyPhoneInput')?.value || '').trim();
+        const return_date = (document.getElementById('custodyReturnDateInput')?.value || '').trim();
         window.appState.db.custody.unshift({
           id: genId(), school_id: window.appState.activeSchoolId, equip_id: eq.id,
           equip_num: eq.num, equip_brand: eq.brand, equip_model: eq.model || '-', equip_serial: eq.serial || '-',
           equip_label: `Nº ${eq.num} ${eq.category} ${eq.brand} ${eq.model || ''}`,
-          responsible: resp, start_date: document.getElementById('custodyDateInput').value, obs, status: 'ATIVO'
+          responsible: resp, cpf, rg, phone,
+          start_date: document.getElementById('custodyDateInput').value, return_date, obs, status: 'ATIVO'
         });
         addAudit('TERMO DE POSSE', eq.asset_tag, 'Responsável: ' + resp);
         saveDB(window.appState.db); e.target.reset(); renderAll();
@@ -2645,7 +2816,8 @@
             <li><strong>Marca:</strong> ${escapeHtml(c.equip_brand || '-')}</li>
             <li><strong>Modelo:</strong> ${escapeHtml(c.equip_model || '-')}</li>
             <li><strong>Número de Série (S/N):</strong> ${escapeHtml(c.equip_serial || '-')}</li>
-            <li><strong>Data de Retirada:</strong> ${escapeHtml(c.start_date)}</li>
+            <li><strong>CPF:</strong> ${escapeHtml(c.cpf || '-')} &nbsp;|&nbsp; <strong>RG:</strong> ${escapeHtml(c.rg || '-')} &nbsp;|&nbsp; <strong>Celular:</strong> ${escapeHtml(c.phone || '-')}</li>
+            <li><strong>Data de Retirada:</strong> ${escapeHtml(c.start_date)} &nbsp;|&nbsp; <strong>Previsão de Devolução:</strong> ${escapeHtml(c.return_date || '-')}</li>
             <li><strong>Observações / Acessórios:</strong> ${escapeHtml(c.obs || 'Nenhum acessório adicional informado.')}</li>
           </ul>
           <br><p>Data: ______ / ______ / ________</p><br>
@@ -2668,7 +2840,8 @@
         '<li><strong>Marca:</strong> ' + escapeHtml(c.equip_brand || '-') + '</li>' +
         '<li><strong>Modelo:</strong> ' + escapeHtml(c.equip_model || '-') + '</li>' +
         '<li><strong>Número de Série (S/N):</strong> ' + escapeHtml(c.equip_serial || '-') + '</li>' +
-        '<li><strong>Data de Retirada:</strong> ' + escapeHtml(c.start_date) + '</li>' +
+        '<li><strong>CPF:</strong> ' + escapeHtml(c.cpf || '-') + ' | <strong>RG:</strong> ' + escapeHtml(c.rg || '-') + ' | <strong>Celular:</strong> ' + escapeHtml(c.phone || '-') + '</li>' +
+        '<li><strong>Data de Retirada:</strong> ' + escapeHtml(c.start_date) + ' | <strong>Previsão de Devolução:</strong> ' + escapeHtml(c.return_date || '-') + '</li>' +
         '<li><strong>Observações / Acessórios:</strong> ' + escapeHtml(c.obs || 'Nenhum acessório adicional.') + '</li>' +
         '</ul><br><br><p>_________________________________________<br>Assinatura do Responsável</p>' +
         '<br><p>_________________________________________<br>Assinatura da Gestão Escolar</p></div>'
