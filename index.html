@@ -336,8 +336,20 @@
       }
       body.printing-labels .eq-print-area {
         overflow: visible !important;
-        margin: 0 auto !important;
-        padding: 0 !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+      }
+      body.printing-labels .eq-sheet-page {
+        box-sizing: border-box !important;
+        background: #fff !important;
+        display: grid !important;
+        page-break-after: always;
+        break-after: page;
+        overflow: hidden !important;
+      }
+      body.printing-labels .eq-sheet-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
       }
       body.printing-labels .eq-label { border: none !important; }
     }
@@ -3240,7 +3252,7 @@ Perfil que será salvo: ${role}`)) return;
       { id: 'a4_3x10', group: 'Folha A4 (Adesivas)', name: 'A4 — 30 etiquetas (66,7 × 25,4 mm • 3×10)', mode: 'sheet', cols: 3, rows: 10, widthMm: 66.7, heightMm: 25.4, gapXMm: 2.5, gapYMm: 0, marginTopMm: 21.5, marginLeftMm: 2.45, pageW: 210, pageH: 297, qrPx: 68, fontScale: 0.78 },
       { id: 'a4_2x7', group: 'Folha A4 (Adesivas)', name: 'A4 — 14 etiquetas (99,1 × 38,1 mm • 2×7)', mode: 'sheet', cols: 2, rows: 7, widthMm: 99.1, heightMm: 38.1, gapXMm: 2.5, gapYMm: 0, marginTopMm: 15.15, marginLeftMm: 4.65, pageW: 210, pageH: 297, qrPx: 98, fontScale: 1.0 },
       { id: 'a4_2x5', group: 'Folha A4 (Adesivas)', name: 'A4 — 10 etiquetas (99,1 × 55,0 mm • 2×5)', mode: 'sheet', cols: 2, rows: 5, widthMm: 99.1, heightMm: 55.0, gapXMm: 2.5, gapYMm: 0, marginTopMm: 11.0, marginLeftMm: 4.65, pageW: 210, pageH: 297, qrPx: 118, fontScale: 1.1 },
-      { id: 'a4_3x7', group: 'Folha A4 (Adesivas)', name: 'A4 — 21 etiquetas (63,5 × 38,1 mm • 3×7)', mode: 'sheet', cols: 3, rows: 7, widthMm: 63.5, heightMm: 38.1, gapXMm: 2.55, gapYMm: 0, marginTopMm: 15.15, marginLeftMm: 7.2, pageW: 210, pageH: 297, qrPx: 82, fontScale: 0.86 },
+      { id: 'a4_3x7', group: 'Folha A4 (Adesivas)', name: 'A4 — 21 etiquetas (Pimaco A4360 • 63,5 × 38,1 mm • 3×7)', mode: 'sheet', cols: 3, rows: 7, widthMm: 63.5, heightMm: 38.1, gapXMm: 2.6, gapYMm: 0, marginTopMm: 15.2, marginLeftMm: 7.2, marginRightMm: 7.2, pageW: 210, pageH: 297, qrPx: 82, fontScale: 0.86 },
       { id: 'a4_3x8', group: 'Folha A4 (Adesivas)', name: 'A4 — 24 etiquetas (64,6 × 33,8 mm • 3×8)', mode: 'sheet', cols: 3, rows: 8, widthMm: 64.6, heightMm: 33.8, gapXMm: 2.5, gapYMm: 0, marginTopMm: 13.3, marginLeftMm: 5.6, pageW: 210, pageH: 297, qrPx: 76, fontScale: 0.82 },
       { id: 'a4_3x9', group: 'Folha A4 (Adesivas)', name: 'A4 — 27 etiquetas (63,5 × 29,6 mm • 3×9)', mode: 'sheet', cols: 3, rows: 9, widthMm: 63.5, heightMm: 29.6, gapXMm: 2.55, gapYMm: 0, marginTopMm: 15.3, marginLeftMm: 7.2, pageW: 210, pageH: 297, qrPx: 70, fontScale: 0.8 },
       { id: 'a4_4x11', group: 'Folha A4 (Adesivas)', name: 'A4 — 44 etiquetas (48,5 × 25,4 mm • 4×11)', mode: 'sheet', cols: 4, rows: 11, widthMm: 48.5, heightMm: 25.4, gapXMm: 2, gapYMm: 0, marginTopMm: 8.8, marginLeftMm: 5.0, pageW: 210, pageH: 297, qrPx: 58, fontScale: 0.68 },
@@ -3396,18 +3408,25 @@ Perfil que será salvo: ${role}`)) return;
       const dyn = document.getElementById('dynamicPageStyle');
       const totalGridW = (preset.cols * preset.widthMm) + ((preset.cols - 1) * preset.gapXMm);
       const calcMarginL = preset.marginLeftMm !== undefined ? preset.marginLeftMm : Math.max(0, (preset.pageW - totalGridW) / 2);
+      const calcMarginR = preset.marginRightMm !== undefined ? preset.marginRightMm : calcMarginL;
       const calcMarginT = preset.marginTopMm !== undefined ? preset.marginTopMm : (preset.mode === 'thermal' ? 0 : 12);
       if (dyn) {
         dyn.textContent = preset.mode === 'thermal'
           ? `@media print { @page { size: ${preset.pageW}mm ${preset.pageH}mm; margin: 0; } }`
-          : `@media print { @page { size: ${preset.pageW}mm ${preset.pageH}mm; margin: 0; } body.printing-labels #labelPrintMount { padding: ${calcMarginT}mm ${calcMarginL}mm !important; box-sizing: border-box !important; width: ${preset.pageW}mm !important; } }`;
+          : `@media print { @page { size: ${preset.pageW}mm ${preset.pageH}mm; margin: 0; } body.printing-labels #labelPrintMount { padding: 0 !important; margin: 0 !important; width: ${preset.pageW}mm !important; } }`;
       }
 
       area.innerHTML = '';
+      area.style.display = 'grid';
+      area.style.boxSizing = 'border-box';
       area.style.gridTemplateColumns = `repeat(${preset.cols}, ${preset.widthMm}mm)`;
+      area.style.gridTemplateRows = `repeat(${preset.rows}, ${preset.heightMm}mm)`;
       area.style.columnGap = `${preset.gapXMm}mm`;
       area.style.rowGap = `${preset.gapYMm}mm`;
-      area.style.width = `${totalGridW}mm`;
+      area.style.width = `${preset.pageW}mm`;
+      area.style.paddingTop = `${calcMarginT}mm`;
+      area.style.paddingLeft = `${calcMarginL}mm`;
+      area.style.paddingRight = `${calcMarginR}mm`;
       area.style.margin = '0 auto';
 
       if (!list.length) {
