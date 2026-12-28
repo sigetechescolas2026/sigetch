@@ -312,17 +312,32 @@
     .eq-label-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
 
     @media print {
+      body.printing-labels {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+      }
+      body.printing-labels #appWrapper,
       body.printing-labels .app-view,
       body.printing-labels .sidebar,
       body.printing-labels .topbar,
       body.printing-labels .no-print,
-      body.printing-labels .modal-backdrop { display: none !important; }
+      body.printing-labels .modal-backdrop,
+      body.printing-labels #modalRoot,
+      body.printing-labels #authOverlay,
+      body.printing-labels #globalLoading { display: none !important; }
       body.printing-labels #labelPrintMount {
-        display: block !important; position: static !important;
-        width: 100%; background: #fff; margin: 0; padding: 0;
+        display: block !important;
+        position: static !important;
+        width: 100%;
+        background: #fff;
+        margin: 0 !important;
+        padding: 0 !important;
       }
       body.printing-labels .eq-print-area {
         overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
       }
       body.printing-labels .eq-label { border: 0.6pt solid #000; }
     }
@@ -3222,24 +3237,24 @@ Perfil que será salvo: ${role}`)) return;
 
     /* ================= ETIQUETAS PATRIMONIAIS (QR CODE) ================= */
     const LABEL_PRESETS = [
-      { id: 'a4_3x10', group: 'Folha A4 (Adesivas)', name: 'A4 — 30 etiquetas (66,7 × 25,4 mm • 3×10)', mode: 'sheet', cols: 3, widthMm: 66.7, heightMm: 25.4, gapXMm: 2.5, gapYMm: 0, pageW: 210, pageH: 297, qrPx: 68, fontScale: 0.78 },
-      { id: 'a4_2x7', group: 'Folha A4 (Adesivas)', name: 'A4 — 14 etiquetas (99,1 × 38,1 mm • 2×7)', mode: 'sheet', cols: 2, widthMm: 99.1, heightMm: 38.1, gapXMm: 2.5, gapYMm: 0, pageW: 210, pageH: 297, qrPx: 98, fontScale: 1.0 },
-      { id: 'a4_2x5', group: 'Folha A4 (Adesivas)', name: 'A4 — 10 etiquetas (99,1 × 55,0 mm • 2×5)', mode: 'sheet', cols: 2, widthMm: 99.1, heightMm: 55.0, gapXMm: 2.5, gapYMm: 0, pageW: 210, pageH: 297, qrPx: 118, fontScale: 1.1 },
-      { id: 'a4_3x7', group: 'Folha A4 (Adesivas)', name: 'A4 — 21 etiquetas (63,5 × 38,1 mm • 3×7)', mode: 'sheet', cols: 3, widthMm: 63.5, heightMm: 38.1, gapXMm: 2.5, gapYMm: 0, pageW: 210, pageH: 297, qrPx: 82, fontScale: 0.86 },
-      { id: 'a4_3x8', group: 'Folha A4 (Adesivas)', name: 'A4 — 24 etiquetas (64,6 × 33,8 mm • 3×8)', mode: 'sheet', cols: 3, widthMm: 64.6, heightMm: 33.8, gapXMm: 2.5, gapYMm: 0, pageW: 210, pageH: 297, qrPx: 76, fontScale: 0.82 },
-      { id: 'a4_3x9', group: 'Folha A4 (Adesivas)', name: 'A4 — 27 etiquetas (63,5 × 29,6 mm • 3×9)', mode: 'sheet', cols: 3, widthMm: 63.5, heightMm: 29.6, gapXMm: 2.5, gapYMm: 0, pageW: 210, pageH: 297, qrPx: 70, fontScale: 0.8 },
-      { id: 'a4_4x11', group: 'Folha A4 (Adesivas)', name: 'A4 — 44 etiquetas (48,5 × 25,4 mm • 4×11)', mode: 'sheet', cols: 4, widthMm: 48.5, heightMm: 25.4, gapXMm: 2, gapYMm: 0, pageW: 210, pageH: 297, qrPx: 58, fontScale: 0.68 },
-      { id: 'a4_4x15', group: 'Folha A4 (Adesivas)', name: 'A4 — 60 etiquetas (48,0 × 16,9 mm • 4×15)', mode: 'sheet', cols: 4, widthMm: 48.0, heightMm: 16.9, gapXMm: 2, gapYMm: 0, pageW: 210, pageH: 297, qrPx: 46, fontScale: 0.56 },
-      { id: 'a4_2x10', group: 'Folha A4 (Adesivas)', name: 'A4 — 20 etiquetas (101,6 × 25,4 mm • 2×10)', mode: 'sheet', cols: 2, widthMm: 101.6, heightMm: 25.4, gapXMm: 2.5, gapYMm: 0, pageW: 210, pageH: 297, qrPx: 72, fontScale: 0.85 },
-      { id: 'a4_2x4', group: 'Folha A4 (Adesivas)', name: 'A4 — 8 etiquetas (99,1 × 67,7 mm • 2×4)', mode: 'sheet', cols: 2, widthMm: 99.1, heightMm: 67.7, gapXMm: 2.5, gapYMm: 0, pageW: 210, pageH: 297, qrPx: 124, fontScale: 1.15 },
-      { id: 'letter_3x10', group: 'Folha Carta (Adesivas)', name: 'Carta — 30 etiquetas (66,7 × 25,4 mm • 3×10)', mode: 'sheet', cols: 3, widthMm: 66.7, heightMm: 25.4, gapXMm: 3.1, gapYMm: 0, pageW: 215.9, pageH: 279.4, qrPx: 68, fontScale: 0.78 },
-      { id: 'letter_2x10', group: 'Folha Carta (Adesivas)', name: 'Carta — 20 etiquetas (101,6 × 25,4 mm • 2×10)', mode: 'sheet', cols: 2, widthMm: 101.6, heightMm: 25.4, gapXMm: 3.1, gapYMm: 0, pageW: 215.9, pageH: 279.4, qrPx: 72, fontScale: 0.85 },
-      { id: 'letter_2x7', group: 'Folha Carta (Adesivas)', name: 'Carta — 14 etiquetas (101,6 × 33,9 mm • 2×7)', mode: 'sheet', cols: 2, widthMm: 101.6, heightMm: 33.9, gapXMm: 3.1, gapYMm: 0, pageW: 215.9, pageH: 279.4, qrPx: 90, fontScale: 0.96 },
-      { id: 'thermal_60x40', group: 'Impressora Térmica (Rolo)', name: 'Térmica — 60 × 40 mm (Padrão Patrimônio)', mode: 'thermal', cols: 1, widthMm: 60, heightMm: 40, gapXMm: 0, gapYMm: 0, pageW: 60, pageH: 40, qrPx: 88, fontScale: 0.86 },
-      { id: 'thermal_50x30', group: 'Impressora Térmica (Rolo)', name: 'Térmica — 50 × 30 mm (Compacta)', mode: 'thermal', cols: 1, widthMm: 50, heightMm: 30, gapXMm: 0, gapYMm: 0, pageW: 50, pageH: 30, qrPx: 68, fontScale: 0.72 },
-      { id: 'thermal_40x25', group: 'Impressora Térmica (Rolo)', name: 'Térmica — 40 × 25 mm (Mini)', mode: 'thermal', cols: 1, widthMm: 40, heightMm: 25, gapXMm: 0, gapYMm: 0, pageW: 40, pageH: 25, qrPx: 54, fontScale: 0.6 },
-      { id: 'thermal_80x50', group: 'Impressora Térmica (Rolo)', name: 'Térmica — 80 × 50 mm (Grande)', mode: 'thermal', cols: 1, widthMm: 80, heightMm: 50, gapXMm: 0, gapYMm: 0, pageW: 80, pageH: 50, qrPx: 112, fontScale: 1.0 },
-      { id: 'thermal_100x50', group: 'Impressora Térmica (Rolo)', name: 'Térmica — 100 × 50 mm (Larga)', mode: 'thermal', cols: 1, widthMm: 100, heightMm: 50, gapXMm: 0, gapYMm: 0, pageW: 100, pageH: 50, qrPx: 116, fontScale: 1.05 }
+      { id: 'a4_3x10', group: 'Folha A4 (Adesivas)', name: 'A4 — 30 etiquetas (66,7 × 25,4 mm • 3×10)', mode: 'sheet', cols: 3, rows: 10, widthMm: 66.7, heightMm: 25.4, gapXMm: 2.5, gapYMm: 0, marginTopMm: 21.5, marginLeftMm: 2.45, pageW: 210, pageH: 297, qrPx: 68, fontScale: 0.78 },
+      { id: 'a4_2x7', group: 'Folha A4 (Adesivas)', name: 'A4 — 14 etiquetas (99,1 × 38,1 mm • 2×7)', mode: 'sheet', cols: 2, rows: 7, widthMm: 99.1, heightMm: 38.1, gapXMm: 2.5, gapYMm: 0, marginTopMm: 15.15, marginLeftMm: 4.65, pageW: 210, pageH: 297, qrPx: 98, fontScale: 1.0 },
+      { id: 'a4_2x5', group: 'Folha A4 (Adesivas)', name: 'A4 — 10 etiquetas (99,1 × 55,0 mm • 2×5)', mode: 'sheet', cols: 2, rows: 5, widthMm: 99.1, heightMm: 55.0, gapXMm: 2.5, gapYMm: 0, marginTopMm: 11.0, marginLeftMm: 4.65, pageW: 210, pageH: 297, qrPx: 118, fontScale: 1.1 },
+      { id: 'a4_3x7', group: 'Folha A4 (Adesivas)', name: 'A4 — 21 etiquetas (63,5 × 38,1 mm • 3×7)', mode: 'sheet', cols: 3, rows: 7, widthMm: 63.5, heightMm: 38.1, gapXMm: 2.55, gapYMm: 0, marginTopMm: 15.15, marginLeftMm: 7.2, pageW: 210, pageH: 297, qrPx: 82, fontScale: 0.86 },
+      { id: 'a4_3x8', group: 'Folha A4 (Adesivas)', name: 'A4 — 24 etiquetas (64,6 × 33,8 mm • 3×8)', mode: 'sheet', cols: 3, rows: 8, widthMm: 64.6, heightMm: 33.8, gapXMm: 2.5, gapYMm: 0, marginTopMm: 13.3, marginLeftMm: 5.6, pageW: 210, pageH: 297, qrPx: 76, fontScale: 0.82 },
+      { id: 'a4_3x9', group: 'Folha A4 (Adesivas)', name: 'A4 — 27 etiquetas (63,5 × 29,6 mm • 3×9)', mode: 'sheet', cols: 3, rows: 9, widthMm: 63.5, heightMm: 29.6, gapXMm: 2.55, gapYMm: 0, marginTopMm: 15.3, marginLeftMm: 7.2, pageW: 210, pageH: 297, qrPx: 70, fontScale: 0.8 },
+      { id: 'a4_4x11', group: 'Folha A4 (Adesivas)', name: 'A4 — 44 etiquetas (48,5 × 25,4 mm • 4×11)', mode: 'sheet', cols: 4, rows: 11, widthMm: 48.5, heightMm: 25.4, gapXMm: 2, gapYMm: 0, marginTopMm: 8.8, marginLeftMm: 5.0, pageW: 210, pageH: 297, qrPx: 58, fontScale: 0.68 },
+      { id: 'a4_4x15', group: 'Folha A4 (Adesivas)', name: 'A4 — 60 etiquetas (48,0 × 16,9 mm • 4×15)', mode: 'sheet', cols: 4, rows: 15, widthMm: 48.0, heightMm: 16.9, gapXMm: 2, gapYMm: 0, marginTopMm: 21.75, marginLeftMm: 6.0, pageW: 210, pageH: 297, qrPx: 46, fontScale: 0.56 },
+      { id: 'a4_2x10', group: 'Folha A4 (Adesivas)', name: 'A4 — 20 etiquetas (101,6 × 25,4 mm • 2×10)', mode: 'sheet', cols: 2, rows: 10, widthMm: 101.6, heightMm: 25.4, gapXMm: 2.5, gapYMm: 0, marginTopMm: 21.5, marginLeftMm: 2.15, pageW: 210, pageH: 297, qrPx: 72, fontScale: 0.85 },
+      { id: 'a4_2x4', group: 'Folha A4 (Adesivas)', name: 'A4 — 8 etiquetas (99,1 × 67,7 mm • 2×4)', mode: 'sheet', cols: 2, rows: 4, widthMm: 99.1, heightMm: 67.7, gapXMm: 2.5, gapYMm: 0, marginTopMm: 13.1, marginLeftMm: 4.65, pageW: 210, pageH: 297, qrPx: 124, fontScale: 1.15 },
+      { id: 'letter_3x10', group: 'Folha Carta (Adesivas)', name: 'Carta — 30 etiquetas (66,7 × 25,4 mm • 3×10)', mode: 'sheet', cols: 3, rows: 10, widthMm: 66.7, heightMm: 25.4, gapXMm: 3.1, gapYMm: 0, marginTopMm: 12.7, marginLeftMm: 4.8, pageW: 215.9, pageH: 279.4, qrPx: 68, fontScale: 0.78 },
+      { id: 'letter_2x10', group: 'Folha Carta (Adesivas)', name: 'Carta — 20 etiquetas (101,6 × 25,4 mm • 2×10)', mode: 'sheet', cols: 2, rows: 10, widthMm: 101.6, heightMm: 25.4, gapXMm: 3.1, gapYMm: 0, marginTopMm: 12.7, marginLeftMm: 4.8, pageW: 215.9, pageH: 279.4, qrPx: 72, fontScale: 0.85 },
+      { id: 'letter_2x7', group: 'Folha Carta (Adesivas)', name: 'Carta — 14 etiquetas (101,6 × 33,9 mm • 2×7)', mode: 'sheet', cols: 2, rows: 7, widthMm: 101.6, heightMm: 33.9, gapXMm: 3.1, gapYMm: 0, marginTopMm: 21.05, marginLeftMm: 4.8, pageW: 215.9, pageH: 279.4, qrPx: 90, fontScale: 0.96 },
+      { id: 'thermal_60x40', group: 'Impressora Térmica (Rolo)', name: 'Térmica — 60 × 40 mm (Padrão Patrimônio)', mode: 'thermal', cols: 1, rows: 1, widthMm: 60, heightMm: 40, gapXMm: 0, gapYMm: 0, marginTopMm: 0, marginLeftMm: 0, pageW: 60, pageH: 40, qrPx: 88, fontScale: 0.86 },
+      { id: 'thermal_50x30', group: 'Impressora Térmica (Rolo)', name: 'Térmica — 50 × 30 mm (Compacta)', mode: 'thermal', cols: 1, rows: 1, widthMm: 50, heightMm: 30, gapXMm: 0, gapYMm: 0, marginTopMm: 0, marginLeftMm: 0, pageW: 50, pageH: 30, qrPx: 68, fontScale: 0.72 },
+      { id: 'thermal_40x25', group: 'Impressora Térmica (Rolo)', name: 'Térmica — 40 × 25 mm (Mini)', mode: 'thermal', cols: 1, rows: 1, widthMm: 40, heightMm: 25, gapXMm: 0, gapYMm: 0, marginTopMm: 0, marginLeftMm: 0, pageW: 40, pageH: 25, qrPx: 54, fontScale: 0.6 },
+      { id: 'thermal_80x50', group: 'Impressora Térmica (Rolo)', name: 'Térmica — 80 × 50 mm (Grande)', mode: 'thermal', cols: 1, rows: 1, widthMm: 80, heightMm: 50, gapXMm: 0, gapYMm: 0, marginTopMm: 0, marginLeftMm: 0, pageW: 80, pageH: 50, qrPx: 112, fontScale: 1.0 },
+      { id: 'thermal_100x50', group: 'Impressora Térmica (Rolo)', name: 'Térmica — 100 × 50 mm (Larga)', mode: 'thermal', cols: 1, rows: 1, widthMm: 100, heightMm: 50, gapXMm: 0, gapYMm: 0, marginTopMm: 0, marginLeftMm: 0, pageW: 100, pageH: 50, qrPx: 116, fontScale: 1.05 }
     ];
 
     window._labelSingleId = null;
@@ -3280,7 +3295,7 @@ Perfil que será salvo: ${role}`)) return;
       const grouped = {};
       LABEL_PRESETS.forEach(p => { (grouped[p.group] = grouped[p.group] || []).push(p); });
       const optionsHtml = Object.entries(grouped).map(([g, list]) =>
-        `<optgroup label="${g}">${list.map(p => `<option value="${p.id}" ${p.id === 'a4_3x10' ? 'selected' : ''}>${p.name}</option>`).join('')}</optgroup>`
+        `<optgroup label="${g}">${list.map(p => `<option value="${p.id}" ${p.id === 'a4_3x7' ? 'selected' : ''}>${p.name}</option>`).join('')}</optgroup>`
       ).join('');
 
       const { groupOrder, groups } = getOrderedEquipmentsForLabels();
@@ -3379,16 +3394,21 @@ Perfil que será salvo: ${role}`)) return;
       if (countEl) countEl.textContent = `Exibindo ${list.length} etiqueta(s) selecionada(s) para impressão.`;
 
       const dyn = document.getElementById('dynamicPageStyle');
+      const totalGridW = (preset.cols * preset.widthMm) + ((preset.cols - 1) * preset.gapXMm);
+      const calcMarginL = preset.marginLeftMm !== undefined ? preset.marginLeftMm : Math.max(0, (preset.pageW - totalGridW) / 2);
+      const calcMarginT = preset.marginTopMm !== undefined ? preset.marginTopMm : (preset.mode === 'thermal' ? 0 : 12);
       if (dyn) {
         dyn.textContent = preset.mode === 'thermal'
           ? `@media print { @page { size: ${preset.pageW}mm ${preset.pageH}mm; margin: 0; } }`
-          : `@media print { @page { size: ${preset.pageW}mm ${preset.pageH}mm; margin: 4mm; } }`;
+          : `@media print { @page { size: ${preset.pageW}mm ${preset.pageH}mm; margin: ${calcMarginT}mm ${calcMarginL}mm; } }`;
       }
 
       area.innerHTML = '';
       area.style.gridTemplateColumns = `repeat(${preset.cols}, ${preset.widthMm}mm)`;
       area.style.columnGap = `${preset.gapXMm}mm`;
       area.style.rowGap = `${preset.gapYMm}mm`;
+      area.style.width = `${totalGridW}mm`;
+      area.style.margin = '0 auto';
 
       if (!list.length) {
         area.innerHTML = '<p class="muted-hint">Nenhum equipamento cadastrado nesta unidade.</p>';
