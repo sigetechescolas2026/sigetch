@@ -756,19 +756,19 @@
             <strong style="display:block;margin-bottom:10px;">🏫 Cadastrar Nova Unidade Escolar</strong>
             <form onsubmit="return createSchool(event);">
               <div class="form-row">
-                <div class="form-group"><label>Nome da Escola</label><input id="adminSchoolNameInput" placeholder="" required /></div>
-                <div class="form-group" style="max-width:140px;"><label>CIE</label><input id="adminSchoolCieInput" placeholder="" required /></div>
-                <div class="form-group"><label>Endereço</label><input id="adminSchoolAddressInput" placeholder="" /></div>
-                <div class="form-group" style="max-width:160px;"><label>Bairro</label><input id="adminSchoolDistrictInput" placeholder="" /></div>
-                <div class="form-group" style="max-width:120px;"><label>CEP</label><input id="adminSchoolCepInput" placeholder="" /></div>
+                <div class="form-group"><label>Nome da Escola *</label><input id="adminSchoolNameInput" placeholder="" required /></div>
+                <div class="form-group" style="max-width:140px;"><label>CIE *</label><input id="adminSchoolCieInput" placeholder="" required /></div>
+                <div class="form-group"><label>Endereço *</label><input id="adminSchoolAddressInput" placeholder="" required /></div>
+                <div class="form-group" style="max-width:160px;"><label>Bairro *</label><input id="adminSchoolDistrictInput" placeholder="" required /></div>
+                <div class="form-group" style="max-width:120px;"><label>CEP *</label><input id="adminSchoolCepInput" placeholder="" required /></div>
               </div>
               <div class="form-row">
-                <div class="form-group"><label>Município / UF</label><input id="adminSchoolCityInput" placeholder="" /></div>
-                <div class="form-group" style="max-width:95px;"><label>Ano</label><input type="number" id="adminSchoolYearInput" placeholder="" value="2026" /></div>
-                <div class="form-group"><label>Responsável da Escola</label><input id="adminSchoolRespInput" placeholder="" /></div>
+                <div class="form-group"><label>Município / UF *</label><input id="adminSchoolCityInput" placeholder="" required /></div>
+                <div class="form-group" style="max-width:95px;"><label>Ano *</label><input type="number" id="adminSchoolYearInput" placeholder="" value="2026" required /></div>
+                <div class="form-group"><label>Responsável da Escola *</label><input id="adminSchoolRespInput" placeholder="" required /></div>
                 <div class="form-group">
-                  <label>Cargo (Ordem Alfabética)</label>
-                  <select id="adminSchoolRespRoleInput">
+                  <label>Cargo (Ordem Alfabética) *</label>
+                  <select id="adminSchoolRespRoleInput" required>
                     <option value="Administrativo">Administrativo</option>
                     <option value="Diretor">Diretor</option>
                     <option value="Gestão Pedagógica">Gestão Pedagógica</option>
@@ -1299,16 +1299,24 @@
 
       document.getElementById('adminSchoolsList').innerHTML = schools.length
         ? `<table class="data-table"><thead><tr><th>Logo</th><th>Escola / Endereço</th><th>CIE</th><th>Responsável</th><th>Ações</th></tr></thead><tbody>` +
-          schools.map(s => `<tr>
-            <td><img src="${s.crest || './brasao-sp.jpg'}" style="height:76px;width:76px;object-fit:contain;border-radius:8px;background:#f8fafc;border:1px solid #cbd5e1;padding:3px;cursor:pointer;" onclick="changeSchoolCrest(${s.id})" title="Clique para trocar o logo" /></td>
+          schools.map(s => {
+            const hasCustomCrest = s.crest && s.crest !== './brasao-sp.jpg';
+            return `<tr>
+            <td>
+              <div onclick="changeSchoolCrest(${s.id})" title="Clique para adicionar ou trocar o logo" style="height:76px;width:76px;border-radius:8px;background:#f8fafc;border:1px dashed ${hasCustomCrest ? '#cbd5e1' : '#94a3b8'};display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;padding:3px;text-align:center;color:#64748b;font-size:10px;line-height:1.2;">
+                ${hasCustomCrest ? `<img src="${s.crest}" alt="Logo" style="width:100%;height:100%;object-fit:contain;" />` : '<span>Sem logo<br>(clique p/ enviar)</span>'}
+              </div>
+            </td>
             <td><strong>${s.name}</strong><br><small>${[s.address, s.district, s.cep, s.city].filter(Boolean).join(' • ') || '-'}</small></td>
             <td>${s.cie}</td>
             <td>${s.responsible || '-'}<br><small>${s.respRole || ''}</small></td>
-            <td style="display:flex;gap:4px;">
+            <td style="display:flex;gap:4px;flex-wrap:wrap;">
+              <button class="btn btn-warning btn-sm" onclick="openEditSchoolModal(${s.id})">Editar</button>
               <button class="btn btn-secondary btn-sm" onclick="removeSchoolCrest(${s.id})">Remover Logo</button>
               <button class="btn btn-danger btn-sm" onclick="deleteSchoolSafely(${s.id})">Excluir</button>
             </td>
-          </tr>`).join('') + `</tbody></table>`
+          </tr>`;
+          }).join('') + `</tbody></table>`
         : '<p class="muted-hint">Nenhuma unidade escolar cadastrada ainda.</p>';
 
       const staffProfiles = ['Administrativo', 'Diretor', 'Docente', 'Gestão', 'Gestão Pedagógica', 'Vice'];
@@ -2402,23 +2410,81 @@
     /* ================= ESCOLAS ================= */
     function createSchool(e) {
       e.preventDefault();
+      const name = document.getElementById('adminSchoolNameInput').value.trim();
+      const cie = document.getElementById('adminSchoolCieInput').value.trim();
+      const address = document.getElementById('adminSchoolAddressInput').value.trim();
+      const district = document.getElementById('adminSchoolDistrictInput').value.trim();
+      const cep = document.getElementById('adminSchoolCepInput').value.trim();
+      const city = document.getElementById('adminSchoolCityInput').value.trim();
+      const year = document.getElementById('adminSchoolYearInput').value.trim();
+      const responsible = document.getElementById('adminSchoolRespInput').value.trim();
+      const respRole = document.getElementById('adminSchoolRespRoleInput').value.trim();
+      if (!name || !cie || !address || !district || !cep || !city || !year || !responsible || !respRole) {
+        return alert('Todos os campos do cadastro da escola são obrigatórios.');
+      }
       withLoading('Cadastrando escola...', () => {
         const id = Date.now();
         window.appState.db.schools.push({
-          id, name: document.getElementById('adminSchoolNameInput').value.trim(),
-          cie: document.getElementById('adminSchoolCieInput').value.trim(),
-          address: document.getElementById('adminSchoolAddressInput').value.trim(),
-          district: document.getElementById('adminSchoolDistrictInput').value.trim(),
-          cep: document.getElementById('adminSchoolCepInput').value.trim(),
-          city: document.getElementById('adminSchoolCityInput').value.trim(),
-          year: document.getElementById('adminSchoolYearInput').value.trim(),
-          responsible: document.getElementById('adminSchoolRespInput').value.trim(),
-          respRole: document.getElementById('adminSchoolRespRoleInput').value,
-          crest: './brasao-sp.jpg'
+          id, name, cie, address, district, cep, city, year, responsible, respRole,
+          crest: ''
         });
         window.appState.activeSchoolId = id; saveDB(window.appState.db); e.target.reset(); renderAll();
       });
       return false;
+    }
+    function openEditSchoolModal(id) {
+      const sc = window.appState.db.schools.find(s => s.id === id);
+      if (!sc) return;
+      const roles = ['Administrativo', 'Diretor', 'Gestão Pedagógica', 'Vice'];
+      showModal('Editar Unidade Escolar', `
+        <input type="hidden" id="editSchoolId" value="${sc.id}" />
+        <div class="form-row">
+          <div class="form-group"><label>Nome da Escola *</label><input id="esName" value="${sc.name || ''}" required /></div>
+          <div class="form-group" style="max-width:140px;"><label>CIE *</label><input id="esCie" value="${sc.cie || ''}" required /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Endereço *</label><input id="esAddress" value="${sc.address || ''}" required /></div>
+          <div class="form-group" style="max-width:160px;"><label>Bairro *</label><input id="esDistrict" value="${sc.district || ''}" required /></div>
+          <div class="form-group" style="max-width:120px;"><label>CEP *</label><input id="esCep" value="${sc.cep || ''}" required /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Município / UF *</label><input id="esCity" value="${sc.city || ''}" required /></div>
+          <div class="form-group" style="max-width:95px;"><label>Ano *</label><input type="number" id="esYear" value="${sc.year || '2026'}" required /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Responsável da Escola *</label><input id="esResp" value="${sc.responsible || ''}" required /></div>
+          <div class="form-group">
+            <label>Cargo *</label>
+            <select id="esRespRole" required>
+              ${roles.map(r => `<option value="${r}" ${sc.respRole === r ? 'selected' : ''}>${r}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-block" onclick="saveEditSchool()">💾 Salvar Alterações</button>
+      `);
+    }
+    function saveEditSchool() {
+      const id = Number(document.getElementById('editSchoolId').value);
+      const sc = window.appState.db.schools.find(s => s.id === id);
+      if (!sc) return;
+      const name = document.getElementById('esName').value.trim();
+      const cie = document.getElementById('esCie').value.trim();
+      const address = document.getElementById('esAddress').value.trim();
+      const district = document.getElementById('esDistrict').value.trim();
+      const cep = document.getElementById('esCep').value.trim();
+      const city = document.getElementById('esCity').value.trim();
+      const year = document.getElementById('esYear').value.trim();
+      const responsible = document.getElementById('esResp').value.trim();
+      const respRole = document.getElementById('esRespRole').value.trim();
+      if (!name || !cie || !address || !district || !cep || !city || !year || !responsible || !respRole) {
+        return alert('Todos os campos da escola são obrigatórios.');
+      }
+      sc.name = name; sc.cie = cie; sc.address = address; sc.district = district;
+      sc.cep = cep; sc.city = city; sc.year = year; sc.responsible = responsible; sc.respRole = respRole;
+      addAudit('EDICAO_ESCOLA', sc.cie, `Unidade escolar atualizada: ${sc.name}`);
+      saveDB(window.appState.db);
+      closeModal();
+      renderAll();
     }
     function changeSchoolCrest(id) {
       const sc = window.appState.db.schools.find(s => s.id === id);
@@ -2428,7 +2494,7 @@
     }
     function removeSchoolCrest(id) {
       const sc = window.appState.db.schools.find(s => s.id === id);
-      if (sc) { sc.crest = './brasao-sp.jpg'; saveDB(window.appState.db); renderAll(); }
+      if (sc) { sc.crest = ''; saveDB(window.appState.db); renderAll(); }
     }
     function deleteSchoolSafely(id) {
       if (window.appState.db.schools.length <= 1) return alert('Não é possível excluir a única escola.');
