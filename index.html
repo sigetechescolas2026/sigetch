@@ -107,6 +107,16 @@
     .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
     .data-table th, .data-table td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: middle; }
     .data-table th { background: #f8fafc; color: #334155; font-weight: 700; }
+    .students-table { table-layout: fixed; width: 100%; font-size: 12px; }
+    .students-table th, .students-table td { padding: 7px 6px; vertical-align: middle; overflow-wrap: anywhere; word-break: break-word; }
+    .students-table .col-chk { width: 32px; text-align: center; }
+    .students-table .col-num { width: 34px; text-align: center; }
+    .students-table .col-name { width: 19%; }
+    .students-table .col-ra { width: 12%; white-space: nowrap; }
+    .students-table .col-email { width: 22%; font-size: 11.2px; line-height: 1.25; }
+    .students-table .col-status { width: 88px; text-align: center; white-space: nowrap; }
+    .students-table .col-action { width: 78px; text-align: center; white-space: nowrap; }
+    .students-table .btn-del-student { padding: 5px 8px; font-size: 11.5px; }
     .muted-hint { color: var(--sige-muted); font-size: 12.5px; margin: 0; }
     .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .badge-ok { background: #dcfce7; color: #166534; }
@@ -562,10 +572,16 @@
               </div>
               <input type="search" id="studentSearchInput" placeholder="🔍 Buscar por Nome ou RA..." oninput="renderStudentsTable()" style="max-width:260px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;" />
             </div>
-            <table class="data-table">
+            <table class="data-table students-table">
               <thead><tr>
-                <th style="width:36px;"><input type="checkbox" id="selectAllStudentsChk" onclick="toggleSelectAllStudents(this.checked)" /></th>
-                <th>Nº</th><th>Aluno (Ordem Alfabética)</th><th>RA / Dígito / UF</th><th>E-mail 1 (Google)</th><th>E-mail 2 (Microsoft)</th><th>Status</th><th>Ação</th>
+                <th class="col-chk"><input type="checkbox" id="selectAllStudentsChk" onclick="toggleSelectAllStudents(this.checked)" /></th>
+                <th class="col-num">Nº</th>
+                <th class="col-name">Aluno (Ordem Alfabética)</th>
+                <th class="col-ra">RA / Dígito / UF</th>
+                <th class="col-email">E-mail 1 (Google)</th>
+                <th class="col-email">E-mail 2 (Microsoft)</th>
+                <th class="col-status">Status</th>
+                <th class="col-action">Ação</th>
               </tr></thead>
               <tbody id="studentsTableBody"></tbody>
             </table>
@@ -1976,10 +1992,14 @@
         const stBadge = stLabel === 'REMANEJADO' ? 'badge-use' : 'badge-ok';
         return `
         <tr>
-          <td>${canEditStudents ? `<input type="checkbox" class="st-batch-chk" data-id="${s.id}" />` : ''}</td>
-          <td>${i + 1}</td><td>${s.name}</td><td>${s.ra}</td><td>${s.email || '-'}</td><td>${s.email2 || '-'}</td>
-          <td><span class="badge ${stBadge}">${stLabel}</span></td>
-          <td>${canEditStudents ? `<button class="btn btn-danger btn-sm" onclick="removeStudent(${cid}, '${s.id}')">Excluir</button>` : '<span class="muted-hint">Restrito</span>'}</td>
+          <td class="col-chk">${canEditStudents ? `<input type="checkbox" class="st-batch-chk" data-id="${s.id}" />` : ''}</td>
+          <td class="col-num">${i + 1}</td>
+          <td class="col-name"><strong>${s.name}</strong></td>
+          <td class="col-ra">${s.ra}</td>
+          <td class="col-email">${s.email || '-'}</td>
+          <td class="col-email">${s.email2 || '-'}</td>
+          <td class="col-status"><span class="badge ${stBadge}">${stLabel}</span></td>
+          <td class="col-action">${canEditStudents ? `<button class="btn btn-danger btn-sm btn-del-student" onclick="removeStudent(${cid}, '${s.id}')">Excluir</button>` : '<span class="muted-hint">Restrito</span>'}</td>
         </tr>`;
       }).join('') || '<tr><td colspan="8" class="muted-hint">Nenhum aluno encontrado nesta turma.</td></tr>';
     }
