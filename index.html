@@ -1422,8 +1422,6 @@
           .filter(e => !isFixedAsset(e))
           .slice()
           .sort((a, b) => {
-            const cmpBrand = String(a.brand || '').localeCompare(String(b.brand || ''), 'pt-BR');
-            if (cmpBrand !== 0) return cmpBrand;
             const cmpType = String(a.category || '').localeCompare(String(b.category || ''), 'pt-BR');
             if (cmpType !== 0) return cmpType;
             const na = parseInt(a.num, 10), nb = parseInt(b.num, 10);
@@ -1433,7 +1431,7 @@
         eBox.innerHTML = mobileSchedEqs.map(e => `
           <label style="display:flex;gap:6px;align-items:center;font-weight:400;margin-bottom:4px;">
             <input type="checkbox" style="width:auto;" name="schedEquipChk" value="${e.id}" ${selSet.has(String(e.id)) ? 'checked' : ''} />
-            Nº ${e.num} • ${e.brand || '-'} • ${e.category} ${e.model || ''} ${e.serial && e.serial !== '-' ? '(SN: ' + e.serial + ')' : ''}
+            ${e.category} • Nº ${e.num}
           </label>`).join('') || '<span class="muted-hint">Nenhum equipamento móvel cadastrado para agendamento.</span>';
       }
     }
@@ -1489,7 +1487,7 @@
 
       const eqLabels = equipIds.map(eid => {
         const eq = window.appState.db.equipments.find(x => x.id === eid);
-        return eq ? `Nº ${eq.num} ${eq.category} ${eq.brand}` : `ID ${eid}`;
+        return eq ? `${eq.category} • Nº ${eq.num}` : `ID ${eid}`;
       }).join(', ');
 
       if (editId) {
