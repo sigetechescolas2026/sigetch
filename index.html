@@ -3210,7 +3210,7 @@
       { id: 'a4_3x10', group: 'Folha A4 (Adesivas)', name: 'A4 — 30 etiquetas (66,7 × 25,4 mm • 3×10)', mode: 'sheet', cols: 3, rows: 10, widthMm: 66.7, heightMm: 25.4, gapXMm: 2.5, gapYMm: 0, marginTopMm: 21.5, marginLeftMm: 2.45, pageW: 210, pageH: 297, qrPx: 68, fontScale: 0.78 },
       { id: 'a4_2x7', group: 'Folha A4 (Adesivas)', name: 'A4 — 14 etiquetas (99,1 × 38,1 mm • 2×7)', mode: 'sheet', cols: 2, rows: 7, widthMm: 99.1, heightMm: 38.1, gapXMm: 2.5, gapYMm: 0, marginTopMm: 15.15, marginLeftMm: 4.65, pageW: 210, pageH: 297, qrPx: 98, fontScale: 1.0 },
       { id: 'a4_2x5', group: 'Folha A4 (Adesivas)', name: 'A4 — 10 etiquetas (99,1 × 55,0 mm • 2×5)', mode: 'sheet', cols: 2, rows: 5, widthMm: 99.1, heightMm: 55.0, gapXMm: 2.5, gapYMm: 0, marginTopMm: 11.0, marginLeftMm: 4.65, pageW: 210, pageH: 297, qrPx: 118, fontScale: 1.1 },
-      { id: 'a4_3x7', group: 'Folha A4 (Adesivas)', name: 'A4 — 21 etiquetas (Pimaco A4360 • 63,5 × 38,1 mm • 3×7)', mode: 'sheet', cols: 3, rows: 7, widthMm: 63.5, heightMm: 37.8, gapXMm: 2.5, gapYMm: 0, marginTopMm: 12.5, marginLeftMm: 7.25, marginRightMm: 7.25, pageW: 210, pageH: 297, qrPx: 68, fontScale: 0.80 },
+      { id: 'a4_3x7', group: 'Folha A4 (Adesivas)', name: 'A4 — 21 etiquetas (Pimaco A4360 • 63,5 × 38,1 mm • 3×7)', mode: 'sheet', cols: 3, rows: 7, widthMm: 63.5, heightMm: 38.1, gapXMm: 2.5, gapYMm: 0, marginTopMm: 15.15, marginLeftMm: 7.25, marginRightMm: 7.25, pageW: 210, pageH: 297, qrMm: 16, qrPx: 128, fontScale: 0.80 },
       { id: 'a4_3x8', group: 'Folha A4 (Adesivas)', name: 'A4 — 24 etiquetas (64,6 × 33,8 mm • 3×8)', mode: 'sheet', cols: 3, rows: 8, widthMm: 64.6, heightMm: 33.8, gapXMm: 2.5, gapYMm: 0, marginTopMm: 13.3, marginLeftMm: 5.6, pageW: 210, pageH: 297, qrPx: 76, fontScale: 0.82 },
       { id: 'a4_3x9', group: 'Folha A4 (Adesivas)', name: 'A4 — 27 etiquetas (63,5 × 29,6 mm • 3×9)', mode: 'sheet', cols: 3, rows: 9, widthMm: 63.5, heightMm: 29.6, gapXMm: 2.55, gapYMm: 0, marginTopMm: 15.3, marginLeftMm: 7.2, pageW: 210, pageH: 297, qrPx: 70, fontScale: 0.8 },
       { id: 'a4_4x11', group: 'Folha A4 (Adesivas)', name: 'A4 — 44 etiquetas (48,5 × 25,4 mm • 4×11)', mode: 'sheet', cols: 4, rows: 11, widthMm: 48.5, heightMm: 25.4, gapXMm: 2, gapYMm: 0, marginTopMm: 8.8, marginLeftMm: 5.0, pageW: 210, pageH: 297, qrPx: 58, fontScale: 0.68 },
@@ -3359,11 +3359,16 @@
       renderLabelPreview();
     }
 
-    function buildLabelQrText(eq, sc) {
-      // Codifica apenas o identificador único para manter o QR Code limpo e de leitura rápida
-      if (eq.serial && eq.serial !== '-') return `SN:${eq.serial}`;
-      if (eq.asset_tag && eq.asset_tag !== '-') return `PATR:${eq.asset_tag}`;
-      return `NUM:${eq.num || eq.id}`;
+    function buildLabelQrText(eq) {
+      const clean = (v) => String(v || '').replace(/[\r\n\t]+/g, ' ').replace(/^https?:\/\//i, '').trim();
+      const serial = clean(eq.serial);
+      const asset = clean(eq.asset_tag);
+      const num = clean(eq.num);
+
+      // Sem ":" para evitar que leitores de celular interpretem como URL (http://)
+      if (serial && serial !== '-') return `SN ${serial}`;
+      if (asset && asset !== '-') return `PATR ${asset}`;
+      return `NUM ${num || eq.id}`;
     }
 
     function renderLabelPreview() {
@@ -3406,15 +3411,17 @@
       const scale = preset.fontScale || 0.85;
       const titlePt = (7.0 * scale).toFixed(1);
       const linePt = (6.3 * scale).toFixed(1);
-      const qrBoxW = Math.round(Math.min(preset.heightMm * 0.90, preset.widthMm * 0.36));
+      const qrBoxMm = preset.qrMm || Math.min(16, Math.floor(preset.heightMm * 0.55));
+      const qrBoxW = qrBoxMm;
 
       const gridStyle = [
         `grid-template-columns: repeat(${preset.cols}, ${preset.widthMm}mm)`,
-        `grid-auto-rows: ${preset.heightMm}mm`,
+        `grid-template-rows: repeat(${preset.rows}, ${preset.heightMm}mm)`,
         `column-gap: ${preset.gapXMm}mm`,
         `row-gap: ${preset.gapYMm}mm`,
-        `padding: ${preset.marginTopMm}mm ${preset.marginRightMm ?? preset.marginLeftMm}mm ${preset.marginTopMm}mm ${preset.marginLeftMm}mm`,
-        `width: ${preset.pageW}mm`
+        `padding: ${preset.marginTopMm}mm ${preset.marginRightMm ?? preset.marginLeftMm}mm 0 ${preset.marginLeftMm}mm`,
+        `width: ${preset.pageW}mm`,
+        `box-sizing: border-box`
       ].join(';');
 
       mount.innerHTML = `<div class="eq-print-area" id="eqPrintGrid" style="${gridStyle}"></div>`;
@@ -3432,8 +3439,8 @@
         cell.style.cssText = `width:${preset.widthMm}mm;height:${preset.heightMm}mm;`;
         const qrId = `eqQrCanvas_${idx}`;
         cell.innerHTML = `
-          <div class="eq-label-qr" style="width:${qrBoxW}mm;">
-            <div id="${qrId}"></div>
+          <div class="eq-label-qr" style="width:${qrBoxW}mm;height:${preset.heightMm}mm;padding:1mm;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-sizing:border-box;">
+            <div id="${qrId}" style="width:${qrBoxMm - 2}mm;height:${qrBoxMm - 2}mm;display:flex;align-items:center;justify-content:center;"></div>
           </div>
           <div class="eq-label-info">
             <div class="eq-label-header">
@@ -3453,12 +3460,12 @@
         if (typeof QRCode !== 'undefined') {
           try {
             new QRCode(document.getElementById(qrId), {
-              text: buildLabelQrText(eq, sc),
-              width: Math.max(128, (preset.qrPx || 72) * 2),
-              height: Math.max(128, (preset.qrPx || 72) * 2),
+              text: buildLabelQrText(eq),
+              width: 128,
+              height: 128,
               colorDark: '#000000',
               colorLight: '#ffffff',
-              correctLevel: QRCode.CorrectLevel.L
+              correctLevel: QRCode.CorrectLevel.M
             });
           } catch (_) {}
         }
