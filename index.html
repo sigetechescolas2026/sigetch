@@ -3352,17 +3352,10 @@
     }
 
     function buildLabelQrText(eq, sc) {
-      return [
-        `ESCOLA: ${sc?.name || 'SIGE-Tech'}`,
-        `NUM: ${eq.num || '-'}`,
-        `TIPO: ${eq.category || '-'}`,
-        `MARCA: ${eq.brand || '-'}`,
-        `MODELO: ${eq.model || '-'}`,
-        `SN: ${eq.serial || '-'}`,
-        eq.asset_tag && eq.asset_tag !== '-' ? `PATR: ${eq.asset_tag}` : '',
-        eq.imei ? `IMEI: ${eq.imei}` : '',
-        eq.iccid ? `ICCID: ${eq.iccid}` : ''
-      ].filter(Boolean).join('\n');
+      // Codifica apenas o identificador único para manter o QR Code limpo e de leitura rápida
+      if (eq.serial && eq.serial !== '-') return `SN:${eq.serial}`;
+      if (eq.asset_tag && eq.asset_tag !== '-') return `PATR:${eq.asset_tag}`;
+      return `NUM:${eq.num || eq.id}`;
     }
 
     function renderLabelPreview() {
@@ -3403,8 +3396,8 @@
       selected.forEach(eq => { for (let c = 0; c < copies; c++) items.push(eq); });
 
       const scale = preset.fontScale || 0.85;
-      const titlePt = (7.2 * scale).toFixed(1);
-      const linePt = (7.4 * scale).toFixed(1);
+      const titlePt = (7.0 * scale).toFixed(1);
+      const linePt = (6.3 * scale).toFixed(1);
       const qrBoxW = Math.round(Math.min(preset.heightMm * 0.90, preset.widthMm * 0.36));
 
       const gridStyle = [
@@ -3444,6 +3437,8 @@
               ${showBrand ? `<div class="eq-label-line">Marca: ${escapeHtml(eq.brand || '-')}</div>` : ''}
               <div class="eq-label-line">Mod: ${escapeHtml(eq.model || '-')}</div>
               <div class="eq-label-line">S/N: ${escapeHtml(eq.serial || '-')}</div>
+              ${eq.asset_tag && eq.asset_tag !== '-' ? `<div class="eq-label-line">Patr.: ${escapeHtml(eq.asset_tag)}</div>` : ''}
+              ${eq.iccid ? `<div class="eq-label-line" style="font-size:${(5.5 * scale).toFixed(1)}pt;">ICCID: ${escapeHtml(eq.iccid)}</div>` : ''}
             </div>
           </div>`;
         grid.appendChild(cell);
@@ -3451,11 +3446,11 @@
           try {
             new QRCode(document.getElementById(qrId), {
               text: buildLabelQrText(eq, sc),
-              width: preset.qrPx || 72,
-              height: preset.qrPx || 72,
+              width: Math.max(128, (preset.qrPx || 72) * 2),
+              height: Math.max(128, (preset.qrPx || 72) * 2),
               colorDark: '#000000',
               colorLight: '#ffffff',
-              correctLevel: QRCode.CorrectLevel.M
+              correctLevel: QRCode.CorrectLevel.L
             });
           } catch (_) {}
         }
