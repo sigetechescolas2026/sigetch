@@ -3339,10 +3339,17 @@ Perfil que será salvo: ${role}`)) return;
         const details = document.createElement('div');
         details.className = 'eq-label-details';
         details.style.fontSize = `${6.6 * preset.fontScale}pt`;
+        const patVal = eq.asset_tag && eq.asset_tag !== '-' ? String(eq.asset_tag).trim() : '';
+        const iccidVal = eq.iccid && eq.iccid !== '-' ? String(eq.iccid).trim() : '';
+        const lineVal = eq.line && eq.line !== '-' ? String(eq.line).trim() : '';
         details.innerHTML = `
-          <div class="eq-label-line">EQUIPAMENTO: ${(eq.category || '-').toUpperCase()}</div>
+          <div class="eq-label-line">MARCA: ${(eq.brand || '-').toUpperCase()}</div>
+          <div class="eq-label-line">MODELO: ${(eq.model || '-').toUpperCase()}</div>
           <div class="eq-label-line">SN: ${eq.serial || '-'}</div>
-          <div class="eq-label-line">ID: ${eq.num || '-'}</div>
+          <div class="eq-label-line">Nº: ${eq.num || '-'}</div>
+          ${patVal ? `<div class="eq-label-line">PATRIMÔNIO: ${patVal}</div>` : ''}
+          ${iccidVal ? `<div class="eq-label-line">ICCID: ${iccidVal}</div>` : ''}
+          ${lineVal ? `<div class="eq-label-line">LINHA: ${lineVal}</div>` : ''}
         `;
 
         info.appendChild(header);
@@ -3352,8 +3359,17 @@ Perfil que será salvo: ${role}`)) return;
         area.appendChild(label);
 
         if (typeof QRCode !== 'undefined') {
+          const qrParts = [
+            `MARCA:${eq.brand || '-'}`,
+            `MODELO:${eq.model || '-'}`,
+            `SN:${eq.serial || '-'}`,
+            `Nº:${eq.num || '-'}`
+          ];
+          if (patVal) qrParts.push(`PATRIMÔNIO:${patVal}`);
+          if (iccidVal) qrParts.push(`ICCID:${iccidVal}`);
+          if (lineVal) qrParts.push(`LINHA:${lineVal}`);
           new QRCode(qrDiv, {
-            text: `PATRIMONIO|ID:${eq.num || '-'}|SN:${eq.serial || '-'}|TIPO:${eq.category || '-'}`,
+            text: qrParts.join('|'),
             width: preset.qrPx, height: preset.qrPx, correctLevel: QRCode.CorrectLevel.M
           });
         }
