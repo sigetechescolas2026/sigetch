@@ -218,49 +218,20 @@
         overflow: hidden !important;
         flex-shrink: 0 !important;
       }
-      body.printing-cards .cr80-top {
-        padding: 2mm 3mm 1.5mm !important;
-        gap: 2mm !important;
-      }
-      body.printing-cards .cr80-top img {
-        height: 8.5mm !important;
-        width: 8.5mm !important;
-      }
+      body.printing-cards .cr80-top { padding: 2mm 3mm 1.5mm !important; gap: 2mm !important; }
+      body.printing-cards .cr80-top img { height: 8.5mm !important; width: 8.5mm !important; }
       body.printing-cards .cr80-school-info strong { font-size: 7.5pt !important; }
       body.printing-cards .cr80-school-info small { font-size: 5.8pt !important; }
-      body.printing-cards .cr80-body {
-        padding: 1.8mm 2.8mm !important;
-        grid-template-columns: 15.5mm 1fr 16mm !important;
-        gap: 2.2mm !important;
-      }
-      body.printing-cards .cr80-photo-box {
-        width: 15.5mm !important;
-        height: 20.5mm !important;
-        font-size: 5.5pt !important;
-        border-width: 1px !important;
-      }
+      body.printing-cards .cr80-body { padding: 1.8mm 2.8mm !important; grid-template-columns: 15.5mm 1fr 16mm !important; gap: 2.2mm !important; }
+      body.printing-cards .cr80-photo-box { width: 15.5mm !important; height: 20.5mm !important; font-size: 5.5pt !important; border-width: 1px !important; }
       body.printing-cards .cr80-student-data strong.cr80-st-name { font-size: 7.5pt !important; margin-bottom: 1mm !important; }
       body.printing-cards .cr80-student-data .cr80-line { font-size: 6.3pt !important; line-height: 1.25 !important; margin-bottom: 0.4mm !important; }
       body.printing-cards .cr80-student-data .cr80-email { font-size: 5.3pt !important; line-height: 1.15 !important; }
-      body.printing-cards .cr80-qr-box {
-        width: 16mm !important;
-        height: 16mm !important;
-        padding: 0.8mm !important;
-      }
-      body.printing-cards .cr80-back-body {
-        padding: 2.5mm 3.5mm !important;
-        font-size: 6.5pt !important;
-        line-height: 1.35 !important;
-      }
+      body.printing-cards .cr80-qr-box { width: 16mm !important; height: 16mm !important; padding: 0.8mm !important; }
+      body.printing-cards .cr80-back-body { padding: 2.5mm 3.5mm !important; font-size: 6.5pt !important; line-height: 1.35 !important; }
       body.printing-cards .cr80-back-body li { margin-bottom: 1mm !important; }
-      body.printing-cards .cr80-footer {
-        background: #06182c !important;
-        padding: 1.2mm 3mm !important;
-        min-height: 7.5mm !important;
-      }
-      body.printing-cards .cr80-footer img {
-        height: 5.2mm !important;
-      }
+      body.printing-cards .cr80-footer { background: #06182c !important; padding: 1.2mm 3mm !important; min-height: 7.5mm !important; }
+      body.printing-cards .cr80-footer img { height: 5.2mm !important; }
       body.printing-single-card .cr80-item { display: none !important; }
       body.printing-single-card .cr80-item.print-target { display: block !important; }
     }
@@ -312,11 +283,7 @@
     .eq-label-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
 
     @media print {
-      body.printing-labels {
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #fff !important;
-      }
+      body.printing-labels { margin: 0 !important; padding: 0 !important; background: #fff !important; }
       body.printing-labels #appWrapper,
       body.printing-labels .app-view,
       body.printing-labels .sidebar,
@@ -327,33 +294,16 @@
       body.printing-labels #authOverlay,
       body.printing-labels #globalLoading { display: none !important; }
       body.printing-labels #labelPrintMount {
-        display: block !important;
-        position: static !important;
-        width: 100%;
-        background: #fff;
-        margin: 0 !important;
-        padding: 0 !important;
+        display: block !important; position: static !important;
+        width: 100%; background: #fff; margin: 0 !important; padding: 0 !important;
       }
-      body.printing-labels .eq-print-area {
-        overflow: visible !important;
-        margin: 0 !important;
-        box-sizing: border-box !important;
-      }
+      body.printing-labels .eq-print-area { overflow: visible !important; margin: 0 !important; box-sizing: border-box !important; }
       body.printing-labels .eq-sheet-page {
-        box-sizing: border-box !important;
-        background: #fff !important;
-        display: grid !important;
-        align-content: start !important;
-        justify-content: start !important;
-        padding-bottom: 0 !important;
-        page-break-after: always;
-        break-after: page;
-        overflow: hidden !important;
+        box-sizing: border-box !important; background: #fff !important;
+        display: grid !important; align-content: start !important; justify-content: start !important;
+        padding-bottom: 0 !important; page-break-after: always; break-after: page; overflow: hidden !important;
       }
-      body.printing-labels .eq-sheet-page:last-child {
-        page-break-after: auto;
-        break-after: auto;
-      }
+      body.printing-labels .eq-sheet-page:last-child { page-break-after: auto; break-after: auto; }
       body.printing-labels .eq-label { border: none !important; }
     }
   </style>
@@ -454,7 +404,7 @@
 
     <div class="main-layout">
       <aside class="sidebar no-print">
-        <input type="search" class="sidebar-search" placeholder="" oninput="filterSidebar(this.value)" />
+        <input type="search" class="sidebar-search" placeholder="Filtrar menu..." oninput="filterSidebar(this.value)" />
         <nav class="sidebar-nav" id="sidebarNavList">
           <button type="button" class="nav-item active" data-view="dashboard" onclick="navigateTo('dashboard')">🏠 Painel Geral</button>
           <button type="button" class="nav-item" data-view="schedule" onclick="navigateTo('schedule')">📅 Agendamento</button>
@@ -609,7 +559,6 @@
               <tbody id="inventoryTableBody"></tbody>
             </table>
           </div>
-
         </section>
 
         <!-- INVENTÁRIO (GESTÃO) -->
@@ -707,7 +656,7 @@
           <div class="card-box">
             <form onsubmit="return submitLoan(event);">
               <div class="form-row">
-                <div class="form-group" id="loanTeacherGroup"><label>Perfil</label><select id="loanTeacherSelect"></select></div>
+                <div class="form-group" id="loanTeacherGroup"><label>Perfil</label><select id="loanTeacherSelect" onchange="populateLoanDropdowns()"></select></div>
                 <div class="form-group"><label>Turma</label><select id="loanClassSelect" onchange="populateLoanStudents()"></select></div>
                 <div class="form-group"><label>Aluno (Ordem Alfabética)</label><select id="loanStudentSelect"></select></div>
               </div>
@@ -776,7 +725,6 @@
             </table>
           </div>
         </section>
-
 
         <!-- EMPRÉSTIMOS INTERESCOLARES -->
         <section id="view-interschool" class="app-view hidden">
@@ -944,8 +892,6 @@
                 <tbody id="adminUsersTableBody"></tbody>
               </table>
             </div>
-
-
           </div>
         </section>
       </main>
@@ -970,6 +916,19 @@
       { id: 'audit', label: 'Log de Auditoria' },
       { id: 'admin', label: 'Administração' }
     ];
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function genId() {
+      return Date.now() * 1000 + Math.floor(Math.random() * 1000);
+    }
 
     function isMgmtUser() {
       const role = window.appState.user?.role || '';
@@ -1110,7 +1069,12 @@
         <div class="section-header" style="margin-bottom:12px;"><h3>${title}</h3><button class="btn btn-secondary btn-sm" onclick="closeModal()">Fechar</button></div>
         ${html}</div></div>`;
     }
-    function closeModal() { const r = document.getElementById('modalRoot'); r.classList.add('hidden'); r.innerHTML = ''; }
+    function closeModal() {
+      stopQrCamera();
+      const r = document.getElementById('modalRoot');
+      r.classList.add('hidden');
+      r.innerHTML = '';
+    }
 
     function addAudit(action, assetTag, details) {
       window.appState.db.audit.unshift({
@@ -1197,7 +1161,7 @@
       setAuthDot(3);
       document.getElementById('loginStep2').classList.add('hidden');
       document.getElementById('loginStep3').classList.remove('hidden');
-      document.getElementById('loginStep3Summary').innerHTML = `Bem-vindo(a), <strong>${user.name}</strong>!<br>Perfil de Acesso: <strong>${user.role}</strong>`;
+      document.getElementById('loginStep3Summary').innerHTML = `Bem-vindo(a), <strong>${escapeHtml(user.name)}</strong>!<br>Perfil de Acesso: <strong>${escapeHtml(user.role)}</strong>`;
     }
     function forgotPasswordFlow() {
       const email = prompt('Informe o e-mail cadastrado:'); if (!email) return;
@@ -1282,7 +1246,7 @@
       const sel = document.getElementById('custodyEquipSelect');
       if (!sel) return;
       const avail = window.appState.equipments.filter(e => e.status === 'disponivel');
-      sel.innerHTML = avail.map(e => `<option value="${e.id}">Nº ${e.num} ${e.category} ${e.brand} ${e.model || ''} ${e.asset_tag && e.asset_tag !== '-' ? '(Patr: ' + e.asset_tag + ')' : ''}</option>`).join('')
+      sel.innerHTML = avail.map(e => `<option value="${e.id}">Nº ${escapeHtml(e.num)} ${escapeHtml(e.category)} ${escapeHtml(e.brand)} ${escapeHtml(e.model || '')} ${e.asset_tag && e.asset_tag !== '-' ? '(Patr: ' + escapeHtml(e.asset_tag) + ')' : ''}</option>`).join('')
         || '<option value="">Nenhum equipamento disponível</option>';
     }
 
@@ -1323,10 +1287,10 @@
           <table class="data-table">
             <thead><tr><th style="width:48px;">Nº</th><th>Equipamento</th><th>S/N</th><th>IMEI</th><th>ICCID</th><th>Patrimônio</th><th>Depto.</th><th>Obs. Técnica</th><th style="min-width:110px;white-space:nowrap;">Status</th></tr></thead>
             <tbody>
-              ${eqs.map(e => `<tr><td><strong>${e.num}</strong></td><td>${e.category} ${e.brand} ${e.model||''}</td>
-              <td style="font-family:monospace;">${e.serial||'-'}</td><td style="font-family:monospace;">${e.imei||'-'}</td>
-              <td style="font-family:monospace;">${e.iccid||'-'}</td><td style="font-family:monospace;">${e.asset_tag||'-'}</td>
-              <td>${e.department||'-'}</td><td>${e.obs||'-'}</td><td style="white-space:nowrap;"><span class="badge ${e.status==='disponivel'?'badge-ok':e.status==='em_uso'?'badge-use':e.status==='emprestado'?'badge-ext':'badge-err'}">${e.status}</span></td></tr>`).join('') || '<tr><td colspan="9" class="muted-hint">Nenhum equipamento cadastrado.</td></tr>'}
+              ${eqs.map(e => `<tr><td><strong>${escapeHtml(e.num)}</strong></td><td>${escapeHtml(e.category)} ${escapeHtml(e.brand)} ${escapeHtml(e.model||'')}</td>
+              <td style="font-family:monospace;">${escapeHtml(e.serial||'-')}</td><td style="font-family:monospace;">${escapeHtml(e.imei||'-')}</td>
+              <td style="font-family:monospace;">${escapeHtml(e.iccid||'-')}</td><td style="font-family:monospace;">${escapeHtml(e.asset_tag||'-')}</td>
+              <td>${escapeHtml(e.department||'-')}</td><td>${escapeHtml(e.obs||'-')}</td><td style="white-space:nowrap;"><span class="badge ${e.status==='disponivel'?'badge-ok':e.status==='em_uso'?'badge-use':e.status==='emprestado'?'badge-ext':'badge-err'}">${escapeHtml(e.status)}</span></td></tr>`).join('') || '<tr><td colspan="9" class="muted-hint">Nenhum equipamento cadastrado.</td></tr>'}
             </tbody>
           </table>
         </div>`;
@@ -1337,12 +1301,9 @@
       const db = window.appState.db;
       const schools = db.schools || [];
       const sid = window.appState.activeSchoolId;
-      const sc = window.appState.activeSchool;
-
-      // Logo do programa mantida independente do brasão da escola
 
       document.getElementById('schoolSwitcher').innerHTML = schools.length
-        ? schools.map(s => `<option value="${s.id}" ${sid === s.id ? 'selected' : ''}>${s.name} (CIE: ${s.cie})</option>`).join('')
+        ? schools.map(s => `<option value="${s.id}" ${sid === s.id ? 'selected' : ''}>${escapeHtml(s.name)} (CIE: ${escapeHtml(s.cie)})</option>`).join('')
         : '<option value="">Nenhuma escola cadastrada</option>';
 
       const allowed = window.appState.user?.allowedModules || ALL_MODULES.map(m => m.id);
@@ -1385,13 +1346,13 @@
         return String(a.asset_tag || '').localeCompare(String(b.asset_tag || ''), 'pt-BR');
       });
       document.getElementById('inventoryTableBody').innerHTML = mobileEqs.map(e => `<tr>
-          <td><strong>${e.num || '-'}</strong></td>
-          <td><strong>${e.category || '-'}</strong></td>
-          <td>${e.brand || '-'}</td>
-          <td>${e.model || '-'}</td>
-          <td style="font-family:monospace;">${e.serial || '-'}</td>
-          <td style="font-family:monospace;font-size:11px;">${e.iccid || '-'}<br>${e.line || '-'}</td>
-          <td>${e.department || '-'}</td>
+          <td><strong>${escapeHtml(e.num || '-')}</strong></td>
+          <td><strong>${escapeHtml(e.category || '-')}</strong></td>
+          <td>${escapeHtml(e.brand || '-')}</td>
+          <td>${escapeHtml(e.model || '-')}</td>
+          <td style="font-family:monospace;">${escapeHtml(e.serial || '-')}</td>
+          <td style="font-family:monospace;font-size:11px;">${escapeHtml(e.iccid || '-')}<br>${escapeHtml(e.line || '-')}</td>
+          <td>${escapeHtml(e.department || '-')}</td>
           <td><select style="width:auto;padding:4px;" onchange="changeEquipStatus(${e.id}, this.value)">
             <option value="disponivel" ${e.status==='disponivel'?'selected':''}>Disponível</option>
             <option value="em_uso" ${e.status==='em_uso'?'selected':''}>Em uso</option>
@@ -1408,7 +1369,7 @@
       const classes = window.appState.classes;
       const prevStudentsCid = document.getElementById('studentsClassSelect')?.value || '';
       const prevCardsCid = document.getElementById('cardsClassSelect')?.value || '';
-      const classOpts = classes.map(c => `<option value="${c.id}">${c.name} (${(c.students || []).length} aluno(s))</option>`).join('');
+      const classOpts = classes.map(c => `<option value="${c.id}">${escapeHtml(c.name)} (${(c.students || []).length} aluno(s))</option>`).join('');
       const stSel = document.getElementById('studentsClassSelect');
       const cdSel = document.getElementById('cardsClassSelect');
       stSel.innerHTML = classOpts || '<option value="">Nenhuma turma</option>';
@@ -1424,11 +1385,11 @@
       const canManage = isMgmtUser();
       document.getElementById('roomLoansTableBody').innerHTML = window.appState.loans.map(l => `
         <tr>
-          <td><strong>${l.equip_label}</strong></td>
-          <td>${l.teacher_name || '-'}</td>
-          <td>${l.student_name}<br><small>${l.class_name}</small></td>
-          <td>${l.slot}</td>
-          <td>${l.incident || '-'}</td>
+          <td><strong>${escapeHtml(l.equip_label)}</strong></td>
+          <td>${escapeHtml(l.teacher_name || '-')}</td>
+          <td>${escapeHtml(l.student_name)}<br><small>${escapeHtml(l.class_name)}</small></td>
+          <td>${escapeHtml(l.slot)}</td>
+          <td>${escapeHtml(l.incident || '-')}</td>
           <td><span class="badge ${l.returned_at ? 'badge-ok' : 'badge-use'}">${l.returned_at ? 'DEVOLVIDO' : 'EM USO'}</span></td>
           <td style="display:flex;gap:4px;flex-wrap:wrap;">
             ${!l.returned_at ? `
@@ -1442,9 +1403,9 @@
 
       document.getElementById('custodyTableBody').innerHTML = window.appState.custody.map(c => `
         <tr>
-          <td>${c.equip_label}</td><td>${c.responsible}</td><td>${c.start_date}</td>
-          <td>${c.obs || '-'}</td>
-          <td><span class="badge ${c.status === 'ATIVO' ? 'badge-use' : 'badge-ok'}">${c.status}</span></td>
+          <td>${escapeHtml(c.equip_label)}</td><td>${escapeHtml(c.responsible)}</td><td>${escapeHtml(c.start_date)}</td>
+          <td>${escapeHtml(c.obs || '-')}</td>
+          <td><span class="badge ${c.status === 'ATIVO' ? 'badge-use' : 'badge-ok'}">${escapeHtml(c.status)}</span></td>
           <td style="display:flex;gap:4px;flex-wrap:wrap;">
             <button class="btn btn-secondary btn-sm" onclick="previewCustodyTerm(${c.id})">👁️ Pré-visualizar / Imprimir</button>
             ${c.status === 'ATIVO' ? `<button class="btn btn-success btn-sm" onclick="closeCustody(${c.id})">Baixa / Check-in</button>` : ''}
@@ -1452,7 +1413,7 @@
         </tr>`).join('') || '<tr><td colspan="6" class="muted-hint">Nenhum termo emitido.</td></tr>';
 
       document.getElementById('auditLogsTableBody').innerHTML = window.appState.audit.map(a => `
-        <tr><td>${a.created_at}</td><td>${a.action}</td><td>${a.asset_tag}</td><td>${a.actor}</td><td>${a.details}</td></tr>`).join('')
+        <tr><td>${escapeHtml(a.created_at)}</td><td>${escapeHtml(a.action)}</td><td>${escapeHtml(a.asset_tag)}</td><td>${escapeHtml(a.actor)}</td><td>${escapeHtml(a.details)}</td></tr>`).join('')
         || '<tr><td colspan="5" class="muted-hint">Sem registros.</td></tr>';
 
       document.getElementById('adminSchoolsList').innerHTML = schools.length
@@ -1465,9 +1426,9 @@
                 ${hasCustomCrest ? `<img src="${s.crest}" alt="Logo" style="width:100%;height:100%;object-fit:contain;" />` : '<span>Sem logo<br>(clique p/ enviar)</span>'}
               </div>
             </td>
-            <td><strong>${s.name}</strong><br><small>${[s.address ? (s.number ? s.address + ', ' + s.number : s.address) : '', s.district, s.cep, s.city].filter(Boolean).join(' • ') || '-'}</small></td>
-            <td>${s.cie}</td>
-            <td>${s.responsible || '-'}<br><small>${s.respRole || ''}</small></td>
+            <td><strong>${escapeHtml(s.name)}</strong><br><small>${escapeHtml([s.address ? (s.number ? s.address + ', ' + s.number : s.address) : '', s.district, s.cep, s.city].filter(Boolean).join(' • ') || '-')}</small></td>
+            <td>${escapeHtml(s.cie)}</td>
+            <td>${escapeHtml(s.responsible || '-')}<br><small>${escapeHtml(s.respRole || '')}</small></td>
             <td style="display:flex;gap:4px;flex-wrap:wrap;">
               <button class="btn btn-warning btn-sm" onclick="openEditSchoolModal(${s.id})">Editar</button>
               <button class="btn btn-secondary btn-sm" onclick="removeSchoolCrest(${s.id})">Remover Logo</button>
@@ -1481,13 +1442,13 @@
       const staffTb = document.getElementById('adminStaffTableBody');
       if (staffTb) staffTb.innerHTML = window.appState.staff.map(st => `
         <tr>
-          <td><strong>${st.name}</strong></td>
+          <td><strong>${escapeHtml(st.name)}</strong></td>
           <td>
             <select style="width:auto;padding:4px 8px;" onchange="changeStaffCategory(${st.id}, this.value)">
               ${staffProfiles.map(p => `<option value="${p}" ${st.category === p ? 'selected' : ''}>${p}</option>`).join('')}
             </select>
           </td>
-          <td>${st.email || '-'}</td>
+          <td>${escapeHtml(st.email || '-')}</td>
           <td style="display:flex;gap:4px;">
             <button class="btn btn-secondary btn-sm" onclick="editStaff(${st.id})">Editar</button>
             <button class="btn btn-danger btn-sm" onclick="deleteStaff(${st.id})">Remover</button>
@@ -1496,9 +1457,9 @@
 
       document.getElementById('adminUsersTableBody').innerHTML = db.users.map(u => `
         <tr>
-          <td><strong>${u.name}</strong><br><small>${u.username} ${u.email && u.email !== u.username ? '• ' + u.email : ''}</small></td>
-          <td><span class="badge badge-use">${u.role}</span></td>
-          <td style="font-size:11px;">${(u.allowedModules || []).join(', ')}</td>
+          <td><strong>${escapeHtml(u.name)}</strong><br><small>${escapeHtml(u.username)} ${u.email && u.email !== u.username ? '• ' + escapeHtml(u.email) : ''}</small></td>
+          <td><span class="badge badge-use">${escapeHtml(u.role)}</span></td>
+          <td style="font-size:11px;">${escapeHtml((u.allowedModules || []).join(', '))}</td>
           <td style="display:flex;gap:4px;flex-wrap:wrap;">
             <button class="btn btn-secondary btn-sm" onclick="openEditUserModal(${u.id})">Editar</button>
             <button class="btn btn-warning btn-sm" onclick="adminResetPassword(${u.id})">Resetar Senha</button>
@@ -1523,13 +1484,13 @@
       const eBox = document.getElementById('schedEquipCheckboxes');
       if (tSel) {
         const prevT = tSel.value;
-        const rbacUsers = window.appState.db.users.map(u => `<option value="${u.name}">${u.name}</option>`).join('');
-        tSel.innerHTML = rbacUsers || window.appState.staff.map(s => `<option value="${s.name}">${s.name} (${s.category})</option>`).join('') || `<option value="${window.appState.user?.name || 'Docente'}">${window.appState.user?.name || 'Docente'}</option>`;
+        const rbacUsers = window.appState.db.users.map(u => `<option value="${escapeHtml(u.name)}">${escapeHtml(u.name)}</option>`).join('');
+        tSel.innerHTML = rbacUsers || window.appState.staff.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)} (${escapeHtml(s.category)})</option>`).join('') || `<option value="${escapeHtml(window.appState.user?.name || 'Docente')}">${escapeHtml(window.appState.user?.name || 'Docente')}</option>`;
         if (prevT) tSel.value = prevT;
       }
       if (cSel) {
         const prevC = cSel.value;
-        cSel.innerHTML = window.appState.classes.map(c => `<option value="${c.name}">${c.name}</option>`).join('') || '<option value="Geral">Geral</option>';
+        cSel.innerHTML = window.appState.classes.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('') || '<option value="Geral">Geral</option>';
         if (prevC) cSel.value = prevC;
       }
       if (eBox) {
@@ -1542,7 +1503,6 @@
         const dateVal = document.getElementById('schedDateInput')?.value || '';
         const selectedSlots = [...document.querySelectorAll('input[name="schedSlotChk"]:checked')].map(el => el.value);
 
-        // Descobre equipamentos já reservados na mesma Data + Aulas
         const reservedMap = new Map();
         if (dateVal && selectedSlots.length) {
           (window.appState.db.schedules || []).forEach(s => {
@@ -1568,11 +1528,11 @@
           });
         eBox.innerHTML = mobileSchedEqs.map(e => {
           const isReserved = reservedMap.has(String(e.id));
-          const reservedInfo = isReserved ? ` <span class="badge badge-err" style="font-size:10px;">Indisponível — ${reservedMap.get(String(e.id))}</span>` : '';
+          const reservedInfo = isReserved ? ` <span class="badge badge-err" style="font-size:10px;">Indisponível — ${escapeHtml(reservedMap.get(String(e.id)))}</span>` : '';
           return `
           <label style="display:flex;gap:6px;align-items:center;font-weight:400;margin-bottom:4px;${isReserved ? 'opacity:0.6;cursor:not-allowed;' : ''}">
             <input type="checkbox" style="width:auto;" name="schedEquipChk" value="${e.id}" ${isReserved ? 'disabled' : (selSet.has(String(e.id)) ? 'checked' : '')} />
-            ${e.category} • Nº ${e.num}${reservedInfo}
+            ${escapeHtml(e.category)} • Nº ${escapeHtml(e.num)}${reservedInfo}
           </label>`;
         }).join('') || '<span class="muted-hint">Nenhum equipamento móvel cadastrado para agendamento.</span>';
       }
@@ -1647,7 +1607,7 @@
         }
       } else {
         window.appState.db.schedules.unshift({
-          id: Date.now(), school_id: window.appState.activeSchoolId,
+          id: genId(), school_id: window.appState.activeSchoolId,
           equip_id: equipIds[0], equip_ids: equipIds, equip_label: eqLabels,
           teacher_name: teacher, class_name: className, date, slots, obs
         });
@@ -1669,8 +1629,8 @@
       const canManage = isMgmtUser();
       document.getElementById('scheduleTableBody').innerHTML = list.map(s => `
         <tr>
-          <td><strong>${s.date}</strong></td><td>${s.slots}</td><td>${s.equip_label}</td>
-          <td>${s.teacher_name}</td><td>${s.class_name}</td><td>${s.obs || '-'}</td>
+          <td><strong>${escapeHtml(s.date)}</strong></td><td>${escapeHtml(s.slots)}</td><td>${escapeHtml(s.equip_label)}</td>
+          <td>${escapeHtml(s.teacher_name)}</td><td>${escapeHtml(s.class_name)}</td><td>${escapeHtml(s.obs || '-')}</td>
           <td style="display:flex;gap:4px;flex-wrap:wrap;">
             ${canManage ? `<button class="btn btn-warning btn-sm" onclick="editSchedule(${s.id})">Alterar</button>
             <button class="btn btn-primary btn-sm" onclick="reassignSchedule(${s.id})">Remanejar</button>
@@ -1698,7 +1658,7 @@
         const entries = Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, 6);
         const max = entries[0]?.[1] || 1;
         return entries.length
-          ? `<div class="bar-chart">${entries.map(([k, v]) => `<div class="bar-row"><span>${k}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round((v / max) * 100)}%"></div></div><strong>${v}</strong></div>`).join('')}</div>`
+          ? `<div class="bar-chart">${entries.map(([k, v]) => `<div class="bar-row"><span>${escapeHtml(k)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round((v / max) * 100)}%"></div></div><strong>${v}</strong></div>`).join('')}</div>`
           : '<p class="muted-hint">Sem dados suficientes.</p>';
       };
       showModal('📈 Infográfico de Demanda de Equipamentos (Semanal / Mensal)', `
@@ -1715,7 +1675,7 @@
       e.preventDefault();
       withLoading('Salvando equipamento...', () => {
         const eq = {
-          id: Date.now(), school_id: window.appState.activeSchoolId,
+          id: genId(), school_id: window.appState.activeSchoolId,
           num: normalizeTextId(document.getElementById('eqNum').value) || '-',
           asset_tag: normalizeTextId(document.getElementById('eqAsset').value) || '-',
           category: document.getElementById('eqCategory').value.trim(),
@@ -1768,7 +1728,7 @@
             window.appState.db.equipments = window.appState.db.equipments.filter(e => e.school_id !== sid);
           }
           let count = 0;
-          rows.forEach(r => {
+          rows.forEach((r, idx) => {
             const norm = {};
             Object.keys(r).forEach(k => norm[normalizeKey(k)] = normalizeTextId(r[k]));
             const usageCategory = pickField(norm, ['CATEGORIA USO', 'CATEGORIA DE USO', 'USO']).toUpperCase();
@@ -1791,7 +1751,7 @@
               : ((stRaw.includes('danif') || stRaw.includes('defeit')) ? 'danificado'
               : ((stRaw.includes('extrav') || stRaw.includes('falta')) ? 'extraviado' : 'disponivel'))));
             window.appState.db.equipments.push({
-              id: Date.now() + Math.random(), school_id: window.appState.activeSchoolId,
+              id: genId() + idx, school_id: window.appState.activeSchoolId,
               usageCategory: usageCategory || '',
               brand, model, serial: serial || '-', imei, iccid, line, asset_tag: asset || '-',
               num, category, department: dept, obs: obs || (stRaw.includes('falta') ? 'FALTA (importado do CSV)' : ''),
@@ -1829,12 +1789,12 @@
         });
       const users = (window.appState.db.users || []).slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR'));
       showModal('Retirada / Alocação em Lote (Docente)', `
-        <div class="form-group"><label>Docente Responsável</label><select id="bcTeacher">${users.map(u => `<option value="${u.name}">${u.name}</option>`).join('') || '<option value="Gestão">Gestão</option>'}</select></div>
+        <div class="form-group"><label>Docente Responsável</label><select id="bcTeacher">${users.map(u => `<option value="${escapeHtml(u.name)}">${escapeHtml(u.name)}</option>`).join('') || '<option value="Gestão">Gestão</option>'}</select></div>
         <div class="form-group"><label>Aulas / Período</label><input id="bcSlot" value="1ª e 2ª Aula" /></div>
         <div style="max-height:220px;overflow-y:auto;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:12px;">
           ${avail.map(eq => `<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-bottom:6px;">
             <input type="checkbox" style="width:auto;" class="bc-eq" value="${eq.id}" />
-            Nº ${eq.num} ${eq.category} ${eq.brand} ${eq.model || ''} | SN: ${eq.serial} | IMEI: ${eq.imei || '-'}
+            Nº ${escapeHtml(eq.num)} ${escapeHtml(eq.category)} ${escapeHtml(eq.brand)} ${escapeHtml(eq.model || '')} | SN: ${escapeHtml(eq.serial)} | IMEI: ${escapeHtml(eq.imei || '-')}
           </label>`).join('') || '<p class="muted-hint">Nenhum equipamento portátil disponível.</p>'}
         </div>
         <button class="btn btn-success btn-block" onclick="confirmBatchCheckout()">Confirmar Alocação em Lote</button>
@@ -1845,11 +1805,11 @@
       const slot = document.getElementById('bcSlot').value.trim() || 'Lote Gestão';
       const ids = [...document.querySelectorAll('.bc-eq:checked')].map(el => Number(el.value));
       if (!ids.length) return alert('Selecione ao menos 1 equipamento.');
-      ids.forEach(id => {
+      ids.forEach((id, idx) => {
         const eq = window.appState.db.equipments.find(e => e.id === id); if (!eq) return;
         eq.status = 'em_uso';
         window.appState.db.loans.unshift({
-          id: Date.now() + Math.random(), school_id: window.appState.activeSchoolId,
+          id: genId() + idx, school_id: window.appState.activeSchoolId,
           equip_id: eq.id, equip_label: `Nº ${eq.num} ${eq.category} ${eq.brand}`,
           teacher_name: teacher, student_name: 'Lote Docente', class_name: 'Gestão', slot, incident: '', returned_at: null
         });
@@ -1862,15 +1822,15 @@
       if (tb) {
         tb.innerHTML = window.appState.interSchoolLoans.map(l => `
           <tr>
-            <td><strong>${l.targetSchool}</strong></td>
-            <td>${l.brand || '-'}</td>
-            <td>${l.type || '-'}</td>
-            <td>${l.model || '-'}</td>
-            <td>${l.equipNum || '-'}</td>
-            <td style="font-family:monospace;">${l.serial || '-'}</td>
-            <td>${l.qty}</td>
-            <td>${l.checkoutDate || '-'}</td>
-            <td>${l.returnDate || '-'}</td>
+            <td><strong>${escapeHtml(l.targetSchool)}</strong></td>
+            <td>${escapeHtml(l.brand || '-')}</td>
+            <td>${escapeHtml(l.type || '-')}</td>
+            <td>${escapeHtml(l.model || '-')}</td>
+            <td>${escapeHtml(l.equipNum || '-')}</td>
+            <td style="font-family:monospace;">${escapeHtml(l.serial || '-')}</td>
+            <td>${escapeHtml(l.qty)}</td>
+            <td>${escapeHtml(l.checkoutDate || '-')}</td>
+            <td>${escapeHtml(l.returnDate || '-')}</td>
             <td><span class="badge ${l.returned ? 'badge-ok' : 'badge-ext'}">${l.returned ? 'Devolvido' : 'Emprestado'}</span></td>
             <td style="display:flex;gap:4px;flex-wrap:wrap;">
               <button class="btn btn-warning btn-sm" onclick="editInterSchool(${l.id})">Editar</button>
@@ -1885,13 +1845,13 @@
         const eqs = window.appState.equipments;
         eqTb.innerHTML = eqs.map(e => `
           <tr>
-            <td><strong>${e.num}</strong></td>
-            <td>${e.category || '-'}</td>
-            <td>${e.brand || '-'}</td>
-            <td>${e.model || '-'}</td>
-            <td style="font-family:monospace;">${e.serial || '-'}</td>
-            <td style="font-family:monospace;">${e.asset_tag || '-'}</td>
-            <td><span class="badge ${e.status==='disponivel'?'badge-ok':e.status==='em_uso'?'badge-use':e.status==='emprestado'?'badge-ext':'badge-err'}">${e.status}</span></td>
+            <td><strong>${escapeHtml(e.num)}</strong></td>
+            <td>${escapeHtml(e.category || '-')}</td>
+            <td>${escapeHtml(e.brand || '-')}</td>
+            <td>${escapeHtml(e.model || '-')}</td>
+            <td style="font-family:monospace;">${escapeHtml(e.serial || '-')}</td>
+            <td style="font-family:monospace;">${escapeHtml(e.asset_tag || '-')}</td>
+            <td><span class="badge ${e.status==='disponivel'?'badge-ok':e.status==='em_uso'?'badge-use':e.status==='emprestado'?'badge-ext':'badge-err'}">${escapeHtml(e.status)}</span></td>
             <td><button class="btn btn-primary btn-sm" onclick="openInterSchoolFromEquip(${e.id})">Emprestar</button></td>
           </tr>`).join('') || '<tr><td colspan="8" class="muted-hint">Nenhum equipamento cadastrado.</td></tr>';
       }
@@ -1928,15 +1888,15 @@
       showModal(isEdit ? 'Editar Empréstimo Interescolar' : 'Novo Empréstimo Interescolar', `
         <input type="hidden" id="ilEditId" value="${v.id}" />
         <div class="form-row">
-          <div class="form-group"><label>Escola Destino</label><input id="ilTarget" value="${v.target}" placeholder="" /></div>
-          <div class="form-group"><label>Tipo</label><input id="ilType" value="${v.type}" /></div>
-          <div class="form-group"><label>Modelo</label><input id="ilModel" value="${v.model}" /></div>
+          <div class="form-group"><label>Escola Destino</label><input id="ilTarget" value="${escapeHtml(v.target)}" placeholder="" /></div>
+          <div class="form-group"><label>Tipo</label><input id="ilType" value="${escapeHtml(v.type)}" /></div>
+          <div class="form-group"><label>Modelo</label><input id="ilModel" value="${escapeHtml(v.model)}" /></div>
           <div class="form-group" style="max-width:90px;"><label>Qtd</label><input type="number" id="ilQty" value="${v.qty}" min="1" /></div>
         </div>
         <div class="form-row">
-          <div class="form-group"><label>Marca</label><input id="ilBrand" value="${v.brand}" placeholder="" /></div>
-          <div class="form-group"><label>S/N (Número de Série)</label><input id="ilSerial" value="${v.serial}" placeholder="" /></div>
-          <div class="form-group" style="max-width:130px;"><label>Nº Equipamento</label><input id="ilNum" value="${v.equipNum}" placeholder="" /></div>
+          <div class="form-group"><label>Marca</label><input id="ilBrand" value="${escapeHtml(v.brand)}" placeholder="" /></div>
+          <div class="form-group"><label>S/N (Número de Série)</label><input id="ilSerial" value="${escapeHtml(v.serial)}" placeholder="" /></div>
+          <div class="form-group" style="max-width:130px;"><label>Nº Equipamento</label><input id="ilNum" value="${escapeHtml(v.equipNum)}" placeholder="" /></div>
         </div>
         <div class="form-row">
           <div class="form-group"><label>Saída (Data Retirada)</label><input type="date" id="ilOut" value="${v.out}" /></div>
@@ -1964,7 +1924,7 @@
         addAudit('EDICAO_INTERESCOLAR', payload.serial || '-', `${payload.targetSchool} • ${payload.type}`);
       } else {
         window.appState.db.interSchoolLoans.unshift(Object.assign({
-          id: Date.now(), school_id: window.appState.activeSchoolId, returned: false
+          id: genId(), school_id: window.appState.activeSchoolId, returned: false
         }, payload));
         addAudit('NOVO_INTERESCOLAR', payload.serial || '-', `${payload.targetSchool} • ${payload.type}`);
       }
@@ -1981,10 +1941,10 @@
       const w = window.open('', '_blank');
       w.document.write(
         '<h2>Termo de Empréstimo Interescolar</h2>' +
-        '<p><strong>Origem:</strong> ' + (window.appState.activeSchool?.name || '') + '</p>' +
-        '<p><strong>Destino:</strong> ' + l.targetSchool + '</p>' +
-        '<p><strong>Equipamento:</strong> ' + l.qty + 'x ' + (l.brand ? l.brand + ' ' : '') + l.type + ' ' + l.model + ' | <strong>Nº:</strong> ' + (l.equipNum || '-') + ' | <strong>S/N:</strong> ' + (l.serial || '-') + '</p>' +
-        '<p><strong>Retirada:</strong> ' + l.checkoutDate + ' | <strong>Devolução:</strong> ' + l.returnDate + '</p>' +
+        '<p><strong>Origem:</strong> ' + escapeHtml(window.appState.activeSchool?.name || '') + '</p>' +
+        '<p><strong>Destino:</strong> ' + escapeHtml(l.targetSchool) + '</p>' +
+        '<p><strong>Equipamento:</strong> ' + escapeHtml(l.qty) + 'x ' + escapeHtml(l.brand ? l.brand + ' ' : '') + escapeHtml(l.type) + ' ' + escapeHtml(l.model) + ' | <strong>Nº:</strong> ' + escapeHtml(l.equipNum || '-') + ' | <strong>S/N:</strong> ' + escapeHtml(l.serial || '-') + '</p>' +
+        '<p><strong>Retirada:</strong> ' + escapeHtml(l.checkoutDate) + ' | <strong>Devolução:</strong> ' + escapeHtml(l.returnDate) + '</p>' +
         '<br><br><p>_______________________________________<br>Assinatura da Gestão</p>'
       );
       w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
@@ -2009,7 +1969,7 @@
         return false;
       }
       withLoading('Criando turma...', () => {
-        window.appState.db.classes.push({ id: Date.now(), school_id: window.appState.activeSchoolId, name, students: [] });
+        window.appState.db.classes.push({ id: genId(), school_id: window.appState.activeSchoolId, name, students: [] });
         addAudit('NOVA TURMA', '-', name); saveDB(window.appState.db); e.target.reset(); renderAll();
       });
       return false;
@@ -2021,7 +1981,7 @@
       if (!cls) return alert('Crie uma turma primeiro.');
       withLoading('Adicionando aluno...', () => {
         cls.students.push({
-          id: Date.now(), num: cls.students.length + 1,
+          id: genId(), num: cls.students.length + 1,
           name: document.getElementById('newStudentNameInput').value.trim(),
           ra: normalizeTextId(document.getElementById('newStudentRaInput').value),
           email: document.getElementById('newStudentEmailInput').value.trim(),
@@ -2056,7 +2016,6 @@
           const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { raw: false, defval: '' });
           if (replaceExisting) cls.students = [];
 
-          // Conjunto de chaves existentes para evitar duplicidade na turma
           const existingKeys = new Set();
           (cls.students || []).forEach(s => {
             if (s.ra) existingKeys.add('RA:' + String(s.ra).replace(/[^0-9A-Z]/gi, '').toUpperCase());
@@ -2064,7 +2023,7 @@
           });
 
           let added = 0, skippedDup = 0, skippedInvalid = 0, skippedStatus = 0;
-          rows.forEach(r => {
+          rows.forEach((r, idx) => {
             const norm = {};
             Object.keys(r).forEach(k => norm[normalizeKey(k)] = normalizeTextId(r[k]));
             const raBase = pickField(norm, ['RA', 'REGISTRO DO ALUNO', 'NUMERO RA']);
@@ -2075,7 +2034,6 @@
             const name = pickField(norm, ['NOME DO ALUNO', 'NOME COMPLETO', 'NOME', 'ALUNO']);
             const rawStatus = pickField(norm, ['SITUACAO DO ALUNO', 'SITUACAO MATRICULA', 'SITUACAO', 'STATUS', 'MOVIMENTACAO']);
 
-            // Filtro de status: se houver coluna de situação/status, aceita apenas ATIVO(S) e REMANEJADO(S)
             let statusLabel = 'ATIVO';
             if (rawStatus) {
               const stNorm = normalizeKey(rawStatus);
@@ -2089,11 +2047,9 @@
               }
             }
 
-            // Ignora linhas vazias, cabeçalhos repetidos ou lixo numérico (ex: "1", "/SP")
             const cleanName = String(name || '').trim();
             const isGarbageName = !cleanName || /^\d+$/.test(cleanName) || normalizeKey(cleanName) === 'NOME' || normalizeKey(cleanName) === 'ALUNO';
             const raFull = raBase ? (raBase + (dv ? '-' + dv : '') + (uf ? '/' + uf : '')) : '';
-            if (isGarbageName && !raBase) { skippedInvalid++; return; }
             if (isGarbageName) { skippedInvalid++; return; }
 
             const raKey = raFull ? 'RA:' + raFull.replace(/[^0-9A-Z]/gi, '').toUpperCase() : '';
@@ -2106,7 +2062,7 @@
             existingKeys.add(nameKey);
 
             cls.students.push({
-              id: Date.now() + Math.random(), num: cls.students.length + 1,
+              id: genId() + idx, num: cls.students.length + 1,
               name: cleanName,
               ra: raFull || '-',
               email: email1, email2: email2 && email2 !== email1 ? email2 : '',
@@ -2130,7 +2086,8 @@
       if (!selected.length) return alert('Selecione ao menos um aluno para excluir.');
       if (!confirm(`Excluir ${selected.length} aluno(s) selecionado(s)?`)) return;
       cls.students = cls.students.filter(s => !selected.includes(String(s.id)));
-      saveDB(window.appState.db); renderStudentsTable();
+      saveDB(window.appState.db);
+      renderAll();
     }
     function renderStudentsTable() {
       const cid = Number(document.getElementById('studentsClassSelect').value);
@@ -2155,11 +2112,11 @@
         <tr>
           <td class="col-chk">${canEditStudents ? `<input type="checkbox" class="st-batch-chk" data-id="${s.id}" />` : ''}</td>
           <td class="col-num">${i + 1}</td>
-          <td class="col-name"><strong>${s.name}</strong></td>
-          <td class="col-ra">${s.ra}</td>
-          <td class="col-email">${s.email || '-'}</td>
-          <td class="col-email">${s.email2 || '-'}</td>
-          <td class="col-status"><span class="badge ${stBadge}">${stLabel}</span></td>
+          <td class="col-name"><strong>${escapeHtml(s.name)}</strong></td>
+          <td class="col-ra">${escapeHtml(s.ra)}</td>
+          <td class="col-email">${escapeHtml(s.email || '-')}</td>
+          <td class="col-email">${escapeHtml(s.email2 || '-')}</td>
+          <td class="col-status"><span class="badge ${stBadge}">${escapeHtml(stLabel)}</span></td>
           <td class="col-action">${canEditStudents ? `<button class="btn btn-danger btn-sm btn-del-student" onclick="removeStudent(${cid}, '${s.id}')">Excluir</button>` : '<span class="muted-hint">Restrito</span>'}</td>
         </tr>`;
       }).join('') || '<tr><td colspan="8" class="muted-hint">Nenhum aluno encontrado nesta turma.</td></tr>';
@@ -2167,14 +2124,15 @@
     function removeStudent(cid, sid) {
       const cls = window.appState.db.classes.find(c => c.id === cid); if (!cls) return;
       cls.students = cls.students.filter(s => String(s.id) !== String(sid));
-      saveDB(window.appState.db); renderStudentsTable();
+      saveDB(window.appState.db);
+      renderAll();
     }
 
     /* ================= EQUIPE & RBAC ================= */
     function createStaff(e) {
       e.preventDefault();
       window.appState.db.staff.push({
-        id: Date.now(), school_id: window.appState.activeSchoolId,
+        id: genId(), school_id: window.appState.activeSchoolId,
         name: document.getElementById('staffNameInput').value.trim(),
         category: document.getElementById('staffCategoryInput').value,
         email: document.getElementById('staffEmailInput').value.trim()
@@ -2220,13 +2178,13 @@
               <tbody>
                 ${window._pendingStaffImport.map((p, idx) => `
                   <tr>
-                    <td><strong>${p.name}</strong></td>
+                    <td><strong>${escapeHtml(p.name)}</strong></td>
                     <td>
                       <select id="impStaffRole_${idx}" style="width:auto;padding:4px 6px;">
                         ${profiles.map(pr => `<option value="${pr}" ${String(p.category).toLowerCase().includes(pr.toLowerCase()) ? 'selected' : (pr === 'Docente' ? 'selected' : '')}>${pr}</option>`).join('')}
                       </select>
                     </td>
-                    <td>${p.email || '-'}</td>
+                    <td>${escapeHtml(p.email || '-')}</td>
                   </tr>`).join('')}
               </tbody>
             </table>
@@ -2242,7 +2200,7 @@
         const sel = document.getElementById('impStaffRole_' + idx);
         const cat = sel ? sel.value : (p.category || 'Docente');
         window.appState.db.staff.push({
-          id: Date.now() + Math.random(), school_id: window.appState.activeSchoolId,
+          id: genId() + idx, school_id: window.appState.activeSchoolId,
           name: p.name, category: cat, email: p.email || ''
         });
       });
@@ -2313,15 +2271,9 @@
       const password = (document.getElementById('uPwd').value || '').trim();
       const mods = [...document.querySelectorAll('.u-mod:checked')].map(el => el.value);
       if (!validateUserFields({ name, username, email, phone, password, mods, requirePassword: true })) return;
-      if (!confirm(`Confirmar cadastro de novo usuário?
-
-Nome: ${name}
-Login: ${username}
-E-mail: ${email}
-Celular: ${phone}
-Perfil que será cadastrado: ${role}`)) return;
+      if (!confirm(`Confirmar cadastro de novo usuário?\n\nNome: ${name}\nLogin: ${username}\nE-mail: ${email}\nCelular: ${phone}\nPerfil que será cadastrado: ${role}`)) return;
       window.appState.db.users.push({
-        id: Date.now(), name,
+        id: genId(), name,
         username: username.toLowerCase(), email: email.toLowerCase(),
         phone, role, password, mustChangePassword: true, allowedModules: mods
       });
@@ -2345,12 +2297,12 @@ Perfil que será cadastrado: ${role}`)) return;
       showModal('Editar Usuário (RBAC)', `
         <input type="hidden" id="editUserId" value="${u.id}" />
         <div class="form-row" style="margin-bottom:4px;">
-          <div class="form-group" style="margin-bottom:8px;"><label>Nome *</label><input id="euName" value="${u.name || ''}" required /></div>
-          <div class="form-group" style="margin-bottom:8px;"><label>Login (Username) *</label><input id="euLogin" value="${u.username || ''}" required /></div>
+          <div class="form-group" style="margin-bottom:8px;"><label>Nome *</label><input id="euName" value="${escapeHtml(u.name || '')}" required /></div>
+          <div class="form-group" style="margin-bottom:8px;"><label>Login (Username) *</label><input id="euLogin" value="${escapeHtml(u.username || '')}" required /></div>
         </div>
         <div class="form-row" style="margin-bottom:4px;">
-          <div class="form-group" style="margin-bottom:8px;"><label>E-mail SEDUC *</label><input id="euEmail" value="${u.email || ''}" placeholder="nome@educacao.sp.gov.br" required /></div>
-          <div class="form-group" style="margin-bottom:8px;"><label>Celular (nº inteiro ou com -) *</label><input id="euPhone" value="${u.phone || ''}" placeholder="11999998888 ou 11-99999-8888" required /></div>
+          <div class="form-group" style="margin-bottom:8px;"><label>E-mail SEDUC *</label><input id="euEmail" value="${escapeHtml(u.email || '')}" placeholder="nome@educacao.sp.gov.br" required /></div>
+          <div class="form-group" style="margin-bottom:8px;"><label>Celular (nº inteiro ou com -) *</label><input id="euPhone" value="${escapeHtml(u.phone || '')}" placeholder="11999998888 ou 11-99999-8888" required /></div>
         </div>
         <div class="form-group" style="margin-bottom:8px;">
           <label>Perfil *</label>
@@ -2376,13 +2328,7 @@ Perfil que será cadastrado: ${role}`)) return;
       const role = document.getElementById('euRole').value;
       const mods = [...document.querySelectorAll('.eu-mod:checked')].map(el => el.value);
       if (!validateUserFields({ name, username, email, phone, mods, ignoreId: id, requirePassword: false })) return;
-      if (!confirm(`Confirmar atualização do usuário?
-
-Nome: ${name}
-Login: ${username}
-E-mail: ${email}
-Celular: ${phone}
-Perfil que será salvo: ${role}`)) return;
+      if (!confirm(`Confirmar atualização do usuário?\n\nNome: ${name}\nLogin: ${username}\nE-mail: ${email}\nCelular: ${phone}\nPerfil que será salvo: ${role}`)) return;
       u.name = name;
       u.username = username.toLowerCase();
       u.email = email.toLowerCase();
@@ -2426,14 +2372,17 @@ Perfil que será salvo: ${role}`)) return;
       if (tSel) {
         const prevTeacher = tSel.value || currentName;
         const users = (window.appState.db.users || []).slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR'));
-        const rbacUsers = users.map(u => `<option value="${u.name}" ${u.name === prevTeacher ? 'selected' : ''}>${u.name}</option>`).join('');
-        tSel.innerHTML = rbacUsers || `<option value="${prevTeacher || 'Gestão'}">${prevTeacher || 'Gestão'}</option>`;
+        const rbacUsers = users.map(u => `<option value="${escapeHtml(u.name)}" ${u.name === prevTeacher ? 'selected' : ''}>${escapeHtml(u.name)}</option>`).join('');
+        tSel.innerHTML = rbacUsers || `<option value="${escapeHtml(prevTeacher || 'Gestão')}">${escapeHtml(prevTeacher || 'Gestão')}</option>`;
         if (prevTeacher) tSel.value = prevTeacher;
       }
-      if (cSel) cSel.innerHTML = window.appState.classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('') || '<option value="">Geral</option>';
+      if (cSel) {
+        const prevClass = cSel.value;
+        cSel.innerHTML = window.appState.classes.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('') || '<option value="">Geral</option>';
+        if (prevClass && window.appState.classes.some(c => String(c.id) === String(prevClass))) cSel.value = prevClass;
+      }
       if (eSel) {
         const selectedTeacher = (tSel && tSel.value) ? tSel.value : currentName;
-        // Equipamentos agendados para o docente selecionado (qualquer data/aula ativa)
         const schedEquipIds = new Set();
         (window.appState.schedules || []).forEach(s => {
           if (String(s.teacher_name || '').trim().toLowerCase() === String(selectedTeacher || '').trim().toLowerCase()) {
@@ -2459,7 +2408,7 @@ Perfil que será salvo: ${role}`)) return;
             if (cmpBrand !== 0) return cmpBrand;
             return (parseInt(a.num, 10) || 0) - (parseInt(b.num, 10) || 0);
           });
-        eSel.innerHTML = avail.map(e => `<option value="${e.id}">${schedEquipIds.has(Number(e.id)) ? '📅 [Agendado] ' : ''}Nº ${e.num} ${e.category} - ${e.brand} ${e.model || ''}</option>`).join('')
+        eSel.innerHTML = avail.map(e => `<option value="${e.id}">${schedEquipIds.has(Number(e.id)) ? '📅 [Agendado] ' : ''}Nº ${escapeHtml(e.num)} ${escapeHtml(e.category)} - ${escapeHtml(e.brand)} ${escapeHtml(e.model || '')}</option>`).join('')
           || '<option value="">Nenhum disponível (Hard Lock ativo)</option>';
       }
       populateLoanStudents();
@@ -2475,7 +2424,7 @@ Perfil que será salvo: ${role}`)) return;
         .filter(s => !activeStudents.has(s.name))
         .slice()
         .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
-      if (sSel) sSel.innerHTML = '<option value="">— Uso Coletivo —</option>' + sts.map(s => `<option value="${s.name}">${s.name} ${s.ra ? '(' + s.ra + ')' : ''}</option>`).join('');
+      if (sSel) sSel.innerHTML = '<option value="">— Uso Coletivo —</option>' + sts.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)} ${s.ra ? '(' + escapeHtml(s.ra) + ')' : ''}</option>`).join('');
     }
     function processStudentQrInput(raw) {
       const val = String(raw || '').trim();
@@ -2514,7 +2463,7 @@ Perfil que será salvo: ${role}`)) return;
         <p class="muted-hint" style="margin-bottom:8px;">Aponte a câmera do celular para o QR Code da carteirinha do aluno.</p>
         <video id="qrVideoPreview" autoplay playsinline style="width:100%;max-height:300px;border-radius:10px;background:#000;"></video>
         <div id="qrCameraStatus" class="muted-hint" style="margin-top:8px;">Iniciando câmera...</div>
-        <button type="button" class="btn btn-danger btn-block" style="margin-top:10px;" onclick="stopQrCamera();closeModal();">Fechar Câmera</button>
+        <button type="button" class="btn btn-danger btn-block" style="margin-top:10px;" onclick="closeModal();">Fechar Câmera</button>
       `);
       try {
         _qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
@@ -2529,7 +2478,6 @@ Perfil que será salvo: ${role}`)) return;
             try {
               const codes = await detector.detect(video);
               if (codes.length && codes[0].rawValue) {
-                stopQrCamera();
                 closeModal();
                 processStudentQrInput(codes[0].rawValue);
                 return;
@@ -2566,7 +2514,7 @@ Perfil que será salvo: ${role}`)) return;
       const cls = window.appState.classes.find(c => c.id === Number(document.getElementById('loanClassSelect').value));
       eq.status = 'em_uso';
       window.appState.db.loans.unshift({
-        id: Date.now(), school_id: window.appState.activeSchoolId,
+        id: genId(), school_id: window.appState.activeSchoolId,
         equip_id: eq.id, equip_label: `Nº ${eq.num} ${eq.category} ${eq.brand}`,
         teacher_name: document.getElementById('loanTeacherSelect').value,
         student_name: studentName, class_name: cls?.name || 'Geral',
@@ -2596,17 +2544,16 @@ Perfil que será salvo: ${role}`)) return;
     function swapLoanEquipment(loanId) {
       const l = window.appState.db.loans.find(x => x.id === loanId);
       if (!l) return;
-      const oldEq = window.appState.db.equipments.find(e => e.id === l.equip_id);
       const avail = window.appState.db.equipments.filter(e => e.school_id === window.appState.activeSchoolId && String(e.status || '').toLowerCase() === 'disponivel' && e.id !== l.equip_id);
       if (!avail.length) return alert('Não há equipamento substituto disponível no momento.');
       showModal('🔄 Substituir Equipamento em Sala', `
         <p class="muted-hint" style="margin-bottom:10px;">
-          Equipamento atual: <strong>${l.equip_label}</strong> (Aluno: ${l.student_name} • Turma: ${l.class_name})
+          Equipamento atual: <strong>${escapeHtml(l.equip_label)}</strong> (Aluno: ${escapeHtml(l.student_name)} • Turma: ${escapeHtml(l.class_name)})
         </p>
         <div class="form-group">
           <label>Selecione o Equipamento Substituto (Disponíveis)</label>
           <select id="swapNewEquipSelect">
-            ${avail.map(eq => `<option value="${eq.id}">Nº ${eq.num} ${eq.category} - ${eq.brand} ${eq.model || ''} | SN: ${eq.serial || '-'}</option>`).join('')}
+            ${avail.map(eq => `<option value="${eq.id}">Nº ${escapeHtml(eq.num)} ${escapeHtml(eq.category)} - ${escapeHtml(eq.brand)} ${escapeHtml(eq.model || '')} | SN: ${escapeHtml(eq.serial || '-')}</option>`).join('')}
           </select>
         </div>
         <div class="form-group">
@@ -2629,7 +2576,7 @@ Perfil que será salvo: ${role}`)) return;
       l.incident = `Trocado: ${reason}`;
       newEq.status = 'em_uso';
       window.appState.db.loans.unshift({
-        id: Date.now(), school_id: l.school_id, equip_id: newEq.id,
+        id: genId(), school_id: l.school_id, equip_id: newEq.id,
         equip_label: `Nº ${newEq.num} ${newEq.category} ${newEq.brand}`,
         teacher_name: l.teacher_name, student_name: l.student_name, class_name: l.class_name,
         slot: l.slot, incident: `Substituto de Nº ${oldEq?.num}`, returned_at: null
@@ -2663,7 +2610,7 @@ Perfil que será salvo: ${role}`)) return;
         const resp = document.getElementById('custodyRespInput').value.trim();
         const obs = document.getElementById('custodyObsInput').value.trim();
         window.appState.db.custody.unshift({
-          id: Date.now(), school_id: window.appState.activeSchoolId, equip_id: eq.id,
+          id: genId(), school_id: window.appState.activeSchoolId, equip_id: eq.id,
           equip_num: eq.num, equip_brand: eq.brand, equip_model: eq.model || '-', equip_serial: eq.serial || '-',
           equip_label: `Nº ${eq.num} ${eq.category} ${eq.brand} ${eq.model || ''}`,
           responsible: resp, start_date: document.getElementById('custodyDateInput').value, obs, status: 'ATIVO'
@@ -2679,18 +2626,18 @@ Perfil que será salvo: ${role}`)) return;
       const html = `
         <div style="border:1px solid #cbd5e1;border-radius:10px;padding:18px;font-size:13.5px;line-height:1.55;">
           <h3 style="text-align:center;margin:0 0 8px;color:#0a2540;">TERMO DE RESPONSABILIDADE E POSSE DE EQUIPAMENTO</h3>
-          <p style="text-align:center;margin:0 0 14px;"><strong>${sc?.name || ''}</strong> • CIE: ${sc?.cie || '-'}</p>
-          <p>Eu, <strong>${c.responsible}</strong>, declaro que recebi em perfeitas condições de uso o equipamento descrito abaixo, assumindo total responsabilidade por sua guarda, conservação e devolução:</p>
+          <p style="text-align:center;margin:0 0 14px;"><strong>${escapeHtml(sc?.name || '')}</strong> • CIE: ${escapeHtml(sc?.cie || '-')}</p>
+          <p>Eu, <strong>${escapeHtml(c.responsible)}</strong>, declaro que recebi em perfeitas condições de uso o equipamento descrito abaixo, assumindo total responsabilidade por sua guarda, conservação e devolução:</p>
           <ul>
-            <li><strong>Nº do Equipamento:</strong> ${c.equip_num || '-'}</li>
-            <li><strong>Marca:</strong> ${c.equip_brand || '-'}</li>
-            <li><strong>Modelo:</strong> ${c.equip_model || '-'}</li>
-            <li><strong>Número de Série (S/N):</strong> ${c.equip_serial || '-'}</li>
-            <li><strong>Data de Retirada:</strong> ${c.start_date}</li>
-            <li><strong>Observações / Acessórios:</strong> ${c.obs || 'Nenhum acessório adicional informado.'}</li>
+            <li><strong>Nº do Equipamento:</strong> ${escapeHtml(c.equip_num || '-')}</li>
+            <li><strong>Marca:</strong> ${escapeHtml(c.equip_brand || '-')}</li>
+            <li><strong>Modelo:</strong> ${escapeHtml(c.equip_model || '-')}</li>
+            <li><strong>Número de Série (S/N):</strong> ${escapeHtml(c.equip_serial || '-')}</li>
+            <li><strong>Data de Retirada:</strong> ${escapeHtml(c.start_date)}</li>
+            <li><strong>Observações / Acessórios:</strong> ${escapeHtml(c.obs || 'Nenhum acessório adicional informado.')}</li>
           </ul>
           <br><p>Data: ______ / ______ / ________</p><br>
-          <p>_____________________________________________<br>Assinatura do Responsável (${c.responsible})</p>
+          <p>_____________________________________________<br>Assinatura do Responsável (${escapeHtml(c.responsible)})</p>
         </div>
         <button class="btn btn-primary btn-block" style="margin-top:12px;" onclick="printCustodyTerm(${c.id})">🖨️ Imprimir Termo</button>`;
       showModal('Pré-visualização do Termo de Posse', html);
@@ -2702,15 +2649,15 @@ Perfil que será salvo: ${role}`)) return;
       w.document.write(
         '<div style="font-family:Segoe UI,sans-serif;padding:24px;line-height:1.6;">' +
         '<h2 style="text-align:center;">TERMO DE RESPONSABILIDADE E POSSE DE EQUIPAMENTO</h2>' +
-        '<p style="text-align:center;"><strong>' + (sc?.name || '') + '</strong> • CIE: ' + (sc?.cie || '-') + '</p>' +
-        '<p>Eu, <strong>' + c.responsible + '</strong>, declaro receber em perfeitas condições o equipamento:</p>' +
+        '<p style="text-align:center;"><strong>' + escapeHtml(sc?.name || '') + '</strong> • CIE: ' + escapeHtml(sc?.cie || '-') + '</p>' +
+        '<p>Eu, <strong>' + escapeHtml(c.responsible) + '</strong>, declaro receber em perfeitas condições o equipamento:</p>' +
         '<ul>' +
-        '<li><strong>Nº do Equipamento:</strong> ' + (c.equip_num || '-') + '</li>' +
-        '<li><strong>Marca:</strong> ' + (c.equip_brand || '-') + '</li>' +
-        '<li><strong>Modelo:</strong> ' + (c.equip_model || '-') + '</li>' +
-        '<li><strong>Número de Série (S/N):</strong> ' + (c.equip_serial || '-') + '</li>' +
-        '<li><strong>Data de Retirada:</strong> ' + c.start_date + '</li>' +
-        '<li><strong>Observações / Acessórios:</strong> ' + (c.obs || 'Nenhum acessório adicional.') + '</li>' +
+        '<li><strong>Nº do Equipamento:</strong> ' + escapeHtml(c.equip_num || '-') + '</li>' +
+        '<li><strong>Marca:</strong> ' + escapeHtml(c.equip_brand || '-') + '</li>' +
+        '<li><strong>Modelo:</strong> ' + escapeHtml(c.equip_model || '-') + '</li>' +
+        '<li><strong>Número de Série (S/N):</strong> ' + escapeHtml(c.equip_serial || '-') + '</li>' +
+        '<li><strong>Data de Retirada:</strong> ' + escapeHtml(c.start_date) + '</li>' +
+        '<li><strong>Observações / Acessórios:</strong> ' + escapeHtml(c.obs || 'Nenhum acessório adicional.') + '</li>' +
         '</ul><br><br><p>_________________________________________<br>Assinatura do Responsável</p>' +
         '<br><p>_________________________________________<br>Assinatura da Gestão Escolar</p></div>'
       );
@@ -2722,7 +2669,7 @@ Perfil que será salvo: ${role}`)) return;
         <div class="table-responsive">
           <table class="data-table">
             <thead><tr><th>Nº</th><th>Marca / Modelo</th><th>S/N</th><th>Responsável</th><th>Data</th><th>Observações / Acessórios</th><th>Status</th></tr></thead>
-            <tbody>${list.map(c => `<tr><td>${c.equip_num || '-'}</td><td>${c.equip_brand || ''} ${c.equip_model || ''}</td><td>${c.equip_serial || '-'}</td><td>${c.responsible}</td><td>${c.start_date}</td><td>${c.obs || '-'}</td><td>${c.status}</td></tr>`).join('') || '<tr><td colspan="7" class="muted-hint">Nenhum termo.</td></tr>'}</tbody>
+            <tbody>${list.map(c => `<tr><td>${escapeHtml(c.equip_num || '-')}</td><td>${escapeHtml(c.equip_brand || '')} ${escapeHtml(c.equip_model || '')}</td><td>${escapeHtml(c.equip_serial || '-')}</td><td>${escapeHtml(c.responsible)}</td><td>${escapeHtml(c.start_date)}</td><td>${escapeHtml(c.obs || '-')}</td><td>${escapeHtml(c.status)}</td></tr>`).join('') || '<tr><td colspan="7" class="muted-hint">Nenhum termo.</td></tr>'}</tbody>
           </table>
         </div>
         <button class="btn btn-primary btn-block" style="margin-top:12px;" onclick="printCustodyReport()">🖨️ Imprimir Relatório de Termos</button>`);
@@ -2734,10 +2681,10 @@ Perfil que será salvo: ${role}`)) return;
       w.document.write(
         '<div style="font-family:Segoe UI,sans-serif;padding:20px;">' +
         '<h2>Relatório de Acompanhamento — Termo de Posse</h2>' +
-        '<p><strong>' + (sc?.name || '') + '</strong> • CIE: ' + (sc?.cie || '-') + ' • Emitido em: ' + new Date().toLocaleString('pt-BR') + '</p>' +
+        '<p><strong>' + escapeHtml(sc?.name || '') + '</strong> • CIE: ' + escapeHtml(sc?.cie || '-') + ' • Emitido em: ' + new Date().toLocaleString('pt-BR') + '</p>' +
         '<table border="1" cellspacing="0" cellpadding="6" width="100%" style="border-collapse:collapse;font-size:12px;">' +
         '<tr><th>Nº</th><th>Marca / Modelo</th><th>S/N</th><th>Responsável</th><th>Data</th><th>Observações / Acessórios</th><th>Status</th></tr>' +
-        list.map(c => '<tr><td>' + (c.equip_num || '-') + '</td><td>' + (c.equip_brand || '') + ' ' + (c.equip_model || '') + '</td><td>' + (c.equip_serial || '-') + '</td><td>' + c.responsible + '</td><td>' + c.start_date + '</td><td>' + (c.obs || '-') + '</td><td>' + c.status + '</td></tr>').join('') +
+        list.map(c => '<tr><td>' + escapeHtml(c.equip_num || '-') + '</td><td>' + escapeHtml(c.equip_brand || '') + ' ' + escapeHtml(c.equip_model || '') + '</td><td>' + escapeHtml(c.equip_serial || '-') + '</td><td>' + escapeHtml(c.responsible) + '</td><td>' + escapeHtml(c.start_date) + '</td><td>' + escapeHtml(c.obs || '-') + '</td><td>' + escapeHtml(c.status) + '</td></tr>').join('') +
         '</table></div>'
       );
       w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
@@ -2791,7 +2738,7 @@ Perfil que será salvo: ${role}`)) return;
             cacheMunicipios[uf] = await res.json();
           }
           sel.innerHTML = '<option value="">Selecione o Município</option>' +
-            cacheMunicipios[uf].map(m => `<option value="${m.id}" data-nome="${m.nome}">${m.nome}</option>`).join('');
+            cacheMunicipios[uf].map(m => `<option value="${m.id}" data-nome="${escapeHtml(m.nome)}">${escapeHtml(m.nome)}</option>`).join('');
           sel.disabled = false;
 
           if (ibgeSelecionado) {
@@ -2869,7 +2816,7 @@ Perfil que será salvo: ${role}`)) return;
         return alert('Todos os campos do cadastro da escola são obrigatórios.');
       }
       withLoading('Cadastrando escola...', () => {
-        const id = Date.now();
+        const id = genId();
         window.appState.db.schools.push({
           id, name, cie, address, number, district, cep, uf, ibge, cityName, city, year, responsible, respRole,
           crest: ''
@@ -2895,16 +2842,16 @@ Perfil que será salvo: ${role}`)) return;
       showModal('Editar Unidade Escolar', `
         <input type="hidden" id="editSchoolId" value="${sc.id}" />
         <div class="form-row">
-          <div class="form-group"><label>Nome da Escola *</label><input id="esName" value="${sc.name || ''}" required /></div>
-          <div class="form-group" style="max-width:140px;"><label>CIE *</label><input id="esCie" value="${sc.cie || ''}" required /></div>
+          <div class="form-group"><label>Nome da Escola *</label><input id="esName" value="${escapeHtml(sc.name || '')}" required /></div>
+          <div class="form-group" style="max-width:140px;"><label>CIE *</label><input id="esCie" value="${escapeHtml(sc.cie || '')}" required /></div>
         </div>
         <div class="form-row">
-          <div class="form-group" style="max-width:130px;"><label>CEP *</label><input id="esCep" value="${sc.cep || ''}" onblur="EnderecoBR.buscarCep(this.value, 'edit')" required /></div>
-          <div class="form-group"><label>Endereço *</label><input id="esAddress" value="${sc.address || ''}" required /></div>
-          <div class="form-group" style="max-width:95px;"><label>Nº *</label><input id="esNumber" type="text" value="${sc.number || ''}" required /></div>
+          <div class="form-group" style="max-width:130px;"><label>CEP *</label><input id="esCep" value="${escapeHtml(sc.cep || '')}" onblur="EnderecoBR.buscarCep(this.value, 'edit')" required /></div>
+          <div class="form-group"><label>Endereço *</label><input id="esAddress" value="${escapeHtml(sc.address || '')}" required /></div>
+          <div class="form-group" style="max-width:95px;"><label>Nº *</label><input id="esNumber" type="text" value="${escapeHtml(sc.number || '')}" required /></div>
         </div>
         <div class="form-row">
-          <div class="form-group" style="max-width:160px;"><label>Bairro *</label><input id="esDistrict" value="${sc.district || ''}" required /></div>
+          <div class="form-group" style="max-width:160px;"><label>Bairro *</label><input id="esDistrict" value="${escapeHtml(sc.district || '')}" required /></div>
           <div class="form-group" style="max-width:150px;">
             <label>Estado (UF) *</label>
             <select id="esUf" onchange="EnderecoBR.carregarMunicipios(this.value, 'esCity')" required><option value="">Carregando...</option></select>
@@ -2915,8 +2862,8 @@ Perfil que será salvo: ${role}`)) return;
           </div>
         </div>
         <div class="form-row">
-          <div class="form-group" style="max-width:95px;"><label>Ano *</label><input type="number" id="esYear" value="${sc.year || '2026'}" required /></div>
-          <div class="form-group"><label>Responsável da Escola *</label><input id="esResp" value="${sc.responsible || ''}" required /></div>
+          <div class="form-group" style="max-width:95px;"><label>Ano *</label><input type="number" id="esYear" value="${escapeHtml(sc.year || '2026')}" required /></div>
+          <div class="form-group"><label>Responsável da Escola *</label><input id="esResp" value="${escapeHtml(sc.responsible || '')}" required /></div>
           <div class="form-group">
             <label>Cargo *</label>
             <select id="esRespRole" required>
@@ -3003,9 +2950,9 @@ Perfil que será salvo: ${role}`)) return;
       saveDB(window.appState.db); window.hideLoading(); window.renderCardsView();
       alert(`${matched} foto(s) vinculada(s) automaticamente!`); event.target.value = '';
     }
-    function editStudentPhoto(cid, name) {
+    function editStudentPhoto(cid, sid) {
       const cls = window.appState.db.classes.find(c => c.id === cid);
-      const st = cls?.students.find(s => s.name === name); if (!st) return;
+      const st = cls?.students.find(s => String(s.id) === String(sid)); if (!st) return;
       if (st.photo && confirm('Deseja EXCLUIR a foto atual? (Cancelar para substituir por outra)')) {
         st.photo = ''; saveDB(window.appState.db); window.renderCardsView(); return;
       }
@@ -3047,23 +2994,23 @@ Perfil que será salvo: ${role}`)) return;
             <div class="cr80-card">
               <div class="cr80-top">
                 ${schoolLogo}
-                <div class="cr80-school-info"><strong>${sc?.name || 'Unidade Escolar'}</strong><small>CIE: ${sc?.cie || '-'} • ${sc?.city || ''}</small></div>
+                <div class="cr80-school-info"><strong>${escapeHtml(sc?.name || 'Unidade Escolar')}</strong><small>CIE: ${escapeHtml(sc?.cie || '-')} • ${escapeHtml(sc?.city || '')}</small></div>
               </div>
               <div class="cr80-body">
-                <div class="cr80-photo-box" onclick="editStudentPhoto(${cls.id}, '${st.name.replace(/'/g, "\\'")}')">${st.photo ? `<img src="${st.photo}" />` : 'Clique p/<br>foto 3x4'}</div>
+                <div class="cr80-photo-box" onclick="editStudentPhoto(${cls.id}, '${st.id}')">${st.photo ? `<img src="${st.photo}" />` : 'Clique p/<br>foto 3x4'}</div>
                 <div class="cr80-student-data">
-                  <strong class="cr80-st-name">${st.name}</strong>
-                  <div class="cr80-line"><b>Turma:</b> ${cls.name}</div>
-                  <div class="cr80-line"><b>RA:</b> ${st.ra}</div>
-                  ${st.email ? `<div class="cr80-email">${st.email}</div>` : ''}
-                  ${st.email2 ? `<div class="cr80-email">${st.email2}</div>` : ''}
+                  <strong class="cr80-st-name">${escapeHtml(st.name)}</strong>
+                  <div class="cr80-line"><b>Turma:</b> ${escapeHtml(cls.name)}</div>
+                  <div class="cr80-line"><b>RA:</b> ${escapeHtml(st.ra)}</div>
+                  ${st.email ? `<div class="cr80-email">${escapeHtml(st.email)}</div>` : ''}
+                  ${st.email2 ? `<div class="cr80-email">${escapeHtml(st.email2)}</div>` : ''}
                 </div>
-                <div class="cr80-qr-box"><img src="${qrUrl}" alt="QR ${st.ra}" /></div>
+                <div class="cr80-qr-box"><img src="${qrUrl}" alt="QR ${escapeHtml(st.ra)}" /></div>
               </div>
               <div class="cr80-footer">${seducLogo}${footerLogo}</div>
             </div>
             <div class="cr80-card">
-              <div class="cr80-top"><strong style="font-size:12.5px;">REGRAS DE USO DO EQUIPAMENTO</strong><strong style="color:#facc15;font-size:12.5px;">${sc?.year || '2026'}</strong></div>
+              <div class="cr80-top"><strong style="font-size:12.5px;">REGRAS DE USO DO EQUIPAMENTO</strong><strong style="color:#facc15;font-size:12.5px;">${escapeHtml(sc?.year || '2026')}</strong></div>
               <div class="cr80-back-body"><ul>
                 <li><strong>Uso pedagógico:</strong> exclusivamente para atividades escolares.</li>
                 <li><strong>Cuidado:</strong> não remover etiquetas e zelar pela conservação.</li>
@@ -3088,7 +3035,7 @@ Perfil que será salvo: ${role}`)) return;
       const labels = { ALL: 'Todos os Status', disponivel: 'Ativo / Disponível', em_uso: 'Em Uso', danificado: 'Danificado', manutencao: 'Manutenção', emprestado: 'Emprestado', extraviado: 'Extraviado' };
       container.innerHTML = `<div class="report-sheet">
         <div class="report-sheet-header">
-          <div><h3>Relatório Gerencial — ${sc?.name || 'SIGE-Tech'}</h3><p>CIE: ${sc?.cie || '-'} • ${sc?.city || '-'} • ${sc?.year || '2026'} • <strong>Filtro:</strong> ${labels[filter]}</p></div>
+          <div><h3>Relatório Gerencial — ${escapeHtml(sc?.name || 'SIGE-Tech')}</h3><p>CIE: ${escapeHtml(sc?.cie || '-')} • ${escapeHtml(sc?.city || '-')} • ${escapeHtml(sc?.year || '2026')} • <strong>Filtro:</strong> ${labels[filter]}</p></div>
           <div style="text-align:right;font-size:11.5px;"><strong>Emitido em:</strong><br/>${new Date().toLocaleString('pt-BR')}</div>
         </div>
         <div class="report-kpi-row">
@@ -3103,7 +3050,7 @@ Perfil que será salvo: ${role}`)) return;
           <table class="data-table">
             <thead><tr><th>Nº</th><th>Tipo / Marca / Modelo</th><th>S/N</th><th>Patrimônio</th><th>Depto.</th><th>Status</th></tr></thead>
             <tbody>
-              ${filtered.map(e => `<tr><td><strong>${e.num}</strong></td><td>${e.category} ${e.brand} ${e.model||''}</td><td>${e.serial||'-'}</td><td>${e.asset_tag||'-'}</td><td>${e.department||'-'}</td><td>${labels[e.status] || e.status}</td></tr>`).join('') || '<tr><td colspan="6" class="muted-hint">Nenhum equipamento encontrado para o filtro selecionado.</td></tr>'}
+              ${filtered.map(e => `<tr><td><strong>${escapeHtml(e.num)}</strong></td><td>${escapeHtml(e.category)} ${escapeHtml(e.brand)} ${escapeHtml(e.model||'')}</td><td>${escapeHtml(e.serial||'-')}</td><td>${escapeHtml(e.asset_tag||'-')}</td><td>${escapeHtml(e.department||'-')}</td><td>${escapeHtml(labels[e.status] || e.status)}</td></tr>`).join('') || '<tr><td colspan="6" class="muted-hint">Nenhum equipamento encontrado para o filtro selecionado.</td></tr>'}
             </tbody>
           </table>
         </div></div>`;
@@ -3165,18 +3112,18 @@ Perfil que será salvo: ${role}`)) return;
       const loans = window.appState.loans || [];
       showModal('📄 Relatório de Fim de Aula — Controle em Sala', `
         <p class="muted-hint" style="margin-bottom:10px;">
-          <strong>${sc?.name || 'Unidade Escolar'}</strong> • Emitido em ${new Date().toLocaleString('pt-BR')}
+          <strong>${escapeHtml(sc?.name || 'Unidade Escolar')}</strong> • Emitido em ${new Date().toLocaleString('pt-BR')}
         </p>
         <div class="table-responsive" style="max-height:300px;overflow-y:auto;margin-bottom:12px;">
           <table class="data-table">
             <thead><tr><th>Equipamento</th><th>Professor</th><th>Aluno / Turma</th><th>Aulas</th><th>Ocorrência</th><th>Status</th></tr></thead>
             <tbody>
               ${loans.map(l => `<tr>
-                <td><strong>${l.equip_label}</strong></td>
-                <td>${l.teacher_name || '-'}</td>
-                <td>${l.student_name} <small>(${l.class_name})</small></td>
-                <td>${l.slot || '-'}</td>
-                <td>${l.incident || '-'}</td>
+                <td><strong>${escapeHtml(l.equip_label)}</strong></td>
+                <td>${escapeHtml(l.teacher_name || '-')}</td>
+                <td>${escapeHtml(l.student_name)} <small>(${escapeHtml(l.class_name)})</small></td>
+                <td>${escapeHtml(l.slot || '-')}</td>
+                <td>${escapeHtml(l.incident || '-')}</td>
                 <td><span class="badge ${l.returned_at ? 'badge-ok' : 'badge-use'}">${l.returned_at ? 'DEVOLVIDO' : 'EM USO'}</span></td>
               </tr>`).join('') || '<tr><td colspan="6" class="muted-hint">Nenhum registro em sala.</td></tr>'}
             </tbody>
@@ -3199,15 +3146,15 @@ Perfil que será salvo: ${role}`)) return;
       w.document.write(
         '<div style="font-family:Segoe UI,sans-serif;padding:20px;">' +
         '<h2>Relatório de Uso de Equipamentos em Sala</h2>' +
-        '<p><strong>' + (sc?.name || '') + '</strong> • CIE: ' + (sc?.cie || '-') + ' • Emitido em: ' + new Date().toLocaleString('pt-BR') + '</p>' +
+        '<p><strong>' + escapeHtml(sc?.name || '') + '</strong> • CIE: ' + escapeHtml(sc?.cie || '-') + ' • Emitido em: ' + new Date().toLocaleString('pt-BR') + '</p>' +
         '<table border="1" cellspacing="0" cellpadding="6" width="100%" style="border-collapse:collapse;font-size:12px;">' +
         '<tr><th>Equipamento</th><th>SN</th><th>Perfil</th><th>Aluno / Turma</th><th>Aulas</th><th>Ocorrência</th><th>Status</th><th style="width:180px;">Assinatura do Aluno</th></tr>' +
         (loans.map(l => {
           const eq = allEquips.find(item => Number(item.id) === Number(l.equip_id));
           const sn = l.sn || (eq && (eq.sn || eq.serial || eq.asset_tag)) || '-';
-          return '<tr><td>' + l.equip_label + '</td><td>' + sn + '</td><td>' + (l.teacher_name || '-') + '</td><td>' + l.student_name + ' (' + l.class_name + ')</td><td>' + (l.slot || '-') + '</td><td>' + (l.incident || '-') + '</td><td>' + (l.returned_at ? 'DEVOLVIDO' : 'EM USO') + '</td><td style="height:28px;">&nbsp;</td></tr>';
+          return '<tr><td>' + escapeHtml(l.equip_label) + '</td><td>' + escapeHtml(sn) + '</td><td>' + escapeHtml(l.teacher_name || '-') + '</td><td>' + escapeHtml(l.student_name) + ' (' + escapeHtml(l.class_name) + ')</td><td>' + escapeHtml(l.slot || '-') + '</td><td>' + escapeHtml(l.incident || '-') + '</td><td>' + (l.returned_at ? 'DEVOLVIDO' : 'EM USO') + '</td><td style="height:28px;">&nbsp;</td></tr>';
         }).join('') || '<tr><td colspan="8">Nenhum registro.</td></tr>') +
-        '</table><br><br><p>_________________________________________<br>Assinatura do Docente / Perfil: ' + signName + '</p></div>'
+        '</table><br><br><p>_________________________________________<br>Assinatura do Docente / Perfil: ' + escapeHtml(signName) + '</p></div>'
       );
       w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
     }
@@ -3277,284 +3224,317 @@ Perfil que será salvo: ${role}`)) return;
 
     function getOrderedEquipmentsForLabels() {
       const sid = window.appState.activeSchoolId;
-      // Respeita exatamente a ordem original de importação em db.equipments
-      const raw = (window.appState.db.equipments || []).filter(e => e.school_id === sid);
-      // Agrupa por tipo/categoria mantendo a ordem em que cada grupo aparece na importação
-      const groupOrder = [];
-      const groups = {};
-      raw.forEach(eq => {
-        const cat = (eq.category || 'Outros').trim();
-        if (!groups[cat]) {
-          groups[cat] = [];
-          groupOrder.push(cat);
-        }
-        groups[cat].push(eq);
-      });
-      return { groupOrder, groups, flat: groupOrder.flatMap(cat => groups[cat]) };
-    }
-
-    function toggleAllLabelSelections(checked) {
-      document.querySelectorAll('.lbl-eq-chk').forEach(c => { c.checked = checked; });
-      renderLabelModalPreview();
-    }
-
-    function toggleLabelGroupSelection(catKey, checked) {
-      document.querySelectorAll(`.lbl-eq-chk[data-group="${catKey}"]`).forEach(c => { c.checked = checked; });
-      renderLabelModalPreview();
+      return (window.appState.db.equipments || [])
+        .filter(e => e.school_id === sid)
+        .slice()
+        .sort((a, b) => {
+          const tA = String(a.category || '').localeCompare(String(b.category || ''), 'pt-BR');
+          if (tA !== 0) return tA;
+          const bA = String(a.brand || '').localeCompare(String(b.brand || ''), 'pt-BR');
+          if (bA !== 0) return bA;
+          const mA = String(a.model || '').localeCompare(String(b.model || ''), 'pt-BR');
+          if (mA !== 0) return mA;
+          const nA = parseInt(a.num, 10), nB = parseInt(b.num, 10);
+          if (!isNaN(nA) && !isNaN(nB) && nA !== nB) return nA - nB;
+          return String(a.num || '').localeCompare(String(b.num || ''), 'pt-BR');
+        });
     }
 
     function openLabelModal(singleId = null) {
-      window._labelSingleId = singleId;
-      const sc = window.appState.activeSchool;
-      const hasCrest = Boolean((sc && sc.crest && sc.crest !== './brasao-sp.jpg') || window._labelCustomLogo);
-      const grouped = {};
-      LABEL_PRESETS.forEach(p => { (grouped[p.group] = grouped[p.group] || []).push(p); });
-      const optionsHtml = Object.entries(grouped).map(([g, list]) =>
-        `<optgroup label="${g}">${list.map(p => `<option value="${p.id}" ${p.id === 'a4_3x7' ? 'selected' : ''}>${p.name}</option>`).join('')}</optgroup>`
-      ).join('');
+      const ordered = getOrderedEquipmentsForLabels();
+      if (!ordered.length) return alert('Nenhum equipamento cadastrado para gerar etiquetas.');
+      window._labelSingleId = singleId ? Number(singleId) : null;
+      window._labelCustomLogo = '';
 
-      const { groupOrder, groups } = getOrderedEquipmentsForLabels();
-      const selHtml = singleId !== null ? '' : `
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
-          <strong style="font-size:12.5px;color:#0a2540;">Selecionar etiquetas (agrupadas por equipamento / ordem de importação)</strong>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleAllLabelSelections(true)">Selecionar todas</button>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleAllLabelSelections(false)">Limpar</button>
+      const groupedOptions = ['Folha A4 (Adesivas)', 'Folha Carta (Adesivas)', 'Impressora Térmica (Rolo)'].map(g => {
+        const opts = LABEL_PRESETS.filter(p => p.group === g)
+          .map(p => `<option value="${p.id}" ${p.id === 'a4_3x7' ? 'selected' : ''}>${p.name}</option>`).join('');
+        return `<optgroup label="${g}">${opts}</optgroup>`;
+      }).join('');
+
+      let selectorHtml = '';
+      if (!window._labelSingleId) {
+        const groups = {};
+        ordered.forEach(eq => {
+          const key = (eq.category || 'Sem Tipo').toUpperCase();
+          if (!groups[key]) groups[key] = [];
+          groups[key].push(eq);
+        });
+        selectorHtml = `
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+            <strong style="font-size:12.5px;">Selecione os Equipamentos (agrupados por Tipo → Marca → Modelo → Nº):</strong>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleAllLabelEquips(true)">Marcar Todos</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleAllLabelEquips(false)">Limpar</button>
+            </div>
           </div>
-        </div>
-        <div class="eq-label-select-box">
-          ${groupOrder.map((cat, gIdx) => {
-            const items = groups[cat];
-            return `
+          <div class="eq-label-select-box">
+            ${Object.entries(groups).map(([gName, items]) => `
               <div class="eq-label-group-header">
-                <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
-                  <input type="checkbox" style="width:auto;" checked onchange="toggleLabelGroupSelection('g${gIdx}', this.checked)" />
-                  ${cat} (${items.length})
+                <span>${escapeHtml(gName)} (${items.length})</span>
+                <label style="font-weight:600;font-size:10.5px;margin:0;display:flex;align-items:center;gap:4px;">
+                  <input type="checkbox" style="width:auto;" checked onchange="toggleLabelGroup('${escapeHtml(gName)}', this.checked)" /> Grupo
                 </label>
               </div>
               ${items.map(eq => `
                 <label class="eq-label-select-item">
-                  <input type="checkbox" class="lbl-eq-chk" data-group="g${gIdx}" value="${eq.id}" checked onchange="renderLabelModalPreview()" />
-                  <span><strong>Nº ${eq.num || '-'}</strong> • ${eq.brand || '-'} ${eq.model || ''} • SN: ${eq.serial || '-'}${eq.asset_tag && eq.asset_tag !== '-' ? ' • Patr: ' + eq.asset_tag : ''}</span>
+                  <input type="checkbox" class="lbl-eq-chk" data-group="${escapeHtml(gName)}" value="${eq.id}" checked onchange="renderLabelPreview()" />
+                  <strong>Nº ${escapeHtml(eq.num || '-')}</strong> • ${escapeHtml(eq.brand || '-')} ${escapeHtml(eq.model || '')} | S/N: ${escapeHtml(eq.serial || '-')}
                 </label>
               `).join('')}
-            `;
-          }).join('') || '<p class="muted-hint">Nenhum equipamento cadastrado.</p>'}
-        </div>
-      `;
+            `).join('')}
+          </div>`;
+      } else {
+        const eq = ordered.find(e => Number(e.id) === window._labelSingleId);
+        selectorHtml = `<p class="muted-hint" style="margin-bottom:10px;">Etiqueta individual: <strong>Nº ${escapeHtml(eq?.num || '-')} • ${escapeHtml(eq?.category || '')} ${escapeHtml(eq?.brand || '')} ${escapeHtml(eq?.model || '')}</strong> (S/N: ${escapeHtml(eq?.serial || '-')})</p>`;
+      }
 
-      showModal('🏷️ Imprimir Etiquetas Patrimoniais (QR Code)', `
+      showModal('🏷️ Etiquetas Patrimoniais com QR Code (P&B / Térmica)', `
+        ${selectorHtml}
         <div class="form-row">
-          <div class="form-group"><label>Padrão de Etiqueta</label><select id="lblPresetSelect" onchange="renderLabelModalPreview()">${optionsHtml}</select></div>
-          <div class="form-group"><label>Logo/Brasão (opcional)</label><input type="file" accept="image/*" onchange="handleLabelLogoUpload(event)" /></div>
+          <div class="form-group">
+            <label>Modelo / Dimensão da Etiqueta (Impressão exata 1:1)</label>
+            <select id="labelPresetSelect" onchange="renderLabelPreview()">${groupedOptions}</select>
+          </div>
+          <div class="form-group" style="max-width:130px;">
+            <label>Cópias por item</label>
+            <input type="number" id="labelCopiesInput" value="1" min="1" max="50" onchange="renderLabelPreview()" />
+          </div>
         </div>
-        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin-bottom:10px;">
-          <input type="checkbox" id="lblShowLogoChk" style="width:auto;" ${hasCrest ? 'checked' : ''} onchange="renderLabelModalPreview()" />
-          Exibir logo/brasão quando disponível
-        </label>
-        ${selHtml}
-        <div id="lblCountInfo" class="muted-hint" style="margin-bottom:6px;"></div>
-        <div class="eq-label-preview-wrap"><div id="lblPreviewArea" class="eq-print-area"></div></div>
-        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
-          <button type="button" class="btn btn-secondary btn-sm" onclick="clearLabelCustomLogo()">Remover logo</button>
-          <button type="button" class="btn btn-primary btn-sm" onclick="printEquipmentLabels()">🖨️ Imprimir</button>
+        <div class="form-row" style="align-items:flex-end;">
+          <div class="form-group" style="max-width:180px;">
+            <label>Começar na Posição Nº</label>
+            <input type="number" id="labelStartPosInput" value="1" min="1" max="60" onchange="renderLabelPreview()" title="Para reaproveitar folhas adesivas já usadas" />
+          </div>
+          <div class="form-group" style="max-width:210px;">
+            <label>Logo no cabeçalho (opcional)</label>
+            <select id="labelLogoMode" onchange="renderLabelPreview()">
+              <option value="none" selected>Sem logo (somente texto)</option>
+              <option value="school">Usar logo da Escola (P&amp;B)</option>
+              <option value="custom">Enviar outro logo...</option>
+            </select>
+          </div>
+          <div class="form-group" id="labelCustomLogoWrap" style="display:none;">
+            <label>Arquivo do Logo</label>
+            <input type="file" accept="image/*" onchange="uploadLabelCustomLogo(event)" />
+          </div>
+          <div class="form-group" style="max-width:220px;">
+            <label style="display:flex;align-items:center;gap:6px;margin-top:8px;">
+              <input type="checkbox" id="labelShowBrandChk" style="width:auto;" checked onchange="renderLabelPreview()" /> Mostrar Marca
+            </label>
+          </div>
+        </div>
+        <div class="eq-label-preview-wrap" id="labelPreviewMount"></div>
+        <p class="muted-hint" style="margin:8px 0 12px;">
+          💡 <strong>Dica:</strong> Na janela de impressão, selecione <strong>Escala: 100% (Tamanho real)</strong> e desmarque <strong>Cabeçalhos e rodapés</strong>.
+        </p>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">Fechar</button>
+          <button type="button" class="btn btn-primary" onclick="printEquipmentLabels()">🖨️ Imprimir Etiquetas</button>
         </div>
       `);
-      renderLabelModalPreview();
+      renderLabelPreview();
     }
 
-    function handleLabelLogoUpload(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const r = new FileReader();
-      r.onload = () => {
-        window._labelCustomLogo = r.result;
-        const chk = document.getElementById('lblShowLogoChk');
-        if (chk) chk.checked = true;
-        renderLabelModalPreview();
-      };
-      r.readAsDataURL(file);
+    function toggleAllLabelEquips(checked) {
+      document.querySelectorAll('.lbl-eq-chk').forEach(c => c.checked = checked);
+      renderLabelPreview();
+    }
+    function toggleLabelGroup(groupName, checked) {
+      document.querySelectorAll(`.lbl-eq-chk[data-group="${groupName}"]`).forEach(c => c.checked = checked);
+      renderLabelPreview();
+    }
+    async function uploadLabelCustomLogo(event) {
+      const f = event.target.files?.[0];
+      if (!f) return;
+      window._labelCustomLogo = await compressImage(f, 160, 120, 0.85);
+      renderLabelPreview();
     }
 
-    function clearLabelCustomLogo() {
-      window._labelCustomLogo = '';
-      const chk = document.getElementById('lblShowLogoChk');
-      if (chk) chk.checked = false;
-      renderLabelModalPreview();
+    function buildLabelQrText(eq, sc) {
+      return [
+        `ESCOLA: ${sc?.name || 'SIGE-Tech'}`,
+        `NUM: ${eq.num || '-'}`,
+        `TIPO: ${eq.category || '-'}`,
+        `MARCA: ${eq.brand || '-'}`,
+        `MODELO: ${eq.model || '-'}`,
+        `SN: ${eq.serial || '-'}`,
+        eq.asset_tag && eq.asset_tag !== '-' ? `PATR: ${eq.asset_tag}` : '',
+        eq.imei ? `IMEI: ${eq.imei}` : '',
+        eq.iccid ? `ICCID: ${eq.iccid}` : ''
+      ].filter(Boolean).join('\n');
     }
 
-    function renderLabelModalPreview() {
-      const area = document.getElementById('lblPreviewArea');
-      if (!area) return;
-      const presetId = document.getElementById('lblPresetSelect')?.value || 'a4_3x10';
+    function renderLabelPreview() {
+      const mount = document.getElementById('labelPreviewMount');
+      if (!mount) return;
+      const presetId = document.getElementById('labelPresetSelect')?.value || 'a4_3x7';
       const preset = LABEL_PRESETS.find(p => p.id === presetId) || LABEL_PRESETS[0];
+      const copies = Math.max(1, parseInt(document.getElementById('labelCopiesInput')?.value || '1', 10));
+      const startPos = Math.max(1, parseInt(document.getElementById('labelStartPosInput')?.value || '1', 10));
+      const showBrand = !!document.getElementById('labelShowBrandChk')?.checked;
+      const logoMode = document.getElementById('labelLogoMode')?.value || 'school';
+      const customWrap = document.getElementById('labelCustomLogoWrap');
+      if (customWrap) customWrap.style.display = logoMode === 'custom' ? 'block' : 'none';
+
       const sc = window.appState.activeSchool;
-      const logoSrc = window._labelCustomLogo || (sc && sc.crest && sc.crest !== './brasao-sp.jpg' ? sc.crest : '');
-      const showLogo = Boolean(document.getElementById('lblShowLogoChk')?.checked && logoSrc);
+      let logoSrc = '';
+      if (logoMode === 'school') logoSrc = sc?.crest || '';
+      else if (logoMode === 'custom') logoSrc = window._labelCustomLogo || '';
 
-      const { flat } = getOrderedEquipmentsForLabels();
-      let list;
-      if (window._labelSingleId !== null) {
-        list = flat.filter(e => Number(e.id) === Number(window._labelSingleId));
-      } else {
-        const chks = [...document.querySelectorAll('.lbl-eq-chk')];
-        if (chks.length) {
-          const selectedIds = new Set(chks.filter(c => c.checked).map(c => Number(c.value)));
-          list = flat.filter(e => selectedIds.has(Number(e.id)));
-        } else {
-          list = flat;
-        }
-      }
-      const countEl = document.getElementById('lblCountInfo');
-      if (countEl) countEl.textContent = `Exibindo ${list.length} etiqueta(s) selecionada(s) para impressão.`;
+      const ordered = getOrderedEquipmentsForLabels();
+      const selected = window._labelSingleId
+        ? ordered.filter(e => Number(e.id) === window._labelSingleId)
+        : (() => {
+            const ids = new Set([...document.querySelectorAll('.lbl-eq-chk:checked')].map(el => Number(el.value)));
+            return ordered.filter(e => ids.has(Number(e.id)));
+          })();
 
-      const dyn = document.getElementById('dynamicPageStyle');
-      const totalGridW = (preset.cols * preset.widthMm) + ((preset.cols - 1) * preset.gapXMm);
-      const calcMarginL = preset.marginLeftMm !== undefined ? preset.marginLeftMm : Math.max(0, (preset.pageW - totalGridW) / 2);
-      const calcMarginR = preset.marginRightMm !== undefined ? preset.marginRightMm : calcMarginL;
-      const calcMarginT = preset.marginTopMm !== undefined ? preset.marginTopMm : (preset.mode === 'thermal' ? 0 : 12);
-      if (dyn) {
-        dyn.textContent = preset.mode === 'thermal'
-          ? `@media print { @page { size: ${preset.pageW}mm ${preset.pageH}mm; margin: 0; } }`
-          : `@media print { @page { size: ${preset.pageW}mm ${preset.pageH}mm; margin: 0; } body.printing-labels #labelPrintMount { padding: 0 !important; margin: 0 !important; width: ${preset.pageW}mm !important; } }`;
-      }
-
-      area.innerHTML = '';
-      area.style.display = 'grid';
-      area.style.boxSizing = 'border-box';
-      area.style.gridTemplateColumns = `repeat(${preset.cols}, ${preset.widthMm}mm)`;
-      area.style.gridTemplateRows = `repeat(${preset.rows}, ${preset.heightMm}mm)`;
-      area.style.columnGap = `${preset.gapXMm}mm`;
-      area.style.rowGap = `${preset.gapYMm}mm`;
-      area.style.width = `${preset.pageW}mm`;
-      area.style.paddingTop = `${calcMarginT}mm`;
-      area.style.paddingLeft = `${calcMarginL}mm`;
-      area.style.paddingRight = `${calcMarginR}mm`;
-      area.style.margin = '0 auto';
-
-      if (!list.length) {
-        area.innerHTML = '<p class="muted-hint">Nenhum equipamento cadastrado nesta unidade.</p>';
+      if (!selected.length) {
+        mount.innerHTML = '<p class="muted-hint" style="padding:12px;">Marque ao menos 1 equipamento para gerar a pré-visualização.</p>';
         return;
       }
 
-      list.forEach((eq, idx) => {
-        const label = document.createElement('div');
-        label.className = 'eq-label';
-        label.style.width = `${preset.widthMm}mm`;
-        label.style.height = `${preset.heightMm}mm`;
+      const items = [];
+      if (preset.mode === 'sheet' && startPos > 1) {
+        const blanks = Math.min(startPos - 1, preset.cols * preset.rows - 1);
+        for (let b = 0; b < blanks; b++) items.push(null);
+      }
+      selected.forEach(eq => { for (let c = 0; c < copies; c++) items.push(eq); });
 
-        const qrWrap = document.createElement('div');
-        qrWrap.className = 'eq-label-qr';
-        qrWrap.style.width = `${Math.min(preset.heightMm * 0.65, preset.widthMm * 0.36)}mm`;
-        const qrDiv = document.createElement('div');
-        qrDiv.id = `sige-qr-${idx}`;
-        qrWrap.appendChild(qrDiv);
+      const scale = preset.fontScale || 0.85;
+      const titlePt = (7.2 * scale).toFixed(1);
+      const linePt = (7.4 * scale).toFixed(1);
+      const qrBoxW = Math.round(Math.min(preset.heightMm * 0.90, preset.widthMm * 0.36));
 
-        const info = document.createElement('div');
-        info.className = 'eq-label-info';
-        const header = document.createElement('div');
-        header.className = 'eq-label-header';
-        if (showLogo) {
-          const img = document.createElement('img');
-          img.className = 'eq-label-logo';
-          img.src = logoSrc;
-          img.alt = '';
-          header.appendChild(img);
+      const gridStyle = [
+        `grid-template-columns: repeat(${preset.cols}, ${preset.widthMm}mm)`,
+        `grid-auto-rows: ${preset.heightMm}mm`,
+        `column-gap: ${preset.gapXMm}mm`,
+        `row-gap: ${preset.gapYMm}mm`,
+        `padding: ${preset.marginTopMm}mm ${preset.marginRightMm ?? preset.marginLeftMm}mm ${preset.marginTopMm}mm ${preset.marginLeftMm}mm`,
+        `width: ${preset.pageW}mm`
+      ].join(';');
+
+      mount.innerHTML = `<div class="eq-print-area" id="eqPrintGrid" style="${gridStyle}"></div>`;
+      const grid = document.getElementById('eqPrintGrid');
+
+      items.forEach((eq, idx) => {
+        const cell = document.createElement('div');
+        if (!eq) {
+          cell.className = 'eq-label eq-label-blank';
+          cell.style.cssText = `width:${preset.widthMm}mm;height:${preset.heightMm}mm;border-color:transparent;background:transparent;`;
+          grid.appendChild(cell);
+          return;
         }
-        const title = document.createElement('div');
-        title.className = 'eq-label-title';
-        title.style.fontSize = `${10.2 * preset.fontScale}pt`;
-        title.textContent = 'PATRIMÔNIO';
-        header.appendChild(title);
-
-        const details = document.createElement('div');
-        details.className = 'eq-label-details';
-        details.style.fontSize = `${6.6 * preset.fontScale}pt`;
-        const patVal = eq.asset_tag && eq.asset_tag !== '-' ? String(eq.asset_tag).trim() : '';
-        const iccidVal = eq.iccid && eq.iccid !== '-' ? String(eq.iccid).trim() : '';
-        const lineVal = eq.line && eq.line !== '-' ? String(eq.line).trim() : '';
-        details.innerHTML = `
-          <div class="eq-label-line">MARCA: ${(eq.brand || '-').toUpperCase()}</div>
-          <div class="eq-label-line">MODELO: ${(eq.model || '-').toUpperCase()}</div>
-          <div class="eq-label-line">SN: ${eq.serial || '-'}</div>
-          <div class="eq-label-line">Nº: ${eq.num || '-'}</div>
-          ${patVal ? `<div class="eq-label-line">PATRIMÔNIO: ${patVal}</div>` : ''}
-          ${iccidVal ? `<div class="eq-label-line">ICCID: ${iccidVal}</div>` : ''}
-          ${lineVal ? `<div class="eq-label-line">LINHA: ${lineVal}</div>` : ''}
-        `;
-
-        info.appendChild(header);
-        info.appendChild(details);
-        label.appendChild(qrWrap);
-        label.appendChild(info);
-        area.appendChild(label);
-
+        cell.className = 'eq-label';
+        cell.style.cssText = `width:${preset.widthMm}mm;height:${preset.heightMm}mm;`;
+        const qrId = `eqQrCanvas_${idx}`;
+        cell.innerHTML = `
+          <div class="eq-label-qr" style="width:${qrBoxW}mm;">
+            <div id="${qrId}"></div>
+          </div>
+          <div class="eq-label-info">
+            <div class="eq-label-header">
+              ${logoSrc ? `<img class="eq-label-logo" src="${logoSrc}" alt="Logo" />` : ''}
+              <span class="eq-label-title" style="font-size:${titlePt}pt;">${escapeHtml(eq.category || 'EQUIPAMENTO')}</span>
+            </div>
+            <div class="eq-label-details" style="font-size:${linePt}pt;">
+              <div class="eq-label-line">Nº: ${escapeHtml(eq.num || '-')}</div>
+              ${showBrand ? `<div class="eq-label-line">Marca: ${escapeHtml(eq.brand || '-')}</div>` : ''}
+              <div class="eq-label-line">Mod: ${escapeHtml(eq.model || '-')}</div>
+              <div class="eq-label-line">S/N: ${escapeHtml(eq.serial || '-')}</div>
+            </div>
+          </div>`;
+        grid.appendChild(cell);
         if (typeof QRCode !== 'undefined') {
-          const toQrAscii = (str) => String(str || '-')
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .replace(/[º°]/g, '')
-            .replace(/[^\x20-\x7E]/g, '')
-            .trim();
-          const qrParts = [
-            `MARCA:${toQrAscii(eq.brand)}`,
-            `MODELO:${toQrAscii(eq.model)}`,
-            `SN:${toQrAscii(eq.serial)}`,
-            `N:${toQrAscii(eq.num)}`
-          ];
-          if (patVal) qrParts.push(`PATRIMONIO:${toQrAscii(patVal)}`);
-          if (iccidVal) qrParts.push(`ICCID:${toQrAscii(iccidVal)}`);
-          if (lineVal) qrParts.push(`LINHA:${toQrAscii(lineVal)}`);
-          new QRCode(qrDiv, {
-            text: qrParts.join(' | '),
-            width: preset.qrPx, height: preset.qrPx, correctLevel: QRCode.CorrectLevel.L
-          });
+          try {
+            new QRCode(document.getElementById(qrId), {
+              text: buildLabelQrText(eq, sc),
+              width: preset.qrPx || 72,
+              height: preset.qrPx || 72,
+              colorDark: '#000000',
+              colorLight: '#ffffff',
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          } catch (_) {}
         }
       });
     }
 
     function printEquipmentLabels() {
-      const area = document.getElementById('lblPreviewArea');
-      const mount = document.getElementById('labelPrintMount');
-      if (!area || !mount) return;
-      const presetId = document.getElementById('lblPresetSelect')?.value || 'a4_3x7';
+      const grid = document.getElementById('eqPrintGrid');
+      if (!grid || !grid.children.length) return alert('Gere a pré-visualização antes de imprimir.');
+      const presetId = document.getElementById('labelPresetSelect')?.value || 'a4_3x7';
       const preset = LABEL_PRESETS.find(p => p.id === presetId) || LABEL_PRESETS[0];
-      const labels = [...area.querySelectorAll('.eq-label')];
-      mount.innerHTML = '';
-      if (preset.mode === 'sheet' && labels.length > 0) {
-        const perPage = preset.cols * preset.rows;
-        const totalGridW = (preset.cols * preset.widthMm) + ((preset.cols - 1) * preset.gapXMm);
-        const calcMarginL = preset.marginLeftMm !== undefined ? preset.marginLeftMm : Math.max(0, (preset.pageW - totalGridW) / 2);
-        const calcMarginR = preset.marginRightMm !== undefined ? preset.marginRightMm : calcMarginL;
-        const calcMarginT = preset.marginTopMm !== undefined ? preset.marginTopMm : 12;
-        for (let i = 0; i < labels.length; i += perPage) {
-          const page = document.createElement('div');
-          page.className = 'eq-sheet-page';
-          page.style.width = `${preset.pageW}mm`;
-          page.style.height = `${preset.pageH}mm`;
-          page.style.paddingTop = `${calcMarginT}mm`;
-          page.style.paddingLeft = `${calcMarginL}mm`;
-          page.style.paddingRight = `${calcMarginR}mm`;
-          page.style.gridTemplateColumns = `repeat(${preset.cols}, ${preset.widthMm}mm)`;
-          page.style.gridTemplateRows = `repeat(${preset.rows}, ${preset.heightMm}mm)`;
-          page.style.columnGap = `${preset.gapXMm}mm`;
-          page.style.rowGap = `${preset.gapYMm}mm`;
-          labels.slice(i, i + perPage).forEach(lbl => page.appendChild(lbl.cloneNode(true)));
-          mount.appendChild(page);
+
+      const dyn = document.getElementById('dynamicPageStyle');
+      if (dyn) {
+        if (preset.mode === 'thermal') {
+          dyn.textContent = `@media print { @page { size: ${preset.widthMm}mm ${preset.heightMm}mm; margin: 0; } }`;
+        } else {
+          dyn.textContent = `@media print { @page { size: ${preset.pageW}mm ${preset.pageH}mm; margin: 0; } }`;
         }
-      } else {
-        mount.innerHTML = area.outerHTML;
       }
-      mount.classList.remove('hidden');
+
+      let printMount = document.getElementById('labelPrintMount');
+      if (!printMount) {
+        printMount = document.createElement('div');
+        printMount.id = 'labelPrintMount';
+        printMount.style.display = 'none';
+        document.body.appendChild(printMount);
+      }
+
+      const labels = Array.from(grid.children);
+      const perPage = Math.max(1, (preset.cols || 1) * (preset.rows || 1));
+      const padRight = preset.marginRightMm ?? preset.marginLeftMm;
+      printMount.innerHTML = '';
+
+      for (let i = 0; i < labels.length; i += perPage) {
+        const page = document.createElement('div');
+        page.className = 'eq-sheet-page';
+        page.style.cssText = [
+          `width:${preset.pageW}mm`,
+          `height:${preset.pageH}mm`,
+          `padding:${preset.marginTopMm}mm ${padRight}mm 0 ${preset.marginLeftMm}mm`,
+          `grid-template-columns:repeat(${preset.cols}, ${preset.widthMm}mm)`,
+          `grid-template-rows:repeat(${preset.rows}, ${preset.heightMm}mm)`,
+          `column-gap:${preset.gapXMm}mm`,
+          `row-gap:${preset.gapYMm}mm`,
+          `background:#fff`,
+          `box-sizing:border-box`
+        ].join(';');
+
+        labels.slice(i, i + perPage).forEach(lbl => {
+          const cloned = lbl.cloneNode(true);
+          // Garante que qualquer <canvas> de QR Code seja preservado como imagem na impressão
+          const origCanvases = lbl.querySelectorAll('canvas');
+          const clonedCanvases = cloned.querySelectorAll('canvas');
+          origCanvases.forEach((origC, cIdx) => {
+            const targetC = clonedCanvases[cIdx];
+            if (!targetC) return;
+            try {
+              const img = document.createElement('img');
+              img.src = origC.toDataURL('image/png');
+              img.style.width = '100%';
+              img.style.height = '100%';
+              img.style.display = 'block';
+              targetC.replaceWith(img);
+            } catch (_) {}
+          });
+          page.appendChild(cloned);
+        });
+        printMount.appendChild(page);
+      }
+
       document.body.classList.add('printing-labels');
       setTimeout(() => {
         window.print();
         document.body.classList.remove('printing-labels');
-        mount.classList.add('hidden');
-        mount.innerHTML = '';
+        if (dyn) dyn.textContent = '';
+        printMount.innerHTML = '';
       }, 250);
     }
   </script>
-  <div id="labelPrintMount" class="hidden"></div>
 </body>
 </html>
