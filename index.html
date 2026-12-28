@@ -542,7 +542,7 @@
               <button type="button" class="btn btn-danger btn-sm" onclick="deleteSelectedStudentsBatch()">🗑️ Excluir Selecionados</button>
             </div>
           </div>
-          <div class="card-box">
+          <div id="createClassCardBox" class="card-box">
             <form class="form-row" onsubmit="return createClass(event);" style="align-items:flex-end;">
               <div class="form-group" style="margin-bottom:0;"><label>Nova Turma</label><input id="newClassNameInput" placeholder="" required /></div>
               <button type="submit" class="btn btn-primary">➕ Criar Turma</button>
@@ -554,7 +554,7 @@
                 <label>Turma Selecionada (Exibindo apenas esta turma)</label>
                 <select id="studentsClassSelect" onchange="renderStudentsTable()"></select>
               </div>
-              <button type="button" class="btn btn-danger btn-sm" onclick="deleteSelectedClass()" title="Excluir a turma selecionada">🗑️ Excluir Turma</button>
+              <button type="button" id="deleteClassBtn" class="btn btn-danger btn-sm" onclick="deleteSelectedClass()" title="Excluir a turma selecionada">🗑️ Excluir Turma</button>
             </div>
             <form class="form-row" onsubmit="return createStudent(event);" style="margin-top:12px;">
               <div class="form-group" style="margin-bottom:0;"><input id="newStudentNameInput" placeholder="Nome completo do aluno" required /></div>
@@ -596,7 +596,7 @@
               <button type="button" class="btn btn-primary btn-sm" onclick="openClassroomReportModal()">📄 Relatório de Fim de Aula</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="sendClassroomReportEmail()">✉️ E-mail</button>
               <button type="button" class="btn btn-success btn-sm" onclick="sendClassroomReportWhatsApp()">📲 WhatsApp</button>
-              <button type="button" class="btn btn-warning btn-sm" onclick="returnAllLoans()">↩️ Baixa em Lote</button>
+              <button type="button" id="batchReturnLoansBtn" class="btn btn-warning btn-sm" onclick="returnAllLoans()">↩️ Baixa em Lote</button>
             </div>
           </div>
           <!-- PAINEL EXCLUSIVO GESTÃO -->
@@ -612,7 +612,7 @@
           <div class="card-box">
             <form onsubmit="return submitLoan(event);">
               <div class="form-row">
-                <div class="form-group"><label>Perfil</label><select id="loanTeacherSelect"></select></div>
+                <div class="form-group" id="loanTeacherGroup"><label>Perfil</label><select id="loanTeacherSelect"></select></div>
                 <div class="form-group"><label>Turma</label><select id="loanClassSelect" onchange="populateLoanStudents()"></select></div>
                 <div class="form-group"><label>Aluno (Ordem Alfabética)</label><select id="loanStudentSelect"></select></div>
               </div>
@@ -645,6 +645,7 @@
             </form>
           </div>
           <div class="card-box table-responsive">
+            <div id="equipReleaseAlert" class="auth-feedback auth-feedback-success hidden" style="margin-bottom:10px;"></div>
             <strong style="display:block;margin-bottom:8px;">📍 Em Uso em Tempo Real (Bloqueio Rígido Ativo)</strong>
             <table class="data-table">
               <thead><tr><th>Equipamento</th><th>Professor</th><th>Aluno / Turma</th><th>Aulas</th><th>Ocorrência</th><th>Status</th><th>Ações</th></tr></thead>
@@ -1261,6 +1262,14 @@
       if (mgmtBox) mgmtBox.classList.toggle('hidden', !isMgmtUser());
       const clsMgmt = document.getElementById('classesMgmtActions');
       if (clsMgmt) clsMgmt.classList.toggle('hidden', !isMgmtUser());
+      const createClsBox = document.getElementById('createClassCardBox');
+      if (createClsBox) createClsBox.classList.toggle('hidden', !isMgmtUser());
+      const delClsBtn = document.getElementById('deleteClassBtn');
+      if (delClsBtn) delClsBtn.classList.toggle('hidden', !isMgmtUser());
+      const loanTeacherGrp = document.getElementById('loanTeacherGroup');
+      if (loanTeacherGrp) loanTeacherGrp.classList.toggle('hidden', !isMgmtUser());
+      const batchRetBtn = document.getElementById('batchReturnLoansBtn');
+      if (batchRetBtn) batchRetBtn.classList.remove('hidden');
 
       const eqs = window.appState.equipments;
       document.getElementById('kpiTotalEquip').textContent = eqs.length;
@@ -1328,7 +1337,7 @@
           <td><span class="badge ${l.returned_at ? 'badge-ok' : 'badge-use'}">${l.returned_at ? 'DEVOLVIDO' : 'EM USO'}</span></td>
           <td style="display:flex;gap:4px;flex-wrap:wrap;">
             ${!l.returned_at ? `
-              <button class="btn btn-warning btn-sm" onclick="swapLoanEquipment(${l.id})">🔄 Trocar</button>
+              ${canManage ? `<button class="btn btn-warning btn-sm" onclick="swapLoanEquipment(${l.id})">🔄 Trocar</button>` : ''}
               ${canManage ? `<button class="btn btn-primary btn-sm" onclick="reallocateLoanTeacher(${l.id})">Realocar</button>` : ''}
               ${canManage ? `<button class="btn btn-danger btn-sm" onclick="cancelLoanAllocation(${l.id})">Cancelar</button>` : ''}
               <button class="btn btn-success btn-sm" onclick="returnSingleLoan(${l.id})">Baixa</button>
@@ -1402,6 +1411,12 @@
           </td>
         </tr>`).join('');
 
+      const relAlert = document.getElementById('equipReleaseAlert');
+      const relMsg = localStorage.getItem('sigetech_last_release_msg');
+      if (relAlert) {
+        if (relMsg) { relAlert.textContent = '🔔 ' + relMsg; relAlert.classList.remove('hidden'); }
+        else { relAlert.classList.add('hidden'); }
+      }
       renderManagementReport();
       renderMgmtInventoryView();
     }
@@ -2332,7 +2347,14 @@ Perfil que será salvo: ${role}`)) return;
           }
         });
         const avail = window.appState.equipments
-          .filter(e => !isFixedAsset(e) && (e.status === 'disponivel' || schedEquipIds.has(Number(e.id))))
+          .filter(e => {
+            if (isFixedAsset(e)) return false;
+            const isSched = schedEquipIds.has(Number(e.id));
+            if (!isMgmtUser()) {
+              return isSched && e.status === 'disponivel';
+            }
+            return e.status === 'disponivel' || isSched;
+          })
           .slice()
           .sort((a, b) => {
             const aSched = schedEquipIds.has(Number(a.id)) ? 0 : 1;
@@ -2524,14 +2546,14 @@ Perfil que será salvo: ${role}`)) return;
       const l = window.appState.db.loans.find(x => x.id === id); if (!l) return;
       l.returned_at = new Date().toLocaleString('pt-BR');
       const eq = window.appState.db.equipments.find(e => e.id === l.equip_id); if (eq) eq.status = 'disponivel';
-      addAudit('BAIXA_SALA', l.equip_label, 'Equipamento liberado'); saveDB(window.appState.db); renderAll();
+      addAudit('BAIXA_SALA', l.equip_label, 'Equipamento liberado'); localStorage.setItem('sigetech_last_release_msg', `${l.equip_label} foi liberado por ${window.appState.user?.name || 'Gestão'} em ${new Date().toLocaleTimeString('pt-BR')}.`); saveDB(window.appState.db); renderAll();
     }
     function returnAllLoans() {
       withLoading('Devolvendo todos...', () => {
         const now = new Date().toLocaleString('pt-BR');
         window.appState.db.loans.forEach(l => { if (l.school_id === window.appState.activeSchoolId && !l.returned_at) l.returned_at = now; });
         window.appState.db.equipments.forEach(eq => { if (eq.school_id === window.appState.activeSchoolId && eq.status === 'em_uso') eq.status = 'disponivel'; });
-        addAudit('DEVOLUÇÃO GERAL', '-', 'Todos devolvidos'); saveDB(window.appState.db); renderAll();
+        addAudit('DEVOLUÇÃO GERAL', '-', 'Todos devolvidos'); localStorage.setItem('sigetech_last_release_msg', `Todos os equipamentos em uso foram liberados por ${window.appState.user?.name || 'Gestão'} em ${new Date().toLocaleTimeString('pt-BR')}.`); saveDB(window.appState.db); renderAll();
       });
     }
 
