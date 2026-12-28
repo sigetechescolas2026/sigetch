@@ -500,7 +500,7 @@
           </div>
           <div class="card-box table-responsive">
             <table class="data-table">
-              <thead><tr><th>Tipo</th><th>Marca</th><th>Modelo</th><th>SN</th><th>ICCID / Linha</th><th>Depto</th><th>Status</th><th>Ações</th></tr></thead>
+              <thead><tr><th>Nº</th><th>Tipo</th><th>Marca</th><th>Modelo</th><th>SN</th><th>ICCID / Linha</th><th>Depto</th><th>Status</th><th>Ações</th></tr></thead>
               <tbody id="inventoryTableBody"></tbody>
             </table>
           </div>
@@ -1178,12 +1178,12 @@
         </div>
         <div class="card-box table-responsive">
           <table class="data-table">
-            <thead><tr><th>Nº</th><th>Equipamento</th><th>S/N</th><th>IMEI</th><th>ICCID</th><th>Patrimônio</th><th>Depto.</th><th>Obs. Técnica</th><th>Status</th></tr></thead>
+            <thead><tr><th style="width:48px;">Nº</th><th>Equipamento</th><th>S/N</th><th>IMEI</th><th>ICCID</th><th>Patrimônio</th><th>Depto.</th><th>Obs. Técnica</th><th style="min-width:110px;white-space:nowrap;">Status</th></tr></thead>
             <tbody>
               ${eqs.map(e => `<tr><td><strong>${e.num}</strong></td><td>${e.category} ${e.brand} ${e.model||''}</td>
               <td style="font-family:monospace;">${e.serial||'-'}</td><td style="font-family:monospace;">${e.imei||'-'}</td>
               <td style="font-family:monospace;">${e.iccid||'-'}</td><td style="font-family:monospace;">${e.asset_tag||'-'}</td>
-              <td>${e.department||'-'}</td><td>${e.obs||'-'}</td><td><span class="badge ${e.status==='disponivel'?'badge-ok':e.status==='em_uso'?'badge-use':e.status==='emprestado'?'badge-ext':'badge-err'}">${e.status}</span></td></tr>`).join('') || '<tr><td colspan="9" class="muted-hint">Nenhum equipamento cadastrado.</td></tr>'}
+              <td>${e.department||'-'}</td><td>${e.obs||'-'}</td><td style="white-space:nowrap;"><span class="badge ${e.status==='disponivel'?'badge-ok':e.status==='em_uso'?'badge-use':e.status==='emprestado'?'badge-ext':'badge-err'}">${e.status}</span></td></tr>`).join('') || '<tr><td colspan="9" class="muted-hint">Nenhum equipamento cadastrado.</td></tr>'}
             </tbody>
           </table>
         </div>`;
@@ -1234,6 +1234,7 @@
         return String(a.asset_tag || '').localeCompare(String(b.asset_tag || ''), 'pt-BR');
       });
       document.getElementById('inventoryTableBody').innerHTML = mobileEqs.map(e => `<tr>
+          <td><strong>${e.num || '-'}</strong></td>
           <td><strong>${e.category || '-'}</strong></td>
           <td>${e.brand || '-'}</td>
           <td>${e.model || '-'}</td>
@@ -1249,7 +1250,7 @@
             <option value="extraviado" ${e.status==='extraviado'?'selected':''}>Extraviado</option>
           </select></td>
           <td><button class="btn btn-danger btn-sm" onclick="deleteEquipment(${e.id})">Excluir</button></td>
-        </tr>`).join('') || '<tr><td colspan="8" class="muted-hint">Nenhum equipamento móvel cadastrado para uso em sala.</td></tr>';
+        </tr>`).join('') || '<tr><td colspan="9" class="muted-hint">Nenhum equipamento móvel cadastrado para uso em sala.</td></tr>';
 
       renderInterSchoolModule();
 
