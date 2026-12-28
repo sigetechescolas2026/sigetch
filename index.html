@@ -921,6 +921,11 @@
     };
 
     function isFixedAsset(eq) {
+      if (eq && eq.usageCategory) {
+        const u = String(eq.usageCategory).trim().toUpperCase();
+        if (u === 'FIXO') return true;
+        if (u === 'PORTATIL') return false;
+      }
       const t = String((eq.category || '') + ' ' + (eq.model || '') + ' ' + (eq.brand || '')).toLowerCase();
       return /estac[aã]o|recarga|gabinete|carregador.*coletivo|desktop|computador|thinkcentre|pc de mesa|all[- ]?in[- ]?one|projetor|datashow|impressora|tv |televis[aã]o|roteador|switch|monitor/.test(t);
     }
@@ -1173,12 +1178,12 @@
         </div>
         <div class="card-box table-responsive">
           <table class="data-table">
-            <thead><tr><th>Nº</th><th>Equipamento</th><th>S/N</th><th>IMEI</th><th>ICCID</th><th>Patrimônio</th><th>Depto.</th><th>Status</th></tr></thead>
+            <thead><tr><th>Nº</th><th>Equipamento</th><th>S/N</th><th>IMEI</th><th>ICCID</th><th>Patrimônio</th><th>Depto.</th><th>Obs. Técnica</th><th>Status</th></tr></thead>
             <tbody>
               ${eqs.map(e => `<tr><td><strong>${e.num}</strong></td><td>${e.category} ${e.brand} ${e.model||''}</td>
               <td style="font-family:monospace;">${e.serial||'-'}</td><td style="font-family:monospace;">${e.imei||'-'}</td>
               <td style="font-family:monospace;">${e.iccid||'-'}</td><td style="font-family:monospace;">${e.asset_tag||'-'}</td>
-              <td>${e.department||'-'}</td><td><span class="badge ${e.status==='disponivel'?'badge-ok':e.status==='em_uso'?'badge-use':e.status==='emprestado'?'badge-ext':'badge-err'}">${e.status}</span></td></tr>`).join('') || '<tr><td colspan="8" class="muted-hint">Nenhum equipamento cadastrado.</td></tr>'}
+              <td>${e.department||'-'}</td><td>${e.obs||'-'}</td><td><span class="badge ${e.status==='disponivel'?'badge-ok':e.status==='em_uso'?'badge-use':e.status==='emprestado'?'badge-ext':'badge-err'}">${e.status}</span></td></tr>`).join('') || '<tr><td colspan="9" class="muted-hint">Nenhum equipamento cadastrado.</td></tr>'}
             </tbody>
           </table>
         </div>`;
@@ -1561,6 +1566,7 @@
           rows.forEach(r => {
             const norm = {};
             Object.keys(r).forEach(k => norm[normalizeKey(k)] = normalizeTextId(r[k]));
+            const usageCategory = pickField(norm, ['CATEGORIA USO', 'CATEGORIA DE USO', 'USO']).toUpperCase();
             const category = pickField(norm, ['EQUIPMENT TYPE', 'EQUIPAMENTO', 'TIPO']) || 'Notebook';
             const brand = pickField(norm, ['BRAND', 'MARCA']);
             const model = pickField(norm, ['MODEL', 'MODELO']);
@@ -1569,15 +1575,22 @@
             const iccid = pickField(norm, ['ICCID', 'CHIP']);
             const line = pickField(norm, ['LINE', 'LINHA', 'TELEFONE']);
             const asset = pickField(norm, ['ASSET TAG', 'PATRIMONIO', 'TOMBO']);
-            const num = pickField(norm, ['NUMBER', 'NUMERO', 'N']) || '-';
+            const num = pickField(norm, ['NUMERO IDENTIFICACAO', 'NUMBER', 'NUMERO', 'N']) || '-';
             const dept = pickField(norm, ['DEPARTMENT', 'DEPARTAMENTO', 'SETOR']) || 'Geral';
+            const obs = pickField(norm, ['OBSERVACAO TECNICA', 'OBSERVACAO', 'OBS']);
             const stRaw = pickField(norm, ['STATUS', 'SITUACAO']).toLowerCase();
             if (!brand && !model && !serial && !asset && num === '-') return;
+            const mappedStatus = stRaw.includes('uso') ? 'em_uso'
+              : (stRaw.includes('emprest') ? 'emprestado'
+              : (stRaw.includes('manut') ? 'manutencao'
+              : ((stRaw.includes('danif') || stRaw.includes('defeit')) ? 'danificado'
+              : ((stRaw.includes('extrav') || stRaw.includes('falta')) ? 'extraviado' : 'disponivel'))));
             window.appState.db.equipments.push({
               id: Date.now() + Math.random(), school_id: window.appState.activeSchoolId,
+              usageCategory: usageCategory || '',
               brand, model, serial: serial || '-', imei, iccid, line, asset_tag: asset || '-',
-              num, category, department: dept,
-              status: stRaw.includes('uso') ? 'em_uso' : (stRaw.includes('emprest') ? 'emprestado' : (stRaw.includes('manut') ? 'manutencao' : (stRaw.includes('danif') || stRaw.includes('defeit') ? 'danificado' : (stRaw.includes('extrav') ? 'extraviado' : 'disponivel'))))
+              num, category, department: dept, obs: obs || (stRaw.includes('falta') ? 'FALTA (importado do CSV)' : ''),
+              status: mappedStatus
             });
             count++;
           });
