@@ -1738,6 +1738,8 @@
             window.appState.db.equipments = window.appState.db.equipments.filter(e => e.school_id !== sid);
           }
           let count = 0;
+          const usedIds = new Set((window.appState.db.equipments || []).map(e => Number(e.id)));
+          const allocUniqueId = (base) => { let id = base; while (usedIds.has(id)) id++; usedIds.add(id); return id; };
           rows.forEach((r, idx) => {
             const norm = {};
             Object.keys(r).forEach(k => norm[normalizeKey(k)] = normalizeTextId(r[k]));
@@ -1761,7 +1763,7 @@
               : ((stRaw.includes('danif') || stRaw.includes('defeit')) ? 'danificado'
               : ((stRaw.includes('extrav') || stRaw.includes('falta')) ? 'extraviado' : 'disponivel'))));
             window.appState.db.equipments.push({
-              id: genId() + idx, school_id: window.appState.activeSchoolId,
+              id: allocUniqueId(genId() + idx), school_id: window.appState.activeSchoolId,
               usageCategory: usageCategory || '',
               brand, model, serial: serial || '-', imei, iccid, line, asset_tag: asset || '-',
               num, category, department: dept, obs: obs || (stRaw.includes('falta') ? 'FALTA (importado do CSV)' : ''),
@@ -3268,14 +3270,38 @@
       window._labelPreviewTimer = setTimeout(() => renderLabelPreview(), 220);
     }
 
+    function getLabelEquipKey(eq) {
+      return `${eq.id}::${String(eq.num ?? '').trim()}::${String(eq.serial ?? '').trim()}`;
+    }
+
     function updateLabelSelectionCount() {
       const btn = document.getElementById('labelPrintBtn');
       const countEl = document.getElementById('labelSelectedCount');
-      const count = window._labelSingleId
-        ? 1
-        : document.querySelectorAll('.lbl-eq-chk:checked').length;
+      const summaryEl = document.getElementById('labelSelectedNumsSummary');
+      if (window._labelSingleId) {
+        if (btn) btn.textContent = `🖨️ Imprimir Selecionadas (1)`;
+        if (countEl) countEl.textContent = `1 selecionado(s)`;
+        if (summaryEl) summaryEl.innerHTML = '';
+        return;
+      }
+      const checked = [...document.querySelectorAll('.lbl-eq-chk:checked')];
+      const count = checked.length;
       if (btn) btn.textContent = `🖨️ Imprimir Selecionadas (${count})`;
       if (countEl) countEl.textContent = `${count} selecionado(s)`;
+      if (summaryEl) {
+        if (!count) {
+          summaryEl.innerHTML = '';
+        } else {
+          const nums = checked
+            .map(el => el.dataset.num || '-')
+            .sort((a, b) => {
+              const na = parseInt(a, 10), nb = parseInt(b, 10);
+              if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+              return String(a).localeCompare(String(b), 'pt-BR');
+            });
+          summaryEl.innerHTML = `<strong>Conferência — Nº selecionados (${count}):</strong> ${escapeHtml(nums.join(', '))}`;
+        }
+      }
     }
 
     function applyLabelQuickFilter() {
@@ -3359,7 +3385,7 @@
               </div>
               ${items.map(eq => `
                 <label class="eq-label-select-item">
-                  <input type="checkbox" class="lbl-eq-chk" data-group="${escapeHtml(gName)}" data-num="${escapeHtml(eq.num || '')}" data-serial="${escapeHtml(eq.serial || '')}" value="${eq.id}" onchange="scheduleLabelPreview()" />
+                  <input type="checkbox" class="lbl-eq-chk" data-group="${escapeHtml(gName)}" data-key="${escapeHtml(getLabelEquipKey(eq))}" data-num="${escapeHtml(eq.num || '')}" data-serial="${escapeHtml(eq.serial || '')}" value="${eq.id}" onchange="scheduleLabelPreview()" />
                   <strong>Nº ${escapeHtml(eq.num || '-')}</strong> • ${escapeHtml(eq.brand || '-')} ${escapeHtml(eq.model || '')} | S/N: ${escapeHtml(eq.serial || '-')}
                 </label>
               `).join('')}
@@ -3413,6 +3439,7 @@
             </label>
           </div>
         </div>
+        <div id="labelSelectedNumsSummary" class="muted-hint" style="margin:4px 0 8px;padding:6px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;max-height:64px;overflow-y:auto;"></div>
         <div class="eq-label-preview-wrap" id="labelPreviewMount"></div>
         <p class="muted-hint" style="margin:8px 0 12px;">
           💡 <strong>Dica:</strong> Na janela de impressão, selecione <strong>Escala: 100% (Tamanho real)</strong>, <strong>Margens: Nenhuma</strong> e desmarque <strong>Cabeçalhos e rodapés</strong>.
@@ -3463,8 +3490,8 @@
       const selected = window._labelSingleId
         ? ordered.filter(e => Number(e.id) === window._labelSingleId)
         : (() => {
-            const ids = new Set([...document.querySelectorAll('.lbl-eq-chk:checked')].map(el => Number(el.value)));
-            return ordered.filter(e => ids.has(Number(e.id)));
+            const keys = new Set([...document.querySelectorAll('.lbl-eq-chk:checked')].map(el => el.dataset.key || getLabelEquipKey({ id: el.value, num: el.dataset.num, serial: el.dataset.serial })));
+            return ordered.filter(e => keys.has(getLabelEquipKey(e)));
           })();
 
       const items = [];
