@@ -1470,7 +1470,7 @@
     function cancelEditSchedule() {
       document.getElementById('editScheduleId').value = '';
       document.getElementById('scheduleForm').reset();
-      document.querySelectorAll('input[name="schedSlotChk" onchange="populateScheduleDropdowns()"]').forEach(c => c.checked = false);
+      document.querySelectorAll('input[name="schedSlotChk"]').forEach(c => c.checked = false);
       populateScheduleDropdowns([]);
       document.getElementById('schedSubmitBtn').textContent = '📅 Confirmar Agendamento';
       document.getElementById('schedCancelEditBtn').classList.add('hidden');
@@ -1486,7 +1486,7 @@
       document.getElementById('schedDateInput').value = s.date;
       document.getElementById('schedObsInput').value = s.obs || '';
       const slotList = String(s.slots || '').split(',').map(v => v.trim());
-      document.querySelectorAll('input[name="schedSlotChk" onchange="populateScheduleDropdowns()"]').forEach(c => {
+      document.querySelectorAll('input[name="schedSlotChk"]').forEach(c => {
         c.checked = slotList.some(sl => sl === c.value || String(s.slots).includes(c.value));
       });
       document.getElementById('schedSubmitBtn').textContent = '💾 Salvar Alterações';
@@ -1498,7 +1498,7 @@
       const editId = Number(document.getElementById('editScheduleId').value) || 0;
       const equipIds = [...document.querySelectorAll('input[name="schedEquipChk"]:checked')].map(el => Number(el.value));
       if (!equipIds.length) return alert('Selecione ao menos um equipamento.');
-      const selectedSlots = [...document.querySelectorAll('input[name="schedSlotChk" onchange="populateScheduleDropdowns()"]:checked')].map(el => el.value);
+      const selectedSlots = [...document.querySelectorAll('input[name="schedSlotChk"]:checked')].map(el => el.value);
       if (!selectedSlots.length) return alert('Selecione ao menos uma aula (1ª a 7ª Aula).');
       const date = document.getElementById('schedDateInput').value;
       const slots = selectedSlots.join(', ');
