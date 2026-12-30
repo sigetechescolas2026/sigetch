@@ -150,8 +150,8 @@
     .cr80-item { margin-bottom: 20px; page-break-inside: avoid; }
     .cr80-pair { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; margin-top: 8px; }
     .cr80-card { width: 428px; max-width: 100%; min-height: 266px; border-radius: 14px; overflow: hidden; background: linear-gradient(155deg, #0d3a66 0%, #092b4c 60%, #061d35 100%); color: #fff; box-shadow: 0 12px 24px rgba(6,24,44,0.28); display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0; }
-    .cr80-top { padding: 10px 14px 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 2px solid #f59e0b; }
-    .cr80-school-info { flex: 1; text-align: center; }
+    .cr80-top { padding: 10px 14px 8px; display: flex; align-items: center; justify-content: flex-start; gap: 10px; border-bottom: 2px solid #f59e0b; }
+    .cr80-school-info { flex: 1; text-align: center; padding-right: 44px; }
     .cr80-school-info strong { display: block; color: #facc15; font-size: 12.5px; line-height: 1.2; }
     .cr80-school-info small { display: block; color: #e2e8f0; font-size: 9.5px; margin-top: 2px; }
     .cr80-body { padding: 10px 14px; display: grid; grid-template-columns: 74px 1fr 78px; gap: 11px; align-items: center; }
@@ -220,6 +220,7 @@
       }
       body.printing-cards .cr80-top { padding: 2mm 3mm 1.5mm !important; gap: 2mm !important; }
       body.printing-cards .cr80-top img { height: 8.5mm !important; width: 8.5mm !important; }
+      body.printing-cards .cr80-school-info { padding-right: 8.5mm !important; }
       body.printing-cards .cr80-school-info strong { font-size: 7.5pt !important; }
       body.printing-cards .cr80-school-info small { font-size: 5.8pt !important; }
       body.printing-cards .cr80-body { padding: 1.8mm 2.8mm !important; grid-template-columns: 15.5mm 1fr 16mm !important; gap: 2.2mm !important; }
@@ -733,6 +734,25 @@
               </div>
               <button type="submit" class="btn btn-primary">⚡ Registrar Retirada / Bloquear</button>
             </form>
+          </div>
+          <div class="card-box" style="border-left:4px solid #0f3d6e;background:#f8fafc;">
+            <div class="form-row" style="align-items:flex-end;margin-bottom:4px;">
+              <div class="form-group" style="margin-bottom:0;max-width:210px;">
+                <label>Modo do Scanner</label>
+                <select id="eqScannerMode">
+                  <option value="checkout">⚡ Retirada (Disponível → Lista)</option>
+                  <option value="return">↩️ Devolução (Em Uso → Devolvido)</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>📷 Scanner de Equipamento (Leitor USB ou Digite SN / Nº / Patrimônio + Enter)</label>
+                <input id="eqScannerInput" placeholder="Bipe o QR Code do equipamento..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();processEquipmentQrInput(this.value);}" />
+              </div>
+              <div style="margin-bottom:0;">
+                <button type="button" class="btn btn-secondary" onclick="openQrCameraModal('equipment')">📷 Ler Equipamento pela Câmera</button>
+              </div>
+            </div>
+            <div id="eqScannerFeedback" class="auth-feedback hidden" style="margin-top:8px;margin-bottom:0;"></div>
           </div>
           <div class="card-box table-responsive">
             <div id="equipReleaseAlert" class="auth-feedback auth-feedback-success hidden" style="margin-bottom:10px;"></div>
@@ -3126,9 +3146,73 @@ document.getElementById('auditLogsTableBody').innerHTML = window.appState.audit.
       document.getElementById('loanEquipSelect').focus();
     }
     let _qrStream = null;
-    async function openQrCameraModal() {
-      showModal('📱 Leitura de QR Code pela Câmera', `
-        <p class="muted-hint" style="margin-bottom:8px;">Aponte a câmera do celular para o QR Code da carteirinha do aluno.</p>
+    function playScannerBeep(type = 'success') {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = 'sine';
+        osc.frequency.value = type === 'success' ? 880 : 220;
+        gain.gain.value = 0.08;
+        osc.start();
+        osc.stop(ctx.currentTime + (type === 'success' ? 0.12 : 0.28));
+      } catch (_) {}
+    }
+
+    function processEquipmentQrInput(rawCode) {
+      const input = document.getElementById('eqScannerInput');
+      const fb = document.getElementById('eqScannerFeedback');
+      const mode = document.getElementById('eqScannerMode')?.value || 'checkout';
+      const code = String(rawCode || '').replace(/:/g, '').trim().toLowerCase();
+      if (input) input.value = '';
+      if (!code) return;
+
+      const setFb = (msg, ok) => {
+        if (fb) {
+          fb.textContent = msg;
+          fb.className = 'auth-feedback ' + (ok ? 'auth-feedback-success' : 'auth-feedback-error');
+        }
+        playScannerBeep(ok ? 'success' : 'error');
+      };
+
+      const sid = window.appState.activeSchoolId;
+      const eq = (window.appState.equipments || []).find(e =>
+        e.school_id === sid &&
+        [e.serial, e.asset_tag, e.num, e.id]
+          .filter(Boolean)
+          .some(v => String(v).replace(/:/g, '').trim().toLowerCase() === code)
+      );
+
+      if (!eq) {
+        return setFb(`⛔ Equipamento "${rawCode}" não encontrado na escola ativa.`, false);
+      }
+
+      if (mode === 'checkout') {
+        if (eq.status !== 'disponivel') {
+          return setFb(`⚠️ Nº ${eq.num} ${eq.brand} ${eq.model || ''} está com status "${eq.status}".`, false);
+        }
+        const eqSel = document.getElementById('loanEquipSelect');
+        if (eqSel) eqSel.value = String(eq.id);
+        return setFb(`✅ Selecionado para retirada: Nº ${eq.num} ${eq.brand} ${eq.model || ''} (SN: ${eq.serial || '-'})`, true);
+      }
+
+      // Modo devolução
+      const activeLoan = (window.appState.db.loans || []).find(
+        l => l.school_id === sid && l.equip_id === eq.id && !l.returned_at
+      );
+      if (!activeLoan) {
+        return setFb(`⚠️ Nenhum empréstimo ativo para Nº ${eq.num} (SN: ${eq.serial || '-'}).`, false);
+      }
+      returnSingleLoan(activeLoan.id);
+      return setFb(`✅ Devolvido com sucesso: Nº ${eq.num} ${eq.brand} ${eq.model || ''} (SN: ${eq.serial || '-'})`, true);
+    }
+
+    async function openQrCameraModal(target = 'student') {
+      const isEquip = target === 'equipment';
+      showModal(isEquip ? '📷 Ler Equipamento pela Câmera' : '📱 Leitura de QR Code pela Câmera', `
+        <p class="muted-hint" style="margin-bottom:8px;">${isEquip ? 'Aponte a câmera para o QR Code da etiqueta do equipamento.' : 'Aponte a câmera do celular para o QR Code da carteirinha do aluno.'}</p>
         <video id="qrVideoPreview" autoplay playsinline style="width:100%;max-height:300px;border-radius:10px;background:#000;"></video>
         <div id="qrCameraStatus" class="muted-hint" style="margin-top:8px;">Iniciando câmera...</div>
         <button type="button" class="btn btn-danger btn-block" style="margin-top:10px;" onclick="closeModal();">Fechar Câmera</button>
@@ -3146,8 +3230,10 @@ document.getElementById('auditLogsTableBody').innerHTML = window.appState.audit.
             try {
               const codes = await detector.detect(video);
               if (codes.length && codes[0].rawValue) {
+                const rawVal = codes[0].rawValue;
                 closeModal();
-                processStudentQrInput(codes[0].rawValue);
+                if (isEquip) processEquipmentQrInput(rawVal);
+                else processStudentQrInput(rawVal);
                 return;
               }
             } catch (_) {}
@@ -3155,7 +3241,7 @@ document.getElementById('auditLogsTableBody').innerHTML = window.appState.audit.
           };
           requestAnimationFrame(scan);
         } else {
-          if (status) status.textContent = 'Seu navegador não suporta leitura automática de QR pela câmera. Use o leitor USB ou digite o RA no campo.';
+          if (status) status.textContent = 'Seu navegador não suporta leitura automática de QR pela câmera. Use o leitor USB ou digite o código no campo.';
         }
       } catch (err) {
         const status = document.getElementById('qrCameraStatus');
@@ -3727,7 +3813,6 @@ document.getElementById('auditLogsTableBody').innerHTML = window.appState.audit.
               <div class="cr80-top">
                 ${schoolLogo}
                 <div class="cr80-school-info"><strong>${escapeHtml(sc?.name || 'Unidade Escolar')}</strong><small>CIE: ${escapeHtml(sc?.cie || '-')} • ${escapeHtml(sc?.city || '')}</small></div>
-                ${footerLogo}
               </div>
               <div class="cr80-body">
                 <div class="cr80-photo-box" onclick="editStudentPhoto(${cls.id}, '${st.id}')">${st.photo ? `<img src="${st.photo}" />` : 'Clique p/<br>foto 3x4'}</div>
@@ -4190,15 +4275,14 @@ document.getElementById('auditLogsTableBody').innerHTML = window.appState.audit.
     }
 
     function buildLabelQrText(eq) {
-      const clean = (v) => String(v || '').replace(/[\r\n\t]+/g, ' ').replace(/^https?:\/\//i, '').trim();
+      const clean = (v) => String(v || '').replace(/[\r\n\t:]+/g, ' ').replace(/^https?:\/\//i, '').trim();
       const serial = clean(eq.serial);
       const asset = clean(eq.asset_tag);
       const num = clean(eq.num);
 
-      // Sem ":" para evitar que leitores de celular interpretem como URL (http://)
-      if (serial && serial !== '-') return `SN ${serial}`;
-      if (asset && asset !== '-') return `PATR ${asset}`;
-      return `NUM ${num || eq.id}`;
+      if (serial && serial !== '-') return serial;
+      if (asset && asset !== '-') return asset;
+      return num || String(eq.id);
     }
 
     function buildLabelItems() {
@@ -4246,10 +4330,10 @@ document.getElementById('auditLogsTableBody').innerHTML = window.appState.audit.
             <span class="eq-label-title" style="font-size:${titlePt}pt;">${escapeHtml(eq.category || 'EQUIPAMENTO')}</span>
           </div>
           <div class="eq-label-details" style="font-size:${linePt}pt;">
+            <div class="eq-label-line">Marca: ${escapeHtml(eq.brand || '-')}</div>
+            <div class="eq-label-line">Modelo: ${escapeHtml(eq.model || '-')}</div>
             <div class="eq-label-line">Nº: ${escapeHtml(eq.num || '-')}</div>
-            ${showBrand ? `<div class="eq-label-line">Marca: ${escapeHtml(eq.brand || '-')}</div>` : ''}
-            <div class="eq-label-line">Mod: ${escapeHtml(eq.model || '-')}</div>
-            <div class="eq-label-line">S/N: ${escapeHtml(eq.serial || '-')}</div>
+            <div class="eq-label-line">SN: ${escapeHtml(eq.serial || '-')}</div>
             ${eq.asset_tag && eq.asset_tag !== '-' ? `<div class="eq-label-line">Patr.: ${escapeHtml(eq.asset_tag)}</div>` : ''}
             ${eq.iccid ? `<div class="eq-label-line" style="font-size:${(5.5 * scale).toFixed(1)}pt;">ICCID: ${escapeHtml(eq.iccid)}</div>` : ''}
           </div>
@@ -4290,7 +4374,7 @@ document.getElementById('auditLogsTableBody').innerHTML = window.appState.audit.
       const scale = preset.fontScale || 1.0;
       const titlePt = (7.0 * scale).toFixed(1);
       const linePt = (6.3 * scale).toFixed(1);
-      const qrBoxMm = preset.qrMm || Math.min(16, Math.floor(preset.heightMm * 0.55));
+      const qrBoxMm = Math.min(Math.round(preset.widthMm * 0.26 * 10) / 10, Math.floor(preset.heightMm * 0.78));
       const padLeft = Math.max(0, preset.marginLeftMm + offsetX);
       const padTop = Math.max(0, preset.marginTopMm + offsetY);
       const padRight = Math.max(0, (preset.marginRightMm ?? preset.marginLeftMm) - offsetX);
@@ -4337,7 +4421,7 @@ document.getElementById('auditLogsTableBody').innerHTML = window.appState.audit.
       const scale = preset.fontScale || 1.0;
       const titlePt = (7.0 * scale).toFixed(1);
       const linePt = (6.3 * scale).toFixed(1);
-      const qrBoxMm = preset.qrMm || Math.min(16, Math.floor(preset.heightMm * 0.55));
+      const qrBoxMm = Math.min(Math.round(preset.widthMm * 0.26 * 10) / 10, Math.floor(preset.heightMm * 0.78));
       const padLeft = Math.max(0, preset.marginLeftMm + offsetX);
       const padTop = Math.max(0, preset.marginTopMm + offsetY);
       const padRight = Math.max(0, (preset.marginRightMm ?? preset.marginLeftMm) - offsetX);
