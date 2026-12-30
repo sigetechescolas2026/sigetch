@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -14,7 +14,7 @@
       --sige-navy: #0a2540; --sige-gold: #f59e0b; --sige-bg: #f1f5f9;
       --sige-border: #e2e8f0; --sige-text: #0f172a; --sige-muted: #64748b;
     }
-- { box-sizing: border-box; }
+    * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--sige-bg); color: var(--sige-text); }
     .hidden { display: none !important; }
 
@@ -151,7 +151,7 @@
     .cr80-pair { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; margin-top: 8px; }
     .cr80-card { width: 428px; max-width: 100%; min-height: 266px; border-radius: 14px; overflow: hidden; background: linear-gradient(155deg, #0d3a66 0%, #092b4c 60%, #061d35 100%); color: #fff; box-shadow: 0 12px 24px rgba(6,24,44,0.28); display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0; }
     .cr80-top { padding: 10px 14px 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 2px solid #f59e0b; }
-    .cr80-school-info { flex: 1; }
+    .cr80-school-info { flex: 1; text-align: center; }
     .cr80-school-info strong { display: block; color: #facc15; font-size: 12.5px; line-height: 1.2; }
     .cr80-school-info small { display: block; color: #e2e8f0; font-size: 9.5px; margin-top: 2px; }
     .cr80-body { padding: 10px 14px; display: grid; grid-template-columns: 74px 1fr 78px; gap: 11px; align-items: center; }
@@ -174,7 +174,7 @@
       margin: 6mm;
     }
     @media print {
-- {
+      * {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
         color-adjust: exact !important;
@@ -516,8 +516,6 @@
                     <label style="display:flex;align-items:center;gap:4px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" onchange="populateScheduleDropdowns()" value="Noite 3ª Aula" /> 3ª</label>
                     <label style="display:flex;align-items:center;gap:4px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" onchange="populateScheduleDropdowns()" value="Noite 4ª Aula" /> 4ª</label>
                     <label style="display:flex;align-items:center;gap:4px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" onchange="populateScheduleDropdowns()" value="Noite 5ª Aula" /> 5ª</label>
-                    <label style="display:flex;align-items:center;gap:4px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" onchange="populateScheduleDropdowns()" value="Noite 6ª Aula" /> 6ª</label>
-                    <label style="display:flex;align-items:center;gap:4px;font-weight:500;margin:0;"><input type="checkbox" style="width:auto;" name="schedSlotChk" onchange="populateScheduleDropdowns()" value="Noite 7ª Aula" /> 7ª</label>
                   </div>
                 </div>
               </div>
@@ -787,7 +785,11 @@
               <h2>🏫 Empréstimos para Outras Escolas (Interescolar)</h2>
               <p>Gestão de empréstimos entre unidades escolares com controle de Marca, Tipo, Modelo, Nº e S/N</p>
             </div>
-            <button type="button" class="btn btn-primary btn-sm" onclick="openInterSchoolModal()">+ Novo Empréstimo Interescolar</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openInterSchoolGeneralTermModal()">📄 Gerar Termo Geral (Lote)</button>
+              <button type="button" class="btn btn-warning btn-sm" onclick="openInterSchoolBatchReturnModal()">↩️ Devolução em Lote</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openInterSchoolModal()">+ Novo Empréstimo Interescolar</button>
+            </div>
           </div>
           <div class="card-box table-responsive">
             <strong style="display:block;margin-bottom:8px;">📋 Empréstimos Registrados</strong>
@@ -2278,6 +2280,222 @@ document.getElementById('auditLogsTableBody').innerHTML = window.appState.audit.
       addAudit('ENTRADA_INTERESCOLAR', '-', `${l.qty || 1}x ${l.type || 'equipamento'} retornado de ${l.targetSchool || '-'}`);
       saveDB(window.appState.db); renderAll();
     }
+
+    /* ================= INTERESCOLAR: DEVOLUÇÃO EM LOTE & TERMO GERAL ================= */
+    function openInterSchoolBatchReturnModal() {
+      const sid = window.appState.activeSchoolId;
+      const activeLoans = (window.appState.db.interSchoolLoans || []).filter(l => l.school_id === sid && !l.returned);
+      if (!activeLoans.length) return alert('Não há empréstimos interescolares pendentes de devolução.');
+      const schools = [...new Set(activeLoans.map(l => String(l.targetSchool || '').trim()).filter(Boolean))].sort();
+      showModal('↩️ Devolução em Lote — Interescolar (Conferência de S/N)', `
+        <div class="form-row" style="align-items:flex-end;">
+          <div class="form-group">
+            <label>Filtrar por Escola Destino</label>
+            <select id="ilBatchSchoolFilter" onchange="renderInterSchoolBatchList()">
+              <option value="ALL">Todas as escolas destino (${activeLoans.length})</option>
+              ${schools.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>📷 Validar S/N (Leitor USB / Digite e pressione Enter)</label>
+            <input id="ilBatchSnInput" placeholder="Bipe ou digite o S/N do equipamento" onkeydown="if(event.key==='Enter'){event.preventDefault();validateInterSchoolBatchSn(this.value);}" />
+          </div>
+        </div>
+        <div id="ilBatchSnFeedback" class="auth-feedback hidden" style="margin-bottom:8px;"></div>
+        <div style="max-height:260px;overflow-y:auto;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:12px;" id="ilBatchListContainer"></div>
+        <button type="button" class="btn btn-success btn-block" onclick="confirmInterSchoolBatchReturn()">✅ Confirmar Devolução dos Itens Conferidos</button>
+      `);
+      renderInterSchoolBatchList();
+    }
+
+    function renderInterSchoolBatchList() {
+      const container = document.getElementById('ilBatchListContainer');
+      if (!container) return;
+      const sid = window.appState.activeSchoolId;
+      const filter = document.getElementById('ilBatchSchoolFilter')?.value || 'ALL';
+      const activeLoans = (window.appState.db.interSchoolLoans || []).filter(l => l.school_id === sid && !l.returned && (filter === 'ALL' || String(l.targetSchool || '').trim() === filter));
+      if (!activeLoans.length) {
+        container.innerHTML = '<p class="muted-hint">Nenhum item pendente para a escola selecionada.</p>';
+        return;
+      }
+      container.innerHTML = activeLoans.map(l => `
+        <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-bottom:8px;border-bottom:1px dashed #e5e7eb;padding-bottom:6px;">
+          <input type="checkbox" style="width:auto;margin-top:3px;" class="il-batch-ret-chk" value="${l.id}" data-sn="${escapeHtml(l.serial || '')}" />
+          <span>
+            <strong>${escapeHtml(l.targetSchool)}</strong> — Nº ${escapeHtml(l.equipNum || '-')} • ${escapeHtml(l.brand || '')} ${escapeHtml(l.type || '')} ${escapeHtml(l.model || '')}<br>
+            <small>S/N: <strong style="font-family:monospace;">${escapeHtml(l.serial || '-')}</strong> • Saída: ${escapeHtml(l.checkoutDate || '-')}</small>
+          </span>
+        </label>
+      `).join('');
+    }
+
+    function validateInterSchoolBatchSn(raw) {
+      const sn = String(raw || '').trim();
+      const input = document.getElementById('ilBatchSnInput');
+      const fb = document.getElementById('ilBatchSnFeedback');
+      if (!sn) return;
+      const sid = window.appState.activeSchoolId;
+      // Cruzamento obrigatório com a base de equipamentos da escola ativa
+      const existsInSchool = (window.appState.db.equipments || []).some(e =>
+        e.school_id === sid && String(e.serial || '').trim().toLowerCase() === sn.toLowerCase()
+      );
+      if (!existsInSchool) {
+        if (fb) {
+          fb.textContent = `⛔ BLOQUEADO: O S/N "${sn}" não existe na base de equipamentos da escola ativa!`;
+          fb.className = 'auth-feedback auth-feedback-error';
+        } else {
+          alert(`BLOQUEADO: O S/N "${sn}" não existe na base de equipamentos da escola ativa!`);
+        }
+        if (input) input.value = '';
+        return;
+      }
+      const chks = [...document.querySelectorAll('.il-batch-ret-chk')];
+      const match = chks.find(c => String(c.dataset.sn || '').trim().toLowerCase() === sn.toLowerCase());
+      if (match) {
+        match.checked = true;
+        if (fb) {
+          fb.textContent = `✅ S/N "${sn}" conferido e marcado para devolução!`;
+          fb.className = 'auth-feedback auth-feedback-success';
+        }
+      } else {
+        if (fb) {
+          fb.textContent = `⚠️ O S/N "${sn}" pertence à escola, mas não está listado nos empréstimos pendentes deste filtro.`;
+          fb.className = 'auth-feedback auth-feedback-error';
+        }
+      }
+      if (input) input.value = '';
+    }
+
+    function confirmInterSchoolBatchReturn() {
+      const sid = window.appState.activeSchoolId;
+      const chks = [...document.querySelectorAll('.il-batch-ret-chk:checked')];
+      if (!chks.length) return alert('Selecione ou bipe ao menos um equipamento para devolução.');
+      const ids = new Set(chks.map(c => Number(c.value)));
+      let count = 0;
+      const blocked = [];
+      (window.appState.db.interSchoolLoans || []).forEach(l => {
+        if (l.school_id !== sid || l.returned || !ids.has(l.id)) return;
+        const sn = String(l.serial || '').trim();
+        if (sn && sn !== '-') {
+          const validInDb = (window.appState.db.equipments || []).some(e =>
+            e.school_id === sid && String(e.serial || '').trim().toLowerCase() === sn.toLowerCase()
+          );
+          if (!validInDb) {
+            blocked.push(`${l.equipNum || '-'} (S/N: ${sn})`);
+            return;
+          }
+        }
+        l.returned = true;
+        l.returned_at = new Date().toLocaleString('pt-BR');
+        const eqIds = Array.isArray(l.equip_ids) && l.equip_ids.length ? l.equip_ids : (l.equip_id ? [l.equip_id] : []);
+        eqIds.forEach(eid => {
+          const eq = window.appState.db.equipments.find(e => e.id === Number(eid) && e.school_id === sid);
+          if (eq && eq.status === 'emprestado') eq.status = 'disponivel';
+        });
+        count++;
+      });
+      if (blocked.length) {
+        alert(`Os seguintes itens foram BLOQUEADOS pois o S/N não foi encontrado na base da escola ativa:
+${blocked.join('
+')}`);
+      }
+      if (count > 0) {
+        addAudit('DEVOLUCAO_LOTE_INTERESCOLAR', '-', `${count} equipamento(s) devolvido(s) em lote`);
+        saveDB(window.appState.db);
+        closeModal();
+        renderAll();
+        alert(`${count} equipamento(s) devolvido(s) com sucesso!`);
+      }
+    }
+
+    function openInterSchoolGeneralTermModal() {
+      const sid = window.appState.activeSchoolId;
+      const loans = (window.appState.db.interSchoolLoans || []).filter(l => l.school_id === sid);
+      if (!loans.length) return alert('Nenhum empréstimo interescolar registrado para gerar o Termo Geral.');
+      const schools = [...new Set(loans.map(l => String(l.targetSchool || '').trim()).filter(Boolean))].sort();
+      showModal('📄 Gerar Termo Geral Consolidado (Interescolar)', `
+        <div class="form-row">
+          <div class="form-group">
+            <label>Escola Destino</label>
+            <select id="ilGenSchoolSelect" onchange="renderInterSchoolGenTermList()">
+              ${schools.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group" style="max-width:200px;">
+            <label>Filtrar Status</label>
+            <select id="ilGenStatusSelect" onchange="renderInterSchoolGenTermList()">
+              <option value="ACTIVE">Apenas Emprestados</option>
+              <option value="ALL">Todos (Incluir Devolvidos)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Observações / Acessórios Gerais</label>
+          <input id="ilGenObsInput" placeholder="Ex.: Fontes, carregadores, maletas, cabos..." />
+        </div>
+        <div style="max-height:240px;overflow-y:auto;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:12px;" id="ilGenListContainer"></div>
+        <button type="button" class="btn btn-primary btn-block" onclick="printInterSchoolGeneralTerm()">🖨️ Imprimir Termo Geral Consolidado</button>
+      `);
+      renderInterSchoolGenTermList();
+    }
+
+    function renderInterSchoolGenTermList() {
+      const container = document.getElementById('ilGenListContainer');
+      if (!container) return;
+      const sid = window.appState.activeSchoolId;
+      const school = document.getElementById('ilGenSchoolSelect')?.value || '';
+      const status = document.getElementById('ilGenStatusSelect')?.value || 'ACTIVE';
+      const list = (window.appState.db.interSchoolLoans || []).filter(l =>
+        l.school_id === sid &&
+        String(l.targetSchool || '').trim() === school &&
+        (status === 'ALL' || !l.returned)
+      );
+      if (!list.length) {
+        container.innerHTML = '<p class="muted-hint">Nenhum equipamento encontrado para os filtros selecionados.</p>';
+        return;
+      }
+      container.innerHTML = list.map(l => `
+        <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-bottom:6px;border-bottom:1px dashed #e5e7eb;padding-bottom:4px;">
+          <input type="checkbox" style="width:auto;" class="il-gen-chk" value="${l.id}" checked />
+          <span><strong>Nº ${escapeHtml(l.equipNum || '-')}</strong> • ${escapeHtml(l.type || '-')} ${escapeHtml(l.brand || '')} ${escapeHtml(l.model || '')} (S/N: ${escapeHtml(l.serial || '-')})</span>
+        </label>
+      `).join('');
+    }
+
+    function printInterSchoolGeneralTerm() {
+      const sid = window.appState.activeSchoolId;
+      const sc = window.appState.activeSchool;
+      const school = document.getElementById('ilGenSchoolSelect')?.value || '';
+      const obs = (document.getElementById('ilGenObsInput')?.value || '').trim();
+      const ids = new Set([...document.querySelectorAll('.il-gen-chk:checked')].map(c => Number(c.value)));
+      const items = (window.appState.db.interSchoolLoans || []).filter(l => l.school_id === sid && ids.has(l.id));
+      if (!items.length) return alert('Selecione ao menos um equipamento para incluir no Termo Geral.');
+      const outDate = items[0]?.checkoutDate || '-';
+      const retDate = items[0]?.returnDate || '-';
+      const w = window.open('', '_blank');
+      w.document.write(
+        '<div style="font-family:Segoe UI,Arial,sans-serif;padding:24px;color:#111;line-height:1.5;">' +
+        '<h2 style="text-align:center;margin:0 0 4px;">TERMO GERAL CONSOLIDADO DE EMPRÉSTIMO INTERESCOLAR</h2>' +
+        '<p style="text-align:center;font-size:12px;color:#555;margin:0 0 14px;">' + escapeHtml(sc?.name || 'Unidade Escolar') + ' — CIE: ' + escapeHtml(sc?.cie || '-') + '</p>' +
+        '<hr style="margin-bottom:12px;"/>' +
+        '<p style="font-size:13px;"><strong>Escola Origem:</strong> ' + escapeHtml(sc?.name || '-') + ' (CIE: ' + escapeHtml(sc?.cie || '-') + ')<br>' +
+        '<strong>Escola Destino:</strong> ' + escapeHtml(school) + '<br>' +
+        '<strong>Data de Saída:</strong> ' + escapeHtml(outDate) + ' &nbsp;|&nbsp; <strong>Previsão de Devolução:</strong> ' + escapeHtml(retDate) + '<br>' +
+        '<strong>Total de Equipamentos:</strong> ' + items.length + '</p>' +
+        '<table border="1" cellspacing="0" cellpadding="6" width="100%" style="border-collapse:collapse;font-size:12px;margin:12px 0;">' +
+        '<thead style="background:#f1f5f9;"><tr><th>Nº</th><th>Tipo</th><th>Marca</th><th>Modelo</th><th>S/N</th><th>Obs./Acessórios</th></tr></thead>' +
+        '<tbody>' +
+        items.map(l => '<tr><td>' + escapeHtml(l.equipNum || '-') + '</td><td>' + escapeHtml(l.type || '-') + '</td><td>' + escapeHtml(l.brand || '-') + '</td><td>' + escapeHtml(l.model || '-') + '</td><td style="font-family:monospace;">' + escapeHtml(l.serial || '-') + '</td><td>' + escapeHtml(l.obs || obs || '-') + '</td></tr>').join('') +
+        '</tbody></table>' +
+        '<p style="font-size:12.5px;margin-top:14px;"><strong>Cláusula de Responsabilidade:</strong> A unidade escolar destino declara receber os equipamentos relacionados acima em perfeitas condições de uso, comprometendo-se a zelar pela sua guarda, conservação e devolução integral na data prevista, comunicando imediatamente qualquer avaria, dano ou extravio à escola de origem.</p>' +
+        '<div style="display:flex;justify-content:space-between;margin-top:52px;font-size:12.5px;">' +
+        '<div style="width:45%;border-top:1px solid #000;text-align:center;padding-top:6px;">Responsável Origem<br><small>' + escapeHtml(sc?.name || '') + '</small></div>' +
+        '<div style="width:45%;border-top:1px solid #000;text-align:center;padding-top:6px;">Responsável Destino<br><small>' + escapeHtml(school) + '</small></div>' +
+        '</div></div>'
+      );
+      w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
+    }
+
     function printLoanTerm(id) {
       const l = window.appState.db.interSchoolLoans.find(x => x.id === id);
       if (!l) return;
@@ -3267,43 +3485,47 @@ document.getElementById('auditLogsTableBody').innerHTML = window.appState.audit.
         } catch (err) {
           console.warn('[ALERTA] API IBGE indisponível para Municípios:', err);
           sel.innerHTML = '<option value="">Erro ao carregar municípios</option>';
-          sel.disabled = true;
+          sel.disabled = false;
         }
       }
 
       async function buscarCep(cepRaw, prefix = 'admin') {
         const cep = String(cepRaw || '').replace(/\D/g, '');
         if (cep.length !== 8) return;
+
         const map = prefix === 'admin'
-          ? { log: 'adminSchoolAddressInput', bai: 'adminSchoolDistrictInput', uf: 'adminSchoolUfInput', mun: 'adminSchoolCitySelect', num: 'adminSchoolNumberInput' }
-          : { log: 'esAddress', bai: 'esDistrict', uf: 'esUf', mun: 'esCitySelect', num: 'esNumber' };
+          ? { addr: 'adminSchoolAddressInput', dist: 'adminSchoolDistrictInput', uf: 'adminSchoolUfInput', city: 'adminSchoolCitySelect', num: 'adminSchoolNumberInput' }
+          : { addr: 'esAddress', dist: 'esDistrict', uf: 'esUf', city: 'esCity', num: 'esNumber' };
 
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4000);
         try {
-          const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
-          if (!res.ok) return;
+          const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`, { signal: controller.signal });
+          clearTimeout(timer);
           const data = await res.json();
-          if (data.erro) return;
-
-          if (data.logradouro && document.getElementById(map.log)) document.getElementById(map.log).value = data.logradouro;
-          if (data.bairro && document.getElementById(map.bai)) document.getElementById(map.bai).value = data.bairro;
-          if (data.uf && document.getElementById(map.uf)) {
-            await carregarEstados(map.uf, data.uf);
-            await carregarMunicipios(data.uf, map.mun, data.ibge || '', data.localidade || '');
+          if (data.erro) {
+            alert('CEP não encontrado. Preencha Estado, Município e endereço manualmente.');
+            return;
           }
-          if (document.getElementById(map.num)) document.getElementById(map.num).focus();
+          const elAddr = document.getElementById(map.addr);
+          const elDist = document.getElementById(map.dist);
+          const elUf = document.getElementById(map.uf);
+          const elNum = document.getElementById(map.num);
+
+          if (elAddr && data.logradouro) elAddr.value = data.logradouro;
+          if (elDist && data.bairro) elDist.value = data.bairro;
+          if (elUf && data.uf) {
+            elUf.value = data.uf;
+            await carregarMunicipios(data.uf, map.city, data.ibge, data.localidade);
+          }
+          if (elNum) elNum.focus();
         } catch (err) {
-          console.warn('[ALERTA] ViaCEP indisponível:', err);
+          clearTimeout(timer);
+          console.warn('[ALERTA] Consulta ViaCEP falhou ou excedeu timeout:', err);
         }
       }
 
-      function obterMunicipioSelecionado(selectId) {
-        const sel = document.getElementById(selectId);
-        if (!sel || !sel.value) return { id: '', nome: '' };
-        const opt = sel.options[sel.selectedIndex];
-        return { id: sel.value, nome: opt?.dataset?.nome || opt?.text || '' };
-      }
-
-      return { carregarEstados, carregarMunicipios, buscarCep, obterMunicipioSelecionado };
+      return { carregarEstados, carregarMunicipios, buscarCep };
     })();
 
     /* ================= ESCOLAS ================= */
@@ -3311,735 +3533,867 @@ document.getElementById('auditLogsTableBody').innerHTML = window.appState.audit.
       e.preventDefault();
       const name = document.getElementById('adminSchoolNameInput').value.trim();
       const cie = document.getElementById('adminSchoolCieInput').value.trim();
-      const cep = document.getElementById('adminSchoolCepInput').value.trim();
       const address = document.getElementById('adminSchoolAddressInput').value.trim();
       const number = document.getElementById('adminSchoolNumberInput').value.trim();
       const district = document.getElementById('adminSchoolDistrictInput').value.trim();
+      const cep = document.getElementById('adminSchoolCepInput').value.trim();
       const uf = document.getElementById('adminSchoolUfInput').value;
-      const mun = EnderecoBR.obterMunicipioSelecionado('adminSchoolCitySelect');
+      const citySel = document.getElementById('adminSchoolCitySelect');
+      const ibge = citySel.value;
+      const cityName = citySel.options[citySel.selectedIndex]?.dataset?.nome || '';
+      const city = cityName && uf ? `${cityName} / ${uf}` : '';
       const year = document.getElementById('adminSchoolYearInput').value.trim();
       const responsible = document.getElementById('adminSchoolRespInput').value.trim();
-      const respRole = document.getElementById('adminSchoolRespRoleInput').value;
+      const respRole = document.getElementById('adminSchoolRespRoleInput').value.trim();
 
-      if (!name || !cie || !cep || !address || !number || !district || !uf || !mun.id || !year || !responsible || !respRole) {
-        alert('Todos os campos da unidade escolar são obrigatórios. Preencha ou selecione todas as informações antes de cadastrar.');
-        return false;
+      if (!name || !cie || !address || !number || !district || !cep || !uf || !ibge || !year || !responsible || !respRole) {
+        return alert('Todos os campos do cadastro da escola são obrigatórios.');
       }
-
-      withLoading('Cadastrando unidade escolar...', () => {
+      withLoading('Cadastrando escola...', () => {
         const id = genId();
-        const cityDisplay = `${mun.nome} - ${uf}`;
         window.appState.db.schools.push({
-          id, name, cie, cep, address, number, district,
-          uf, municipio_ibge: mun.id, municipio_nome: mun.nome, city: cityDisplay,
-          year, responsible, respRole, crest: './brasao-sp.jpg'
+          id, name, cie, address, number, district, cep, uf, ibge, cityName, city, year, responsible, respRole,
+          crest: ''
         });
-        window.appState.activeSchoolId = id;
-        addAudit('NOVA_ESCOLA', cie, `${name} (${cityDisplay})`);
-        saveDB(window.appState.db);
-        e.target.reset();
-        const citySel = document.getElementById('adminSchoolCitySelect');
-        if (citySel) { citySel.innerHTML = '<option value="">Selecione primeiro o Estado</option>'; citySel.disabled = true; }
+        window.appState.activeSchoolId = id; saveDB(window.appState.db); e.target.reset();
+        document.getElementById('adminSchoolCitySelect').disabled = true;
+        document.getElementById('adminSchoolCitySelect').innerHTML = '<option value="">Selecione primeiro o Estado</option>';
         renderAll();
       });
       return false;
     }
-    function openEditSchoolModal(id) {
-      const s = window.appState.db.schools.find(x => x.id === id); if (!s) return;
+    async function openEditSchoolModal(id) {
+      const sc = window.appState.db.schools.find(s => s.id === id);
+      if (!sc) return;
       const roles = ['Administrativo', 'Diretor', 'Gestão Pedagógica', 'Vice'];
-      let ufInit = s.uf || '';
-      let munInit = s.municipio_nome || '';
-      if (!ufInit && s.city && s.city.includes(' - ')) {
-        const parts = s.city.split(' - ');
-        munInit = parts[0].trim();
-        ufInit = parts[1].trim();
+      let ufInit = sc.uf || '';
+      let cityNameInit = sc.cityName || '';
+      if (!ufInit && sc.city && sc.city.includes('/')) {
+        const parts = sc.city.split('/');
+        cityNameInit = parts[0].trim();
+        ufInit = parts[1].trim().slice(0, 2).toUpperCase();
       }
       showModal('Editar Unidade Escolar', `
+        <input type="hidden" id="editSchoolId" value="${sc.id}" />
         <div class="form-row">
-          <div class="form-group"><label>Nome da Escola *</label><input id="esName" value="${escapeHtml(s.name)}" required /></div>
-          <div class="form-group" style="max-width:140px;"><label>CIE *</label><input id="esCie" value="${escapeHtml(s.cie)}" required /></div>
-          <div class="form-group" style="max-width:130px;"><label>CEP *</label><input id="esCep" value="${escapeHtml(s.cep || '')}" maxlength="9" onblur="EnderecoBR.buscarCep(this.value, 'es')" required /></div>
+          <div class="form-group"><label>Nome da Escola *</label><input id="esName" value="${escapeHtml(sc.name || '')}" required /></div>
+          <div class="form-group" style="max-width:140px;"><label>CIE *</label><input id="esCie" value="${escapeHtml(sc.cie || '')}" required /></div>
         </div>
         <div class="form-row">
-          <div class="form-group"><label>Endereço (Logradouro) *</label><input id="esAddress" value="${escapeHtml(s.address || '')}" required /></div>
-          <div class="form-group" style="max-width:95px;"><label>Nº *</label><input id="esNumber" type="text" value="${escapeHtml(s.number || '')}" required /></div>
-          <div class="form-group"><label>Bairro *</label><input id="esDistrict" value="${escapeHtml(s.district || '')}" required /></div>
+          <div class="form-group" style="max-width:130px;"><label>CEP *</label><input id="esCep" value="${escapeHtml(sc.cep || '')}" onblur="EnderecoBR.buscarCep(this.value, 'edit')" required /></div>
+          <div class="form-group"><label>Endereço *</label><input id="esAddress" value="${escapeHtml(sc.address || '')}" required /></div>
+          <div class="form-group" style="max-width:95px;"><label>Nº *</label><input id="esNumber" type="text" value="${escapeHtml(sc.number || '')}" required /></div>
         </div>
         <div class="form-row">
-          <div class="form-group" style="max-width:160px;">
+          <div class="form-group" style="max-width:160px;"><label>Bairro *</label><input id="esDistrict" value="${escapeHtml(sc.district || '')}" required /></div>
+          <div class="form-group" style="max-width:150px;">
             <label>Estado (UF) *</label>
-            <select id="esUf" onchange="EnderecoBR.carregarMunicipios(this.value, 'esCitySelect')" required>
-              <option value="">Carregando...</option>
-            </select>
+            <select id="esUf" onchange="EnderecoBR.carregarMunicipios(this.value, 'esCity')" required><option value="">Carregando...</option></select>
           </div>
           <div class="form-group">
             <label>Município *</label>
-            <select id="esCitySelect" disabled required>
-              <option value="">Selecione primeiro o Estado</option>
-            </select>
+            <select id="esCity" disabled required><option value="">Selecione o Estado</option></select>
           </div>
-          <div class="form-group" style="max-width:90px;"><label>Ano *</label><input type="number" id="esYear" value="${escapeHtml(s.year || '2026')}" required /></div>
         </div>
         <div class="form-row">
-          <div class="form-group"><label>Responsável *</label><input id="esResp" value="${escapeHtml(s.responsible || '')}" required /></div>
-          <div class="form-group"><label>Cargo *</label><select id="esRole">${roles.map(r => `<option ${s.respRole === r ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
+          <div class="form-group" style="max-width:95px;"><label>Ano *</label><input type="number" id="esYear" value="${escapeHtml(sc.year || '2026')}" required /></div>
+          <div class="form-group"><label>Responsável da Escola *</label><input id="esResp" value="${escapeHtml(sc.responsible || '')}" required /></div>
+          <div class="form-group">
+            <label>Cargo *</label>
+            <select id="esRespRole" required>
+              ${roles.map(r => `<option value="${r}" ${sc.respRole === r ? 'selected' : ''}>${r}</option>`).join('')}
+            </select>
+          </div>
         </div>
-        <button class="btn btn-primary btn-block" onclick="saveEditSchool(${s.id})">Salvar Alterações</button>
+        <button type="button" class="btn btn-primary btn-block" onclick="saveEditSchool()">💾 Salvar Alterações</button>
       `);
-      EnderecoBR.carregarEstados('esUf', ufInit).then(() => {
-        if (ufInit) EnderecoBR.carregarMunicipios(ufInit, 'esCitySelect', s.municipio_ibge || '', munInit);
-      });
+      await EnderecoBR.carregarEstados('esUf', ufInit);
+      if (ufInit) await EnderecoBR.carregarMunicipios(ufInit, 'esCity', sc.ibge || '', cityNameInit);
     }
-    function saveEditSchool(id) {
-      const s = window.appState.db.schools.find(x => x.id === id); if (!s) return;
+    function saveEditSchool() {
+      const id = Number(document.getElementById('editSchoolId').value);
+      const sc = window.appState.db.schools.find(s => s.id === id);
+      if (!sc) return;
       const name = document.getElementById('esName').value.trim();
       const cie = document.getElementById('esCie').value.trim();
-      const cep = document.getElementById('esCep').value.trim();
       const address = document.getElementById('esAddress').value.trim();
       const number = document.getElementById('esNumber').value.trim();
       const district = document.getElementById('esDistrict').value.trim();
+      const cep = document.getElementById('esCep').value.trim();
       const uf = document.getElementById('esUf').value;
-      const mun = EnderecoBR.obterMunicipioSelecionado('esCitySelect');
+      const citySel = document.getElementById('esCity');
+      const ibge = citySel.value;
+      const cityName = citySel.options[citySel.selectedIndex]?.dataset?.nome || '';
+      const city = cityName && uf ? `${cityName} / ${uf}` : '';
       const year = document.getElementById('esYear').value.trim();
       const responsible = document.getElementById('esResp').value.trim();
-      const respRole = document.getElementById('esRole').value;
-
-      if (!name || !cie || !cep || !address || !number || !district || !uf || !mun.id || !year || !responsible || !respRole) {
-        alert('Todos os campos da unidade escolar são obrigatórios.');
-        return;
+      const respRole = document.getElementById('esRespRole').value.trim();
+      if (!name || !cie || !address || !number || !district || !cep || !uf || !ibge || !year || !responsible || !respRole) {
+        return alert('Todos os campos da escola são obrigatórios.');
       }
-
-      s.name = name; s.cie = cie; s.cep = cep; s.address = address; s.number = number;
-      s.district = district; s.uf = uf; s.municipio_ibge = mun.id; s.municipio_nome = mun.nome;
-      s.city = `${mun.nome} - ${uf}`; s.year = year; s.responsible = responsible; s.respRole = respRole;
-      addAudit('EDICAO_ESCOLA', cie, `${name} (${s.city})`);
-      saveDB(window.appState.db); closeModal(); renderAll();
+      sc.name = name; sc.cie = cie; sc.address = address; sc.number = number; sc.district = district;
+      sc.cep = cep; sc.uf = uf; sc.ibge = ibge; sc.cityName = cityName; sc.city = city;
+      sc.year = year; sc.responsible = responsible; sc.respRole = respRole;
+      addAudit('EDICAO_ESCOLA', sc.cie, `Unidade escolar atualizada: ${sc.name}`);
+      saveDB(window.appState.db);
+      closeModal();
+      renderAll();
     }
     function changeSchoolCrest(id) {
+      const sc = window.appState.db.schools.find(s => s.id === id);
       const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
-      inp.onchange = async (e) => {
-        const f = e.target.files?.[0]; if (!f) return;
-        const dataUrl = await compressImage(f, 180, 180, 0.85);
-        const s = window.appState.db.schools.find(x => x.id === id);
-        if (s) { s.crest = dataUrl; saveDB(window.appState.db); renderAll(); }
-      };
+      inp.onchange = async e => { if (!e.target.files[0]) return; sc.crest = await compressImage(e.target.files[0], 260, 260, 0.85); saveDB(window.appState.db); renderAll(); };
       inp.click();
     }
     function removeSchoolCrest(id) {
-      const s = window.appState.db.schools.find(x => x.id === id);
-      if (s && confirm('Remover o logo personalizado desta escola?')) {
-        s.crest = './brasao-sp.jpg'; saveDB(window.appState.db); renderAll();
-      }
+      const sc = window.appState.db.schools.find(s => s.id === id);
+      if (sc) { sc.crest = ''; saveDB(window.appState.db); renderAll(); }
     }
     function deleteSchoolSafely(id) {
-      const s = window.appState.db.schools.find(x => x.id === id); if (!s) return;
-      const reason = prompt(`Para excluir "${s.name}", informe o motivo (ou cancele):`);
-      if (reason === null) return;
-      if (!confirm(`Confirmar exclusão da unidade "${s.name}"?`)) return;
-      window.appState.db.schools = window.appState.db.schools.filter(x => x.id !== id);
-      addAudit('EXCLUSAO_ESCOLA', s.cie, `Excluída. Motivo: ${reason || '-'}`);
+      if (window.appState.db.schools.length <= 1) return alert('Não é possível excluir a única escola.');
+      const sc = window.appState.db.schools.find(s => s.id === id);
+      const eqCount = window.appState.db.equipments.filter(e => e.school_id === id).length;
+      const clCount = window.appState.db.classes.filter(c => c.school_id === id).length;
+      const target = window.appState.db.schools.find(s => s.id !== id);
+      if (!confirm(`Exclusão Segura — ${sc.name}\nRegistros afetados: ${eqCount} equipamentos e ${clCount} turmas serão transferidos para "${target.name}".\nConfirmar?`)) return;
+      ['equipments', 'classes', 'loans', 'custody', 'staff', 'interSchoolLoans', 'schedules'].forEach(k => {
+        window.appState.db[k].forEach(item => { if (item.school_id === id) item.school_id = target.id; });
+      });
+      window.appState.db.schools = window.appState.db.schools.filter(s => s.id !== id);
+      if (window.appState.activeSchoolId === id) window.appState.activeSchoolId = target.id;
       saveDB(window.appState.db); renderAll();
     }
 
-    /* ================= RELATÓRIOS & WHATSAPP ================= */
-    function buildReportData() {
-      const sc = window.appState.activeSchool;
-      const filter = document.getElementById('reportStatusFilter')?.value || 'ALL';
-      const allEqs = window.appState.equipments;
-      const filteredEqs = filter === 'ALL' ? allEqs : allEqs.filter(e => filter === 'danificado' ? (e.status === 'danificado' || e.status === 'defeito') : e.status === filter);
-      const loans = window.appState.loans;
-      return { sc, filter, allEqs, filteredEqs, loans };
-    }
-    function renderManagementReport() {
-      const container = document.getElementById('reportsPreviewContainer');
-      if (!container) return;
-      const { sc, filter, allEqs, filteredEqs, loans } = buildReportData();
-      const k = {
-        total: allEqs.length, disp: allEqs.filter(e => e.status === 'disponivel').length,
-        uso: allEqs.filter(e => e.status === 'em_uso').length, emp: allEqs.filter(e => e.status === 'emprestado').length,
-        danif: allEqs.filter(e => e.status === 'danificado' || e.status === 'defeito').length,
-        manut: allEqs.filter(e => e.status === 'manutencao').length, ext: allEqs.filter(e => e.status === 'extraviado').length
-      };
-      const slotMap = {};
-      window.appState.schedules.forEach(s => {
-        String(s.slots || '').split(',').map(v => v.trim()).filter(Boolean).forEach(sl => {
-          slotMap[sl] = (slotMap[sl] || 0) + 1;
-        });
-      });
-      const maxSlot = Math.max(1, ...Object.values(slotMap));
-      const chartHtml = Object.keys(slotMap).length
-        ? `<div class="bar-chart">${Object.entries(slotMap).map(([k2, v]) => `
-            <div class="bar-row"><span>${escapeHtml(k2)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round((v / maxSlot) * 100)}%"></div></div><strong>${v}x</strong></div>`).join('')}</div>`
-        : '<p class="muted-hint">Nenhum agendamento registrado ainda para gerar o infográfico.</p>';
-      container.innerHTML = `<div class="report-sheet">
-        <div class="report-sheet-header">
-          <div>
-            <h3>${escapeHtml(sc?.name || 'Unidade Escolar')}</h3>
-            <p>CIE: <strong>${escapeHtml(sc?.cie || '-')}</strong> • ${escapeHtml(sc?.address || '')} ${escapeHtml(sc?.district || '')} ${escapeHtml(sc?.city || '')}</p>
-            <p>Responsável: <strong>${escapeHtml(sc?.responsible || '-')}</strong> (${escapeHtml(sc?.respRole || '-')}) • Filtro: <strong>${escapeHtml(filter)}</strong></p>
-          </div>
-          <div style="text-align:right;font-size:12px;"><strong>SIGE-Tech • Relatório Gerencial</strong><br>${new Date().toLocaleString('pt-BR')}</div>
-        </div>
-        <div class="report-kpi-row">
-          <div class="report-kpi-box"><span>Total</span><strong>${k.total}</strong></div>
-          <div class="report-kpi-box"><span>Disponíveis</span><strong style="color:#16a34a;">${k.disp}</strong></div>
-          <div class="report-kpi-box"><span>Em Uso</span><strong style="color:#d97706;">${k.uso}</strong></div>
-          <div class="report-kpi-box"><span>Emprestados</span><strong style="color:#6b21a8;">${k.emp}</strong></div>
-          <div class="report-kpi-box"><span>Danificados</span><strong style="color:#dc2626;">${k.danif}</strong></div>
-          <div class="report-kpi-box"><span>Manutenção</span><strong style="color:#7c3aed;">${k.manut}</strong></div>
-          <div class="report-kpi-box"><span>Extraviados</span><strong style="color:#475569;">${k.ext}</strong></div>
-        </div>
-        <h4>1. Infográfico de Demanda — Agendamento por Período/Aula</h4>
-        ${chartHtml}
-        <h4 style="margin-top:16px;">2. Equipamentos (${escapeHtml(filter)}) — ${filteredEqs.length} registro(s)</h4>
-        <table class="data-table"><thead><tr><th>Nº</th><th>Equipamento</th><th>SN</th><th>IMEI</th><th>ICCID</th><th>Patrimônio</th><th>Status</th></tr></thead>
-          <tbody>${filteredEqs.map(e => `<tr><td>${escapeHtml(e.num)}</td><td>${escapeHtml(e.category)} ${escapeHtml(e.brand)} ${escapeHtml(e.model||'')}</td><td>${escapeHtml(e.serial)}</td><td>${escapeHtml(e.imei||'-')}</td><td>${escapeHtml(e.iccid||'-')}</td><td>${escapeHtml(e.asset_tag)}</td><td>${escapeHtml(e.status)}</td></tr>`).join('') || '<tr><td colspan="7">Nenhum registro.</td></tr>'}</tbody></table>
-        <h4 style="margin-top:16px;">3. Movimentações em Sala</h4>
-        <table class="data-table"><thead><tr><th>Equipamento</th><th>Professor</th><th>Aluno / Turma</th><th>Aulas</th><th>Ocorrência</th><th>Status</th></tr></thead>
-          <tbody>${loans.map(l => `<tr><td>${escapeHtml(l.equip_label)}</td><td>${escapeHtml(l.teacher_name || '-')}</td><td>${escapeHtml(l.student_name)} (${escapeHtml(l.class_name)})</td><td>${escapeHtml(l.slot)}</td><td>${escapeHtml(l.incident || '-')}</td><td>${l.returned_at ? 'DEVOLVIDO' : 'EM USO'}</td></tr>`).join('') || '<tr><td colspan="6">Nenhuma movimentação.</td></tr>'}</tbody></table>
-      </div>`;
-    }
-    function printCleanManagementReport() {
-      showViewInstant('reports'); renderManagementReport();
-      document.body.classList.add('printing-report');
-      window.print();
-      setTimeout(() => document.body.classList.remove('printing-report'), 400);
-    }
-    function openClassroomReportModal() {
-      const sc = window.appState.activeSchool;
-      const loans = window.appState.loans;
-      showModal('Relatório de Fim de Aula', `
-        <p><strong>${escapeHtml(sc?.name || '')}</strong> • ${new Date().toLocaleString('pt-BR')}</p>
-        <div class="table-responsive"><table class="data-table"><thead><tr><th>Equipamento</th><th>Professor</th><th>Aluno/Turma</th><th>Aulas</th><th>Ocorrência</th><th>Status</th></tr></thead>
-        <tbody>${loans.map(l => `<tr><td>${escapeHtml(l.equip_label)}</td><td>${escapeHtml(l.teacher_name || '-')}</td><td>${escapeHtml(l.student_name)} (${escapeHtml(l.class_name)})</td><td>${escapeHtml(l.slot)}</td><td>${escapeHtml(l.incident || '-')}</td><td>${l.returned_at ? 'DEVOLVIDO' : 'EM USO'}</td></tr>`).join('') || '<tr><td colspan="6">Sem registros.</td></tr>'}</tbody></table></div>
-        <div style="display:flex;gap:8px;margin-top:12px;">
-          <button class="btn btn-secondary" onclick="sendClassroomReportEmail()">✉️ E-mail</button>
-          <button class="btn btn-success" onclick="sendClassroomReportWhatsApp()">📲 WhatsApp</button>
-          <button class="btn btn-primary" onclick="printCleanManagementReport()">🖨️ Imprimir PDF</button>
-        </div>`);
-    }
-    function buildClassroomText() {
-      const sc = window.appState.activeSchool;
-      const lines = window.appState.loans.map(l => `- ${l.equip_label} | ${l.student_name} (${l.class_name}) | ${l.slot} | ${l.returned_at ? 'Devolvido' : 'Em uso'}${l.incident ? ' | Obs: ' + l.incident : ''}`);
-      return `Relatório de Fim de Aula — SIGE-Tech\nEscola: ${sc?.name || '-'}\nData: ${new Date().toLocaleString('pt-BR')}\n\n${lines.join('\n') || 'Sem registros.'}`;
-    }
-    function sendClassroomReportEmail() {
-      const to = prompt('E-mail de destino (Escola/Coordenação):', ''); if (!to) return;
-      window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent('Relatório de Fim de Aula — SIGE-Tech')}&body=${encodeURIComponent(buildClassroomText())}`;
-    }
-    function sendClassroomReportWhatsApp() {
-      window.open(`https://wa.me/?text=${encodeURIComponent(buildClassroomText())}`, '_blank');
-    }
-    function sendReportSchoolEmail() {
-      const to = prompt('Informe o e-mail da Escola:', ''); if (!to) return;
-      const { sc, filter, filteredEqs } = buildReportData();
-      const body = `Relatório SIGE-Tech — ${sc?.name || '-'}\nFiltro: ${filter}\nTotal listado: ${filteredEqs.length}\nData: ${new Date().toLocaleString('pt-BR')}`;
-      window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent('Relatório SIGE-Tech — ' + (sc?.name || 'Escola'))}&body=${encodeURIComponent(body)}`;
-    }
-    function sendReportWhatsApp() {
-      const { sc, filter, filteredEqs } = buildReportData();
-      const txt = `*Relatório SIGE-Tech*\nEscola: ${sc?.name || '-'}\nFiltro: ${filter}\nEquipamentos: ${filteredEqs.length}\nData: ${new Date().toLocaleString('pt-BR')}`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
-    }
-    function exportFullReportExcel() {
-      if (typeof XLSX === 'undefined') return alert('XLSX indisponível.');
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(window.appState.equipments), 'Equipamentos');
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(window.appState.loans), 'Controle_Sala');
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(window.appState.custody), 'Termos_Posse');
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(window.appState.interSchoolLoans), 'Interescolar');
-      XLSX.writeFile(wb, 'SIGE-Tech-Relatorio.xlsx');
-    }
-    function exportBackupJSON() {
-      const blob = new Blob([JSON.stringify(window.appState.db, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sigetech-backup.json'; a.click();
-    }
-    function importBackupJSON(event) {
-      const file = event.target.files?.[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (!parsed.schools || !parsed.users) return alert('Arquivo inválido.');
-          saveDB(parsed); window.appState.db = parsed; renderAll(); alert('Backup restaurado!');
-        } catch (e) { alert('Erro ao ler JSON.'); }
-      };
-      reader.readAsText(file);
-    }
-
     /* ================= CARTEIRINHAS CR80 ================= */
-    function uploadCardLogo(event, key) {
+    window.uploadCardLogo = async function (event, side) {
       const file = event.target.files?.[0]; if (!file) return;
-      compressImage(file, 360, 120, 0.88).then(dataUrl => {
-        window.appState.db.cardLogos[key] = dataUrl; saveDB(window.appState.db); window.renderCardsView();
-      });
-    }
-    function changeStudentPhoto(cid, sid) {
-      const cls = window.appState.db.classes.find(c => c.id === cid);
-      const st = cls?.students?.find(s => String(s.id) === String(sid)); if (!st) return;
-      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
-      inp.onchange = async (e) => {
-        const file = e.target.files?.[0]; if (!file) return;
-        st.photo = await compressImage(file, 220, 280, 0.72); saveDB(window.appState.db); window.renderCardsView();
-      };
-      inp.click();
-    }
-    function removeStudentPhoto(cid, sid, ev) {
-      if (ev) ev.stopPropagation();
-      const cls = window.appState.db.classes.find(c => c.id === cid);
-      const st = cls?.students?.find(s => String(s.id) === String(sid)); if (!st) return;
-      st.photo = ''; saveDB(window.appState.db); window.renderCardsView();
-    }
-    function importBatchPhotos(event) {
+      window.appState.db.cardLogos[side] = await compressImage(file, 300, 140, 0.85);
+      saveDB(window.appState.db); window.renderCardsView();
+    };
+    async function importBatchPhotos(event) {
       const files = [...(event.target.files || [])];
       const cid = Number(document.getElementById('cardsClassSelect').value);
       const cls = window.appState.db.classes.find(c => c.id === cid);
-      if (!files.length || !cls) return alert('Selecione uma turma.');
-      window.showLoading('Processando fotos em lote...');
-      Promise.all(files.map(async f => {
-        const base = f.name.replace(/\.[^.]+$/, '').toLowerCase().trim();
-        const st = cls.students.find(s => base.includes(s.ra.toLowerCase().split('-')[0]) || s.name.toLowerCase().includes(base));
-        if (st) st.photo = await compressImage(f, 220, 280, 0.72);
-      })).then(() => { saveDB(window.appState.db); window.hideLoading(); window.renderCardsView(); alert('Fotos vinculadas com sucesso!'); });
+      if (!files.length || !cls) return alert('Selecione uma turma antes de importar fotos em lote.');
+      window.showLoading('Compactando e vinculando fotos...'); let matched = 0;
+      for (const f of files) {
+        const base = f.name.replace(/\.[^/.]+$/, '').toLowerCase();
+        const st = cls.students.find(s => base.includes(String(s.ra).split('-')[0].toLowerCase()) || base.includes(s.name.toLowerCase()));
+        if (st) { st.photo = await compressImage(f, 200, 260, 0.72); matched++; }
+      }
+      saveDB(window.appState.db); window.hideLoading(); window.renderCardsView();
+      alert(`${matched} foto(s) vinculada(s) automaticamente!`); event.target.value = '';
     }
-    window.renderCardsView = () => {
+    function editStudentPhoto(cid, sid) {
+      const cls = window.appState.db.classes.find(c => c.id === cid);
+      const st = cls?.students.find(s => String(s.id) === String(sid)); if (!st) return;
+      if (st.photo && confirm('Deseja EXCLUIR a foto atual? (Cancelar para substituir por outra)')) {
+        st.photo = ''; saveDB(window.appState.db); window.renderCardsView(); return;
+      }
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+      inp.onchange = async e => { if (!e.target.files[0]) return; st.photo = await compressImage(e.target.files[0], 200, 260, 0.72); saveDB(window.appState.db); window.renderCardsView(); };
+      inp.click();
+    }
+    function printSingleCard(idx) {
+      const items = document.querySelectorAll('.cr80-item');
+      items.forEach((el, i) => el.classList.toggle('print-target', i === idx));
+      document.body.classList.add('printing-cards', 'printing-single-card');
+      setTimeout(() => {
+        window.print();
+        document.body.classList.remove('printing-cards', 'printing-single-card');
+        items.forEach(el => el.classList.remove('print-target'));
+      }, 250);
+    }
+    window.renderCardsView = function () {
       const container = document.getElementById('cardsPreviewContainer');
-      const cid = Number(document.getElementById('cardsClassSelect')?.value);
+      const cid = Number(document.getElementById('cardsClassSelect').value);
       const cls = window.appState.classes.find(c => c.id === cid);
       const sc = window.appState.activeSchool;
-      const logos = window.appState.db.cardLogos || {};
-      const crestSrc = sc?.crest || './brasao-sp.jpg';
-      const seducSrc = logos.seduc || './seduc-sp.png';
-      const footerSrc = logos.footer || './sala-do-futuro.png';
-      const students = (cls?.students || []).slice().sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
-      if (!cls || !students.length) {
-        container.innerHTML = '<div class="card-box"><p class="muted-hint">Selecione uma turma com alunos.</p></div>';
+      if (!cls || !cls.students.length) {
+        container.innerHTML = '<div class="card-box"><p class="muted-hint">Selecione uma turma com alunos cadastrados para visualizar as carteirinhas CR80.</p></div>';
         return;
       }
-      container.innerHTML = students.map(s => {
-        const qrData = encodeURIComponent(`SIGE|RA:${s.ra}|${s.name}|${cls.name}`);
-        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=2&data=${qrData}`;
-        return `<div class="cr80-item" id="cr80-wrap-${s.id}">
-          <div class="no-print" style="display:flex;justify-content:flex-end;gap:6px;">
-            ${s.photo ? `<button class="btn btn-danger btn-sm" onclick="removeStudentPhoto(${cls.id}, '${s.id}', event)">Remover Foto</button>` : ''}
-            <button class="btn btn-secondary btn-sm" onclick="printSingleCard('${s.id}')">🖨️ Imprimir esta</button>
+      const schoolLogo = `<img src="${sc?.crest || './brasao-sp.jpg'}" style="height:44px;width:44px;object-fit:contain;background:#fff;border-radius:6px;padding:2px;" onerror="this.style.visibility='hidden'" />`;
+      const seducLogo = `<img src="${window.appState.db.cardLogos?.seduc || './seduc-sp.png'}" style="height:26px;object-fit:contain;background:#fff;border-radius:4px;padding:2px;" onerror="this.style.visibility='hidden'" />`;
+      const footerLogo = `<img src="${window.appState.db.cardLogos?.footer || './sala-do-futuro.png'}" style="height:26px;object-fit:contain;background:#fff;border-radius:4px;padding:2px;" onerror="this.style.visibility='hidden'" />`;
+      container.innerHTML = cls.students.slice().sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')).map((st, idx) => {
+        const qrData = encodeURIComponent(`${st.name}\nRA: ${st.ra}\nTurma: ${cls.name}`);
+        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${qrData}`;
+        return `
+        <div class="cr80-item">
+          <div class="no-print" style="display:flex;justify-content:flex-end;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="printSingleCard(${idx})">🖨️ Imprimir Individual</button>
           </div>
           <div class="cr80-pair">
             <div class="cr80-card">
               <div class="cr80-top">
-                <div class="cr80-school-info">
-                  <strong>${escapeHtml(sc?.name || 'UNIDADE ESCOLAR')}</strong>
-                  <small>CIE: ${escapeHtml(sc?.cie || '-')} • ${escapeHtml(sc?.address || '')}</small>
-                </div>
-                <img src="${crestSrc}" alt="Brasão" style="height:40px;width:40px;object-fit:contain;border-radius:6px;background:#fff;padding:2px;" onerror="this.style.display='none'" />
+                ${schoolLogo}
+                <div class="cr80-school-info"><strong>${escapeHtml(sc?.name || 'Unidade Escolar')}</strong><small>CIE: ${escapeHtml(sc?.cie || '-')} • ${escapeHtml(sc?.city || '')}</small></div>
+                ${footerLogo}
               </div>
               <div class="cr80-body">
-                <div class="cr80-photo-box" onclick="changeStudentPhoto(${cls.id}, '${s.id}')">
-                  ${s.photo ? `<img src="${s.photo}" />` : 'FOTO 3×4<br><small>Clique</small>'}
-                </div>
+                <div class="cr80-photo-box" onclick="editStudentPhoto(${cls.id}, '${st.id}')">${st.photo ? `<img src="${st.photo}" />` : 'Clique p/<br>foto 3x4'}</div>
                 <div class="cr80-student-data">
-                  <strong class="cr80-st-name">${escapeHtml(s.name)}</strong>
-                  <div class="cr80-line"><b>RA:</b> ${escapeHtml(s.ra)}</div>
+                  <strong class="cr80-st-name">${escapeHtml(st.name)}</strong>
                   <div class="cr80-line"><b>Turma:</b> ${escapeHtml(cls.name)}</div>
-                  ${s.email ? `<div class="cr80-email">${escapeHtml(s.email)}</div>` : ''}
-                  ${s.email2 ? `<div class="cr80-email">${escapeHtml(s.email2)}</div>` : ''}
+                  <div class="cr80-line"><b>RA:</b> ${escapeHtml(st.ra)}</div>
+                  ${st.email ? `<div class="cr80-email">${escapeHtml(st.email)}</div>` : ''}
+                  ${st.email2 ? `<div class="cr80-email">${escapeHtml(st.email2)}</div>` : ''}
                 </div>
-                <div class="cr80-qr-box"><img src="${qrUrl}" alt="QR" /></div>
+                <div class="cr80-qr-box"><img src="${qrUrl}" alt="QR ${escapeHtml(st.ra)}" /></div>
               </div>
-              <div class="cr80-footer">
-                <img src="${seducSrc}" alt="SEDUC-SP" style="height:24px;object-fit:contain;" onerror="this.style.display='none'" />
-                <img src="${footerSrc}" alt="Rodapé" style="height:24px;object-fit:contain;" onerror="this.style.display='none'" />
-              </div>
+              <div class="cr80-footer">${seducLogo}${footerLogo}</div>
             </div>
             <div class="cr80-card">
-              <div class="cr80-top"><div class="cr80-school-info"><strong>CUIDADOS E USO DO EQUIPAMENTO</strong></div></div>
+              <div class="cr80-top"><strong style="font-size:12.5px;">REGRAS DE USO DO EQUIPAMENTO</strong><strong style="color:#facc15;font-size:12.5px;">${escapeHtml(sc?.year || '2026')}</strong></div>
               <div class="cr80-back-body"><ul>
-                <li>Uso exclusivo para atividades pedagógicas autorizadas.</li>
-                <li>Não consumir alimentos ou líquidos próximo ao equipamento.</li>
-                <li>Proibido instalar aplicativos ou alterar configurações.</li>
-                <li>Ao término, devolva ao professor e comunique avarias.</li>
+                <li><strong>Uso pedagógico:</strong> exclusivamente para atividades escolares.</li>
+                <li><strong>Cuidado:</strong> não remover etiquetas e zelar pela conservação.</li>
+                <li><strong>Devolução:</strong> obrigatória ao término da aula.</li>
+                <li><strong>Avaria:</strong> comunicar imediatamente o professor ou Gestão.</li>
               </ul></div>
-              <div class="cr80-footer">
-                <img src="${seducSrc}" alt="SEDUC-SP" style="height:22px;object-fit:contain;" onerror="this.style.display='none'" />
-                <small style="color:#cbd5e1;font-size:10px;">Validade: ${escapeHtml(sc?.year || '2026')}</small>
-              </div>
+              <div class="cr80-footer">${seducLogo}${footerLogo}</div>
             </div>
           </div>
         </div>`;
       }).join('');
     };
-    function printStudentCards() { document.body.classList.add('printing-cards'); window.print(); setTimeout(() => document.body.classList.remove('printing-cards'), 400); }
-    function printSingleCard(sid) {
-      document.querySelectorAll('.cr80-item').forEach(el => el.classList.remove('print-target'));
-      const t = document.getElementById('cr80-wrap-' + sid); if (t) t.classList.add('print-target');
-      document.body.classList.add('printing-cards', 'printing-single-card'); window.print();
-      setTimeout(() => { document.body.classList.remove('printing-cards', 'printing-single-card'); if (t) t.classList.remove('print-target'); }, 400);
+
+    /* ================= RELATÓRIOS COM FILTRO, BACKUP & EXPORT ================= */
+    function renderManagementReport() {
+      const container = document.getElementById('reportsPreviewContainer'); if (!container) return;
+      syncActiveSlice();
+      const sc = window.appState.activeSchool;
+      const eqs = window.appState.equipments;
+      const filter = document.getElementById('reportStatusFilter')?.value || 'ALL';
+      const filtered = filter === 'ALL' ? eqs : eqs.filter(e => e.status === filter);
+      const labels = { ALL: 'Todos os Status', disponivel: 'Ativo / Disponível', em_uso: 'Em Uso', danificado: 'Danificado', manutencao: 'Manutenção', emprestado: 'Emprestado', extraviado: 'Extraviado' };
+      container.innerHTML = `<div class="report-sheet">
+        <div class="report-sheet-header">
+          <div><h3>Relatório Gerencial — ${escapeHtml(sc?.name || 'SIGE-Tech')}</h3><p>CIE: ${escapeHtml(sc?.cie || '-')} • ${escapeHtml(sc?.city || '-')} • ${escapeHtml(sc?.year || '2026')} • <strong>Filtro:</strong> ${labels[filter]}</p></div>
+          <div style="text-align:right;font-size:11.5px;"><strong>Emitido em:</strong><br/>${new Date().toLocaleString('pt-BR')}</div>
+        </div>
+        <div class="report-kpi-row">
+          <div class="report-kpi-box"><span>Total</span><strong>${eqs.length}</strong></div>
+          <div class="report-kpi-box"><span>Disponíveis</span><strong>${eqs.filter(e => e.status === 'disponivel').length}</strong></div>
+          <div class="report-kpi-box"><span>Em Uso</span><strong>${eqs.filter(e => e.status === 'em_uso').length}</strong></div>
+          <div class="report-kpi-box"><span>Emprestados</span><strong>${eqs.filter(e => e.status === 'emprestado').length}</strong></div>
+          <div class="report-kpi-box"><span>Danif./Manut.</span><strong>${eqs.filter(e => e.status === 'danificado' || e.status === 'manutencao').length}</strong></div>
+          <div class="report-kpi-box"><span>Extraviados</span><strong>${eqs.filter(e => e.status === 'extraviado').length}</strong></div>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>Nº</th><th>Tipo / Marca / Modelo</th><th>S/N</th><th>Patrimônio</th><th>Depto.</th><th>Status</th></tr></thead>
+            <tbody>
+              ${filtered.map(e => `<tr><td><strong>${escapeHtml(e.num)}</strong></td><td>${escapeHtml(e.category)} ${escapeHtml(e.brand)} ${escapeHtml(e.model||'')}</td><td>${escapeHtml(e.serial||'-')}</td><td>${escapeHtml(e.asset_tag||'-')}</td><td>${escapeHtml(e.department||'-')}</td><td>${escapeHtml(labels[e.status] || e.status)}</td></tr>`).join('') || '<tr><td colspan="6" class="muted-hint">Nenhum equipamento encontrado para o filtro selecionado.</td></tr>'}
+            </tbody>
+          </table>
+        </div></div>`;
     }
-
-    /* ================= ETIQUETAS PATRIMONIAIS (QR CODE) ================= */
-    const LABEL_MODELS = {
-      'pimaco_a4255': { name: 'Pimaco A4255 (31×17mm — 65 etiq/pág)', type: 'sheet', w: 31, h: 17, cols: 5, rows: 13, gapX: 2.5, gapY: 0, padX: 21, padY: 13 },
-      'pimaco_6180':  { name: 'Pimaco 6180 (66,7×25,4mm — 30 etiq/pág)', type: 'sheet', w: 66.7, h: 25.4, cols: 3, rows: 10, gapX: 3.1, gapY: 0, padX: 4.8, padY: 12.7 },
-      'pimaco_6181':  { name: 'Pimaco 6181 (101,6×25,4mm — 20 etiq/pág)', type: 'sheet', w: 101.6, h: 25.4, cols: 2, rows: 10, gapX: 4.8, gapY: 0, padX: 4.8, padY: 12.7 },
-      'pimaco_6080':  { name: 'Pimaco 6080 (66,7×25,4mm — 30 etiq/pág)', type: 'sheet', w: 66.7, h: 25.4, cols: 3, rows: 10, gapX: 3.1, gapY: 0, padX: 4.8, padY: 12.7 },
-      'pimaco_6182':  { name: 'Pimaco 6182 (101,6×33,9mm — 14 etiq/pág)', type: 'sheet', w: 101.6, h: 33.9, cols: 2, rows: 7, gapX: 4.8, gapY: 0, padX: 4.8, padY: 21.2 },
-      'pimaco_6183':  { name: 'Pimaco 6183 (101,6×50,8mm — 10 etiq/pág)', type: 'sheet', w: 101.6, h: 50.8, cols: 2, rows: 5, gapX: 4.8, gapY: 0, padX: 4.8, padY: 21.5 },
-      'pimaco_6185':  { name: 'Pimaco 6185 (215,9×279,4mm — 1 etiq/pág)', type: 'sheet', w: 200, h: 277, cols: 1, rows: 1, gapX: 0, gapY: 0, padX: 5, padY: 10 },
-      'pimaco_a4256': { name: 'Pimaco A4256 (52,5×21,2mm — 56 etiq/pág)', type: 'sheet', w: 52.5, h: 21.2, cols: 4, rows: 14, gapX: 0, gapY: 0, padX: 0, padY: 0 },
-      'pimaco_a4262': { name: 'Pimaco A4262 (99×33,9mm — 16 etiq/pág)', type: 'sheet', w: 99, h: 33.9, cols: 2, rows: 8, gapX: 2.5, gapY: 0, padX: 4.7, padY: 12.9 },
-      'pimaco_a4360': { name: 'Pimaco A4360 (63,5×38,1mm — 21 etiq/pág)', type: 'sheet', w: 63.5, h: 38.1, cols: 3, rows: 7, gapX: 2.5, gapY: 0, padX: 7.2, padY: 15.1 },
-      'pimaco_a4363': { name: 'Pimaco A4363 (99×67,7mm — 8 etiq/pág)', type: 'sheet', w: 99, h: 67.7, cols: 2, rows: 4, gapX: 2.5, gapY: 0, padX: 4.7, padY: 13.1 },
-      'colacril_cc180': { name: 'Colacril CC180 / A4 (66,7×25,4mm — 30 etiq/pág)', type: 'sheet', w: 66.7, h: 25.4, cols: 3, rows: 10, gapX: 3.1, gapY: 0, padX: 4.8, padY: 12.7 },
-      'colacril_cc182': { name: 'Colacril CC182 / A4 (101,6×33,9mm — 14 etiq/pág)', type: 'sheet', w: 101.6, h: 33.9, cols: 2, rows: 7, gapX: 4.8, gapY: 0, padX: 4.8, padY: 21.2 },
-      'colacril_cc280': { name: 'Colacril CC280 (63,5×38,1mm — 21 etiq/pág)', type: 'sheet', w: 63.5, h: 38.1, cols: 3, rows: 7, gapX: 2.5, gapY: 0, padX: 7.2, padY: 15.1 },
-      'termica_50x30': { name: 'Térmica Rolo 50×30mm (1 por vez)', type: 'roll', w: 50, h: 30, cols: 1, rows: 1, gapX: 0, gapY: 0, padX: 0, padY: 0 },
-      'termica_60x40': { name: 'Térmica Rolo 60×40mm (1 por vez)', type: 'roll', w: 60, h: 40, cols: 1, rows: 1, gapX: 0, gapY: 0, padX: 0, padY: 0 },
-      'termica_80x50': { name: 'Térmica Rolo 80×50mm (1 por vez)', type: 'roll', w: 80, h: 50, cols: 1, rows: 1, gapX: 0, gapY: 0, padX: 0, padY: 0 },
-      'termica_100x50': { name: 'Térmica Rolo 100×50mm (1 por vez)', type: 'roll', w: 100, h: 50, cols: 1, rows: 1, gapX: 0, gapY: 0, padX: 0, padY: 0 },
-      'custom': { name: 'Personalizado (definir medidas abaixo)', type: 'sheet', w: 66.7, h: 25.4, cols: 3, rows: 10, gapX: 3.1, gapY: 0, padX: 4.8, padY: 12.7 }
-    };
-
-    function getLabelGroups() {
-      const mobileEqs = window.appState.equipments.filter(e => !isFixedAsset(e)).slice().sort((a, b) => {
-        const cmpType = String(a.category || '').localeCompare(String(b.category || ''), 'pt-BR');
-        if (cmpType !== 0) return cmpType;
-        const cmpBrand = String(a.brand || '').localeCompare(String(b.brand || ''), 'pt-BR');
-        if (cmpBrand !== 0) return cmpBrand;
-        const na = parseInt(a.num, 10), nb = parseInt(b.num, 10);
-        if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
-        return String(a.num || '').localeCompare(String(b.num || ''), 'pt-BR');
+    function exportBackupJSON() {
+      withLoading('Gerando backup...', () => {
+        const blob = new Blob([JSON.stringify(window.appState.db, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob); const a = document.createElement('a');
+        a.href = url; a.download = 'sigetech-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        a.click(); URL.revokeObjectURL(url);
       });
-      const map = new Map();
-      mobileEqs.forEach(e => {
-        const key = `${e.category || 'Equipamento'} — ${e.brand || 'Sem marca'}`;
-        if (!map.has(key)) map.set(key, []);
-        map.get(key).push(e);
-      });
-      return map;
     }
-
-    function openLabelModal(singleEquipId = null) {
-      const groups = getLabelGroups();
-      if (!groups.size) return alert('Nenhum equipamento móvel cadastrado para gerar etiquetas.');
-
-      let selectorHtml = '';
-      if (singleEquipId) {
-        const eq = window.appState.equipments.find(e => e.id === singleEquipId);
-        if (!eq) return;
-        selectorHtml = `
-          <input type="hidden" id="lblMode" value="single" />
-          <input type="checkbox" class="lbl-eq-chk hidden" value="${eq.id}" checked />
-          <p class="muted-hint" style="margin-bottom:8px;">Equipamento selecionado: <strong>${escapeHtml(eq.category)} ${escapeHtml(eq.brand)} Nº ${escapeHtml(eq.num)}</strong> (S/N: ${escapeHtml(eq.serial || '-')})</p>`;
+    function importBackupJSON(event) {
+      const file = event.target.files?.[0]; if (!file) return;
+      window.showLoading('Importando backup...');
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed.schools) || !Array.isArray(parsed.users)) throw new Error('Backup inválido.');
+          if (!parsed.staff) parsed.staff = [];
+          if (!parsed.interSchoolLoans) parsed.interSchoolLoans = [];
+          if (!parsed.schedules) parsed.schedules = [];
+          if (!parsed.cardLogos) parsed.cardLogos = { seduc: './seduc-sp.png', footer: './sala-do-futuro.png' };
+          window.appState.db = parsed; saveDB(parsed); renderAll();
+          alert('Backup importado com sucesso!');
+        } catch (err) { alert('Erro: ' + err.message); }
+        finally { window.hideLoading(); event.target.value = ''; }
+      };
+      reader.readAsText(file);
+    }
+    window.printStudentCards = () => { showViewInstant('cards'); document.body.classList.add('printing-cards'); setTimeout(() => { window.print(); document.body.classList.remove('printing-cards'); }, 350); };
+    window.printCleanManagementReport = () => { showViewInstant('reports'); renderManagementReport(); document.body.classList.add('printing-report'); setTimeout(() => { window.print(); document.body.classList.remove('printing-report'); }, 150); };
+    function buildClassroomReportText() {
+      const sc = window.appState.activeSchool;
+      const loans = window.appState.loans || [];
+      const active = loans.filter(l => !l.returned_at);
+      const returned = loans.filter(l => l.returned_at);
+      const lines = [
+        `RELATÓRIO DE USO EM SALA — SIGE-Tech`,
+        `Escola: ${sc?.name || '-'} (CIE: ${sc?.cie || '-'})`,
+        `Data/Hora: ${new Date().toLocaleString('pt-BR')}`,
+        `Emitido por: ${window.appState.user?.name || 'Docente'}`,
+        ``,
+        `Resumo: ${loans.length} registro(s) | Em uso: ${active.length} | Devolvidos: ${returned.length}`,
+        ``
+      ];
+      if (!loans.length) {
+        lines.push('Nenhum equipamento registrado no controle em sala.');
       } else {
-        const groupBlocks = [];
-        let gIdx = 0;
-        groups.forEach((items, groupName) => {
-          gIdx++;
-          groupBlocks.push(`
-            <div class="eq-label-group-header">
-              <span>${escapeHtml(groupName)} (${items.length})</span>
-              <label style="font-size:11px;font-weight:600;margin:0;display:flex;align-items:center;gap:4px;">
-                <input type="checkbox" style="width:auto;" checked onchange="toggleLabelGroup(${gIdx}, this.checked)" /> Todos do grupo
-              </label>
-            </div>
-            ${items.map(e => `
-              <label class="eq-label-select-item">
-                <input type="checkbox" class="lbl-eq-chk lbl-grp-${gIdx}" value="${e.id}" checked onchange="refreshLabelPreview()" />
-                <span>Nº <strong>${escapeHtml(e.num)}</strong> • ${escapeHtml(e.model || e.category)} | SN: ${escapeHtml(e.serial || '-')} | Patr: ${escapeHtml(e.asset_tag || '-')}</span>
-              </label>`).join('')}`);
+        loans.forEach((l, i) => {
+          lines.push(`${i + 1}. ${l.equip_label} | Prof.: ${l.teacher_name || '-'} | Aluno: ${l.student_name} (${l.class_name}) | Aula: ${l.slot || '-'} | Status: ${l.returned_at ? 'Devolvido' : 'Em uso'}${l.incident ? ' | Obs.: ' + l.incident : ''}`);
         });
-        selectorHtml = `
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
-            <strong style="font-size:12.5px;">Selecione os equipamentos (por tipo/marca):</strong>
-            <div style="display:flex;gap:6px;">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleAllLabelChecks(true)">Marcar Todos</button>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleAllLabelChecks(false)">Desmarcar Todos</button>
-            </div>
-          </div>
-          <div class="eq-label-select-box">${groupBlocks.join('')}</div>`;
       }
-
-      const modelOpts = Object.entries(LABEL_MODELS).map(([k, v]) => `<option value="${k}" ${k === 'pimaco_6180' ? 'selected' : ''}>${escapeHtml(v.name)}</option>`).join('');
-
-      showModal('🏷️ Impressão de Etiquetas Patrimoniais (QR Code)', `
-        ${selectorHtml}
-        <div class="form-row">
-          <div class="form-group">
-            <label>Modelo da Etiqueta (Pimaco / Colacril / Térmica / Personalizado)</label>
-            <select id="lblModelSelect" onchange="applyLabelModelPreset()">${modelOpts}</select>
-          </div>
-          <div class="form-group" style="max-width:120px;">
-            <label>Largura (mm)</label>
-            <input type="number" id="lblW" step="0.1" min="15" value="66.7" oninput="refreshLabelPreview()" />
-          </div>
-          <div class="form-group" style="max-width:120px;">
-            <label>Altura (mm)</label>
-            <input type="number" id="lblH" step="0.1" min="10" value="25.4" oninput="refreshLabelPreview()" />
-          </div>
-          <div class="form-group" style="max-width:110px;">
-            <label>Colunas/pág</label>
-            <input type="number" id="lblCols" min="1" max="10" value="3" oninput="refreshLabelPreview()" />
-          </div>
-          <div class="form-group" style="max-width:110px;">
-            <label>Linhas/pág</label>
-            <input type="number" id="lblRows" min="1" max="20" value="10" oninput="refreshLabelPreview()" />
-          </div>
+      return lines.join('\n');
+    }
+    function openClassroomReportModal() {
+      const sc = window.appState.activeSchool;
+      const loans = window.appState.loans || [];
+      showModal('📄 Relatório de Fim de Aula — Controle em Sala', `
+        <p class="muted-hint" style="margin-bottom:10px;">
+          <strong>${escapeHtml(sc?.name || 'Unidade Escolar')}</strong> • Emitido em ${new Date().toLocaleString('pt-BR')}
+        </p>
+        <div class="table-responsive" style="max-height:300px;overflow-y:auto;margin-bottom:12px;">
+          <table class="data-table">
+            <thead><tr><th>Equipamento</th><th>Professor</th><th>Aluno / Turma</th><th>Aulas</th><th>Ocorrência</th><th>Status</th></tr></thead>
+            <tbody>
+              ${loans.map(l => `<tr>
+                <td><strong>${escapeHtml(l.equip_label)}</strong></td>
+                <td>${escapeHtml(l.teacher_name || '-')}</td>
+                <td>${escapeHtml(l.student_name)} <small>(${escapeHtml(l.class_name)})</small></td>
+                <td>${escapeHtml(l.slot || '-')}</td>
+                <td>${escapeHtml(l.incident || '-')}</td>
+                <td><span class="badge ${l.returned_at ? 'badge-ok' : 'badge-use'}">${l.returned_at ? 'DEVOLVIDO' : 'EM USO'}</span></td>
+              </tr>`).join('') || '<tr><td colspan="6" class="muted-hint">Nenhum registro em sala.</td></tr>'}
+            </tbody>
+          </table>
         </div>
-        <div class="form-row">
-          <div class="form-group" style="max-width:120px;">
-            <label>Espaç. H (mm)</label>
-            <input type="number" id="lblGapX" step="0.1" min="0" value="3.1" oninput="refreshLabelPreview()" />
-          </div>
-          <div class="form-group" style="max-width:120px;">
-            <label>Espaç. V (mm)</label>
-            <input type="number" id="lblGapY" step="0.1" min="0" value="0" oninput="refreshLabelPreview()" />
-          </div>
-          <div class="form-group" style="max-width:120px;">
-            <label>Marg. Esq (mm)</label>
-            <input type="number" id="lblPadX" step="0.1" min="0" value="4.8" oninput="refreshLabelPreview()" />
-          </div>
-          <div class="form-group" style="max-width:120px;">
-            <label>Marg. Sup (mm)</label>
-            <input type="number" id="lblPadY" step="0.1" min="0" value="12.7" oninput="refreshLabelPreview()" />
-          </div>
-          <div class="form-group" style="max-width:115px;">
-            <label>Pular Início</label>
-            <input type="number" id="lblStartPos" min="0" max="64" value="0" title="Pula posições já usadas na folha" oninput="refreshLabelPreview()" />
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group" style="min-width:100%;">
-            <label>Campos na Etiqueta (compacto/escaneável)</label>
-            <div style="display:flex;flex-wrap:wrap;gap:10px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;font-size:12px;">
-              <label style="display:flex;align-items:center;gap:4px;font-weight:400;margin:0;"><input type="checkbox" style="width:auto;" id="lblShowLogo" checked onchange="refreshLabelPreview()" /> Logo da escola</label>
-              <label style="display:flex;align-items:center;gap:4px;font-weight:400;margin:0;"><input type="checkbox" style="width:auto;" id="lblShowNum" checked onchange="refreshLabelPreview()" /> Nº</label>
-              <label style="display:flex;align-items:center;gap:4px;font-weight:400;margin:0;"><input type="checkbox" style="width:auto;" id="lblShowBrand" checked onchange="refreshLabelPreview()" /> Marca</label>
-              <label style="display:flex;align-items:center;gap:4px;font-weight:400;margin:0;"><input type="checkbox" style="width:auto;" id="lblShowModel" checked onchange="refreshLabelPreview()" /> Modelo</label>
-              <label style="display:flex;align-items:center;gap:4px;font-weight:400;margin:0;"><input type="checkbox" style="width:auto;" id="lblShowSerial" checked onchange="refreshLabelPreview()" /> S/N</label>
-              <label style="display:flex;align-items:center;gap:4px;font-weight:400;margin:0;"><input type="checkbox" style="width:auto;" id="lblShowAsset" onchange="refreshLabelPreview()" /> Patrimônio</label>
-              <label style="display:flex;align-items:center;gap:4px;font-weight:400;margin:0;"><input type="checkbox" style="width:auto;" id="lblShowImei" onchange="refreshLabelPreview()" /> IMEI</label>
-              <label style="display:flex;align-items:center;gap:4px;font-weight:400;margin:0;"><input type="checkbox" style="width:auto;" id="lblShowLine" onchange="refreshLabelPreview()" /> Linha</label>
-              <label style="display:flex;align-items:center;gap:4px;font-weight:400;margin:0;"><input type="checkbox" style="width:auto;" id="lblShowDept" onchange="refreshLabelPreview()" /> Depto</label>
-            </div>
-          </div>
-        </div>
-        <div class="eq-label-preview-wrap" id="labelPreviewWrap">
-          <div id="labelPrintContainer" class="eq-print-area"></div>
-        </div>
-        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-secondary" onclick="closeModal()">Fechar</button>
-          <button type="button" class="btn btn-primary" onclick="printEquipmentLabels()">🖨️ Imprimir Etiquetas</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="printClassroomReport()">🖨️ Imprimir / PDF</button>
+          <button type="button" class="btn btn-success" onclick="sendClassroomReportWhatsApp()">📲 Enviar WhatsApp</button>
+          <button type="button" class="btn btn-secondary" onclick="sendClassroomReportEmail()">✉️ Enviar E-mail</button>
         </div>
       `);
-      setTimeout(() => refreshLabelPreview(), 60);
+    }
+    function printClassroomReport() {
+      const sc = window.appState.activeSchool;
+      const loans = window.appState.loans || [];
+      const allEquips = (window.appState.db && window.appState.db.equipments) ? window.appState.db.equipments : (window.appState.equipments || []);
+      const profs = [...new Set(loans.map(l => String(l.teacher_name || '').trim()).filter(Boolean))];
+      const signName = profs.length ? profs.join(' / ') : (document.getElementById('loanTeacherSelect')?.value || window.appState.user?.name || '');
+      const w = window.open('', '_blank');
+      w.document.write(
+        '<div style="font-family:Segoe UI,sans-serif;padding:20px;">' +
+        '<h2>Relatório de Uso de Equipamentos em Sala</h2>' +
+        '<p><strong>' + escapeHtml(sc?.name || '') + '</strong> • CIE: ' + escapeHtml(sc?.cie || '-') + ' • Emitido em: ' + new Date().toLocaleString('pt-BR') + '</p>' +
+        '<table border="1" cellspacing="0" cellpadding="6" width="100%" style="border-collapse:collapse;font-size:12px;">' +
+        '<tr><th>Equipamento</th><th>SN</th><th>Perfil</th><th>Aluno / Turma</th><th>Aulas</th><th>Ocorrência</th><th>Status</th><th style="width:180px;">Assinatura do Aluno</th></tr>' +
+        (loans.map(l => {
+          const eq = allEquips.find(item => Number(item.id) === Number(l.equip_id));
+          const sn = l.sn || (eq && (eq.sn || eq.serial || eq.asset_tag)) || '-';
+          return '<tr><td>' + escapeHtml(l.equip_label) + '</td><td>' + escapeHtml(sn) + '</td><td>' + escapeHtml(l.teacher_name || '-') + '</td><td>' + escapeHtml(l.student_name) + ' (' + escapeHtml(l.class_name) + ')</td><td>' + escapeHtml(l.slot || '-') + '</td><td>' + escapeHtml(l.incident || '-') + '</td><td>' + (l.returned_at ? 'DEVOLVIDO' : 'EM USO') + '</td><td style="height:28px;">&nbsp;</td></tr>';
+        }).join('') || '<tr><td colspan="8">Nenhum registro.</td></tr>') +
+        '</table><br><br><p>_________________________________________<br>Assinatura do Docente / Perfil: ' + escapeHtml(signName) + '</p></div>'
+      );
+      w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
+    }
+    function sendClassroomReportWhatsApp() {
+      const text = buildClassroomReportText();
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+    }
+    function sendClassroomReportEmail() {
+      const sc = window.appState.activeSchool;
+      const subject = `Relatório de Uso em Sala - ${sc?.name || 'SIGE-Tech'} (${new Date().toLocaleDateString('pt-BR')})`;
+      const body = buildClassroomReportText();
+      window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }
+    window.sendReportWhatsApp = () => {
+      const sc = window.appState.activeSchool; const eqs = window.appState.equipments;
+      window.open('https://wa.me/?text=' + encodeURIComponent(`Relatório SIGE-Tech - ${sc?.name || 'Escola'}\nTotal: ${eqs.length} | Em uso: ${eqs.filter(e => e.status === 'em_uso').length}`), '_blank');
+    };
+    window.sendReportSchoolEmail = () => {
+      const sc = window.appState.activeSchool;
+      window.location.href = `mailto:?subject=${encodeURIComponent('Relatório SIGE-Tech - ' + (sc?.name || ''))}`;
+    };
+    window.exportFullReportExcel = () => {
+      if (typeof XLSX === 'undefined') return alert('Biblioteca Excel ainda carregando.');
+      withLoading('Gerando Excel...', () => {
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(window.appState.equipments), 'Equipamentos');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(window.appState.loans), 'Emprestimos');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(window.appState.schedules), 'Agendamentos');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(window.appState.interSchoolLoans), 'Interescolar');
+        XLSX.writeFile(wb, 'sigetech-relatorio-' + new Date().toISOString().slice(0, 10) + '.xlsx');
+      });
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedUser = localStorage.getItem(SESSION_KEY);
+      if (savedUser) {
+        try { window.appState.user = JSON.parse(savedUser); enterApp(); }
+        catch (e) { localStorage.removeItem(SESSION_KEY); }
+      }
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+
+    /* ================= ETIQUETAS PATRIMONIAIS (QR CODE) ================= */
+    const LABEL_PRESETS = [
+      { id: 'a4_3x10', group: 'Folha A4 (Adesivas)', name: 'A4 — 30 etiquetas (66,7 × 25,4 mm • 3×10)', mode: 'sheet', cols: 3, rows: 10, widthMm: 66.7, heightMm: 25.4, gapXMm: 2.5, gapYMm: 0, marginTopMm: 21.5, marginLeftMm: 2.45, pageW: 210, pageH: 297, qrPx: 68, fontScale: 0.78 },
+      { id: 'a4_2x7', group: 'Folha A4 (Adesivas)', name: 'A4 — 14 etiquetas (99,1 × 38,1 mm • 2×7)', mode: 'sheet', cols: 2, rows: 7, widthMm: 99.1, heightMm: 38.1, gapXMm: 2.5, gapYMm: 0, marginTopMm: 15.15, marginLeftMm: 4.65, pageW: 210, pageH: 297, qrPx: 98, fontScale: 1.0 },
+      { id: 'a4_2x5', group: 'Folha A4 (Adesivas)', name: 'A4 — 10 etiquetas (99,1 × 55,0 mm • 2×5)', mode: 'sheet', cols: 2, rows: 5, widthMm: 99.1, heightMm: 55.0, gapXMm: 2.5, gapYMm: 0, marginTopMm: 11.0, marginLeftMm: 4.65, pageW: 210, pageH: 297, qrPx: 118, fontScale: 1.1 },
+      { id: 'a4_3x7', group: 'Folha A4 (Adesivas)', name: 'A4 — 21 etiquetas (Pimaco A4360 • 63,5 × 38,1 mm • 3×7)', mode: 'sheet', cols: 3, rows: 7, widthMm: 63.5, heightMm: 38.1, gapXMm: 2.5, gapYMm: 0, marginTopMm: 15.15, marginLeftMm: 7.25, marginRightMm: 7.25, pageW: 210, pageH: 297, qrMm: 16, qrPx: 128, fontScale: 1.05 },
+      { id: 'a4_3x8', group: 'Folha A4 (Adesivas)', name: 'A4 — 24 etiquetas (64,6 × 33,8 mm • 3×8)', mode: 'sheet', cols: 3, rows: 8, widthMm: 64.6, heightMm: 33.8, gapXMm: 2.5, gapYMm: 0, marginTopMm: 13.3, marginLeftMm: 5.6, pageW: 210, pageH: 297, qrPx: 76, fontScale: 0.82 },
+      { id: 'a4_3x9', group: 'Folha A4 (Adesivas)', name: 'A4 — 27 etiquetas (63,5 × 29,6 mm • 3×9)', mode: 'sheet', cols: 3, rows: 9, widthMm: 63.5, heightMm: 29.6, gapXMm: 2.55, gapYMm: 0, marginTopMm: 15.3, marginLeftMm: 7.2, pageW: 210, pageH: 297, qrPx: 70, fontScale: 0.8 },
+      { id: 'a4_4x11', group: 'Folha A4 (Adesivas)', name: 'A4 — 44 etiquetas (48,5 × 25,4 mm • 4×11)', mode: 'sheet', cols: 4, rows: 11, widthMm: 48.5, heightMm: 25.4, gapXMm: 2, gapYMm: 0, marginTopMm: 8.8, marginLeftMm: 5.0, pageW: 210, pageH: 297, qrPx: 58, fontScale: 0.68 },
+      { id: 'a4_4x15', group: 'Folha A4 (Adesivas)', name: 'A4 — 60 etiquetas (48,0 × 16,9 mm • 4×15)', mode: 'sheet', cols: 4, rows: 15, widthMm: 48.0, heightMm: 16.9, gapXMm: 2, gapYMm: 0, marginTopMm: 21.75, marginLeftMm: 6.0, pageW: 210, pageH: 297, qrPx: 46, fontScale: 0.56 },
+      { id: 'a4_2x10', group: 'Folha A4 (Adesivas)', name: 'A4 — 20 etiquetas (101,6 × 25,4 mm • 2×10)', mode: 'sheet', cols: 2, rows: 10, widthMm: 101.6, heightMm: 25.4, gapXMm: 2.5, gapYMm: 0, marginTopMm: 21.5, marginLeftMm: 2.15, pageW: 210, pageH: 297, qrPx: 72, fontScale: 0.85 },
+      { id: 'a4_2x4', group: 'Folha A4 (Adesivas)', name: 'A4 — 8 etiquetas (99,1 × 67,7 mm • 2×4)', mode: 'sheet', cols: 2, rows: 4, widthMm: 99.1, heightMm: 67.7, gapXMm: 2.5, gapYMm: 0, marginTopMm: 13.1, marginLeftMm: 4.65, pageW: 210, pageH: 297, qrPx: 124, fontScale: 1.15 },
+      { id: 'letter_3x10', group: 'Folha Carta (Adesivas)', name: 'Carta — 30 etiquetas (66,7 × 25,4 mm • 3×10)', mode: 'sheet', cols: 3, rows: 10, widthMm: 66.7, heightMm: 25.4, gapXMm: 3.1, gapYMm: 0, marginTopMm: 12.7, marginLeftMm: 4.8, pageW: 215.9, pageH: 279.4, qrPx: 68, fontScale: 0.78 },
+      { id: 'letter_2x10', group: 'Folha Carta (Adesivas)', name: 'Carta — 20 etiquetas (101,6 × 25,4 mm • 2×10)', mode: 'sheet', cols: 2, rows: 10, widthMm: 101.6, heightMm: 25.4, gapXMm: 3.1, gapYMm: 0, marginTopMm: 12.7, marginLeftMm: 4.8, pageW: 215.9, pageH: 279.4, qrPx: 72, fontScale: 0.85 },
+      { id: 'letter_2x7', group: 'Folha Carta (Adesivas)', name: 'Carta — 14 etiquetas (101,6 × 33,9 mm • 2×7)', mode: 'sheet', cols: 2, rows: 7, widthMm: 101.6, heightMm: 33.9, gapXMm: 3.1, gapYMm: 0, marginTopMm: 21.05, marginLeftMm: 4.8, pageW: 215.9, pageH: 279.4, qrPx: 90, fontScale: 0.96 },
+      { id: 'thermal_60x40', group: 'Impressora Térmica (Rolo)', name: 'Térmica — 60 × 40 mm (Padrão Patrimônio)', mode: 'thermal', cols: 1, rows: 1, widthMm: 60, heightMm: 40, gapXMm: 0, gapYMm: 0, marginTopMm: 0, marginLeftMm: 0, pageW: 60, pageH: 40, qrPx: 88, fontScale: 0.86 },
+      { id: 'thermal_50x30', group: 'Impressora Térmica (Rolo)', name: 'Térmica — 50 × 30 mm (Compacta)', mode: 'thermal', cols: 1, rows: 1, widthMm: 50, heightMm: 30, gapXMm: 0, gapYMm: 0, marginTopMm: 0, marginLeftMm: 0, pageW: 50, pageH: 30, qrPx: 68, fontScale: 0.72 },
+      { id: 'thermal_40x25', group: 'Impressora Térmica (Rolo)', name: 'Térmica — 40 × 25 mm (Mini)', mode: 'thermal', cols: 1, rows: 1, widthMm: 40, heightMm: 25, gapXMm: 0, gapYMm: 0, marginTopMm: 0, marginLeftMm: 0, pageW: 40, pageH: 25, qrPx: 54, fontScale: 0.6 },
+      { id: 'thermal_80x50', group: 'Impressora Térmica (Rolo)', name: 'Térmica — 80 × 50 mm (Grande)', mode: 'thermal', cols: 1, rows: 1, widthMm: 80, heightMm: 50, gapXMm: 0, gapYMm: 0, marginTopMm: 0, marginLeftMm: 0, pageW: 80, pageH: 50, qrPx: 112, fontScale: 1.0 },
+      { id: 'thermal_100x50', group: 'Impressora Térmica (Rolo)', name: 'Térmica — 100 × 50 mm (Larga)', mode: 'thermal', cols: 1, rows: 1, widthMm: 100, heightMm: 50, gapXMm: 0, gapYMm: 0, marginTopMm: 0, marginLeftMm: 0, pageW: 100, pageH: 50, qrPx: 116, fontScale: 1.05 }
+    ];
+
+    window._labelSingleId = null;
+    window._labelCustomLogo = '';
+    window._qrDataUrlCache = new Map();
+    window._labelPreviewTimer = null;
+
+    function getQrDataUrl(text) {
+      if (window._qrDataUrlCache.has(text)) return window._qrDataUrlCache.get(text);
+      if (typeof QRCode === 'undefined') return '';
+      try {
+        const tmp = document.createElement('div');
+        tmp.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:128px;height:128px;';
+        document.body.appendChild(tmp);
+        new QRCode(tmp, {
+          text,
+          width: 128,
+          height: 128,
+          colorDark: '#000000',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+        const canvas = tmp.querySelector('canvas');
+        const img = tmp.querySelector('img');
+        const dataUrl = (canvas && canvas.toDataURL)
+          ? canvas.toDataURL('image/png')
+          : (img ? img.src : '');
+        document.body.removeChild(tmp);
+        if (dataUrl) window._qrDataUrlCache.set(text, dataUrl);
+        return dataUrl;
+      } catch (_) {
+        return '';
+      }
     }
 
-    function toggleLabelGroup(gIdx, checked) {
-      document.querySelectorAll(`.lbl-grp-${gIdx}`).forEach(c => c.checked = checked);
-      refreshLabelPreview();
+    function scheduleLabelPreview() {
+      updateLabelSelectionCount();
+      if (window._labelPreviewTimer) clearTimeout(window._labelPreviewTimer);
+      window._labelPreviewTimer = setTimeout(() => renderLabelPreview(), 220);
     }
-    function toggleAllLabelChecks(checked) {
-      document.querySelectorAll('.lbl-eq-chk').forEach(c => c.checked = checked);
-      refreshLabelPreview();
+
+    function getLabelEquipKey(eq) {
+      return `${eq.id}::${String(eq.num ?? '').trim()}::${String(eq.serial ?? '').trim()}`;
     }
-    function applyLabelModelPreset() {
-      const key = document.getElementById('lblModelSelect')?.value || 'pimaco_6180';
-      const p = LABEL_MODELS[key] || LABEL_MODELS.pimaco_6180;
-      if (key !== 'custom') {
-        document.getElementById('lblW').value = p.w;
-        document.getElementById('lblH').value = p.h;
-        document.getElementById('lblCols').value = p.cols;
-        document.getElementById('lblRows').value = p.rows;
-        document.getElementById('lblGapX').value = p.gapX;
-        document.getElementById('lblGapY').value = p.gapY;
-        document.getElementById('lblPadX').value = p.padX;
-        document.getElementById('lblPadY').value = p.padY;
+
+    function updateLabelSelectionCount() {
+      const btn = document.getElementById('labelPrintBtn');
+      const countEl = document.getElementById('labelSelectedCount');
+      const summaryEl = document.getElementById('labelSelectedNumsSummary');
+      if (window._labelSingleId) {
+        if (btn) btn.textContent = `🖨️ Imprimir Selecionadas (1)`;
+        if (countEl) countEl.textContent = `1 selecionado(s)`;
+        if (summaryEl) summaryEl.innerHTML = '';
+        return;
       }
-      refreshLabelPreview();
+      const checked = [...document.querySelectorAll('.lbl-eq-chk:checked')];
+      const count = checked.length;
+      if (btn) btn.textContent = `🖨️ Imprimir Selecionadas (${count})`;
+      if (countEl) countEl.textContent = `${count} selecionado(s)`;
+      if (summaryEl) {
+        if (!count) {
+          summaryEl.innerHTML = '';
+        } else {
+          const nums = checked
+            .map(el => el.dataset.num || '-')
+            .sort((a, b) => {
+              const na = parseInt(a, 10), nb = parseInt(b, 10);
+              if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+              return String(a).localeCompare(String(b), 'pt-BR');
+            });
+          summaryEl.innerHTML = `<strong>Conferência — Nº selecionados (${count}):</strong> ${escapeHtml(nums.join(', '))}`;
+        }
+      }
     }
-    function getSelectedLabelEquipments() {
-      const ids = [...document.querySelectorAll('.lbl-eq-chk:checked')].map(el => Number(el.value));
-      const idSet = new Set(ids);
-      return window.appState.equipments
-        .filter(e => idSet.has(e.id))
+
+    function applyLabelQuickFilter() {
+      const raw = (document.getElementById('labelRangeInput')?.value || '').trim();
+      if (!raw) return;
+      const wanted = new Set();
+      raw.split(',').forEach(part => {
+        const p = part.trim();
+        if (!p) return;
+        const m = p.match(/^(\d+)\s*-\s*(\d+)$/);
+        if (m) {
+          const a = parseInt(m[1], 10), b = parseInt(m[2], 10);
+          for (let i = Math.min(a, b); i <= Math.max(a, b); i++) wanted.add(String(i));
+        } else {
+          wanted.add(p.toLowerCase());
+        }
+      });
+      document.querySelectorAll('.lbl-eq-chk').forEach(chk => {
+        const num = String(chk.dataset.num || '').trim().toLowerCase();
+        const serial = String(chk.dataset.serial || '').trim().toLowerCase();
+        chk.checked = wanted.has(num) || (serial && wanted.has(serial));
+      });
+      scheduleLabelPreview();
+    }
+
+    function getOrderedEquipmentsForLabels() {
+      const sid = window.appState.activeSchoolId;
+      return (window.appState.db.equipments || [])
+        .filter(e => e.school_id === sid)
         .slice()
         .sort((a, b) => {
-          const cmpType = String(a.category || '').localeCompare(String(b.category || ''), 'pt-BR');
-          if (cmpType !== 0) return cmpType;
-          const cmpBrand = String(a.brand || '').localeCompare(String(b.brand || ''), 'pt-BR');
-          if (cmpBrand !== 0) return cmpBrand;
-          const na = parseInt(a.num, 10), nb = parseInt(b.num, 10);
-          if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+          const tA = String(a.category || '').localeCompare(String(b.category || ''), 'pt-BR');
+          if (tA !== 0) return tA;
+          const bA = String(a.brand || '').localeCompare(String(b.brand || ''), 'pt-BR');
+          if (bA !== 0) return bA;
+          const mA = String(a.model || '').localeCompare(String(b.model || ''), 'pt-BR');
+          if (mA !== 0) return mA;
+          const nA = parseInt(a.num, 10), nB = parseInt(b.num, 10);
+          if (!isNaN(nA) && !isNaN(nB) && nA !== nB) return nA - nB;
           return String(a.num || '').localeCompare(String(b.num || ''), 'pt-BR');
         });
     }
-    function buildLabelQrText(eq) {
-      const s = window.appState.activeSchool;
-      return `SIGE|CIE:${s?.cie || '-'}|N:${eq.num || '-'}|${eq.category || ''}|${eq.brand || ''}|${eq.model || ''}|SN:${eq.serial || '-'}|PAT:${eq.asset_tag || '-'}`;
-    }
-    function getLabelFontScale(w, h) {
-      const area = w * h;
-      if (area < 700) return { title: '6.5px', line: '5.5px', qrPad: '1mm' };
-      if (area < 1600) return { title: '8.5px', line: '7px', qrPad: '1.2mm' };
-      if (area < 2600) return { title: '10px', line: '8px', qrPad: '1.5mm' };
-      return { title: '12px', line: '9.5px', qrPad: '2mm' };
-    }
-    function refreshLabelPreview() {
-      const container = document.getElementById('labelPrintContainer');
-      if (!container) return;
-      const list = getSelectedLabelEquipments();
-      const modelKey = document.getElementById('lblModelSelect')?.value || 'pimaco_6180';
-      const preset = LABEL_MODELS[modelKey] || LABEL_MODELS.pimaco_6180;
-      const w = parseFloat(document.getElementById('lblW')?.value) || 66.7;
-      const h = parseFloat(document.getElementById('lblH')?.value) || 25.4;
-      const cols = Math.max(1, parseInt(document.getElementById('lblCols')?.value, 10) || 1);
-      const rows = Math.max(1, parseInt(document.getElementById('lblRows')?.value, 10) || 1);
-      const gapX = Math.max(0, parseFloat(document.getElementById('lblGapX')?.value) || 0);
-      const gapY = Math.max(0, parseFloat(document.getElementById('lblGapY')?.value) || 0);
-      const padX = Math.max(0, parseFloat(document.getElementById('lblPadX')?.value) || 0);
-      const padY = Math.max(0, parseFloat(document.getElementById('lblPadY')?.value) || 0);
-      const skipCount = Math.max(0, parseInt(document.getElementById('lblStartPos')?.value, 10) || 0);
-      const showLogo = document.getElementById('lblShowLogo')?.checked !== false;
-      const showNum = document.getElementById('lblShowNum')?.checked !== false;
-      const showBrand = document.getElementById('lblShowBrand')?.checked !== false;
-      const showModel = document.getElementById('lblShowModel')?.checked !== false;
-      const showSerial = document.getElementById('lblShowSerial')?.checked !== false;
-      const showAsset = document.getElementById('lblShowAsset')?.checked === true;
-      const showImei = document.getElementById('lblShowImei')?.checked === true;
-      const showLine = document.getElementById('lblShowLine')?.checked === true;
-      const showDept = document.getElementById('lblShowDept')?.checked === true;
 
-      const scale = getLabelFontScale(w, h);
-      const qrBoxMm = Math.max(10, Math.min(h - 2, w * 0.34));
-      const qrPx = Math.round(Math.max(48, qrBoxMm * 3.78));
-      const sc = window.appState.activeSchool;
-      const logoSrc = sc?.crest || './brasao-sp.jpg';
-      const hasLogo = showLogo && logoSrc;
-      const logoMaxH = Math.max(3.5, Math.min(7, h * 0.25));
-      const isRoll = preset.type === 'roll';
-      const perPage = isRoll ? 1 : Math.max(1, cols * rows);
+    function openLabelModal(singleId = null) {
+      const ordered = getOrderedEquipmentsForLabels();
+      if (!ordered.length) return alert('Nenhum equipamento cadastrado para gerar etiquetas.');
+      window._labelSingleId = singleId ? Number(singleId) : null;
+      window._labelCustomLogo = '';
 
-      const pageStyle = document.getElementById('dynamicPageStyle');
-      if (pageStyle) {
-        pageStyle.textContent = isRoll
-          ? `@media print { @page { size: ${w}mm ${h}mm; margin: 0; } }`
-          : `@media print { @page { size: A4 portrait; margin: 0; } }`;
+      const groupedOptions = ['Folha A4 (Adesivas)', 'Folha Carta (Adesivas)', 'Impressora Térmica (Rolo)'].map(g => {
+        const opts = LABEL_PRESETS.filter(p => p.group === g)
+          .map(p => `<option value="${p.id}" ${p.id === 'a4_3x7' ? 'selected' : ''}>${p.name}</option>`).join('');
+        return `<optgroup label="${g}">${opts}</optgroup>`;
+      }).join('');
+
+      let selectorHtml = '';
+      if (!window._labelSingleId) {
+        const groups = {};
+        ordered.forEach(eq => {
+          const key = (eq.category || 'Sem Tipo').toUpperCase();
+          if (!groups[key]) groups[key] = [];
+          groups[key].push(eq);
+        });
+        selectorHtml = `
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+            <strong style="font-size:12.5px;">Selecione os Equipamentos <span id="labelSelectedCount" class="badge badge-ok" style="margin-left:6px;">0 selecionado(s)</span></strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <input id="labelRangeInput" placeholder="Ex: 1-5, 12, 35" style="width:140px;padding:4px 8px;font-size:12px;border:1px solid #cbd5e1;border-radius:6px;" onkeydown="if(event.key==='Enter'){event.preventDefault();applyLabelQuickFilter();}" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="applyLabelQuickFilter()">Selecionar Faixa</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleAllLabelEquips(true)">Marcar Todos</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleAllLabelEquips(false)">Limpar</button>
+            </div>
+          </div>
+          <div class="eq-label-select-box">
+            ${Object.entries(groups).map(([gName, items]) => `
+              <div class="eq-label-group-header">
+                <span>${escapeHtml(gName)} (${items.length})</span>
+                <label style="font-weight:600;font-size:10.5px;margin:0;display:flex;align-items:center;gap:4px;">
+                  <input type="checkbox" style="width:auto;" onchange="toggleLabelGroup('${escapeHtml(gName)}', this.checked)" /> Grupo
+                </label>
+              </div>
+              ${items.map(eq => `
+                <label class="eq-label-select-item">
+                  <input type="checkbox" class="lbl-eq-chk" data-group="${escapeHtml(gName)}" data-key="${escapeHtml(getLabelEquipKey(eq))}" data-num="${escapeHtml(eq.num || '')}" data-serial="${escapeHtml(eq.serial || '')}" value="${eq.id}" onchange="scheduleLabelPreview()" />
+                  <strong>Nº ${escapeHtml(eq.num || '-')}</strong> • ${escapeHtml(eq.brand || '-')} ${escapeHtml(eq.model || '')} | S/N: ${escapeHtml(eq.serial || '-')}
+                </label>
+              `).join('')}
+            `).join('')}
+          </div>`;
+      } else {
+        const eq = ordered.find(e => Number(e.id) === window._labelSingleId);
+        selectorHtml = `<p class="muted-hint" style="margin-bottom:10px;">Etiqueta individual: <strong>Nº ${escapeHtml(eq?.num || '-')} • ${escapeHtml(eq?.category || '')} ${escapeHtml(eq?.brand || '')} ${escapeHtml(eq?.model || '')}</strong> (S/N: ${escapeHtml(eq?.serial || '-')})</p>`;
       }
 
-      if (!list.length) {
-        container.style.display = 'block';
-        container.innerHTML = '<p class="muted-hint" style="padding:10px;">Marque ao menos 1 equipamento acima para visualizar as etiquetas.</p>';
+      showModal('🏷️ Etiquetas Patrimoniais com QR Code (P&B / Térmica)', `
+        ${selectorHtml}
+        <div class="form-row">
+          <div class="form-group">
+            <label>Modelo / Dimensão da Etiqueta (Impressão exata 1:1)</label>
+            <select id="labelPresetSelect" onchange="scheduleLabelPreview()">${groupedOptions}</select>
+          </div>
+          <div class="form-group" style="max-width:110px;">
+            <label>Cópias/item</label>
+            <input type="number" id="labelCopiesInput" value="1" min="1" max="50" onchange="scheduleLabelPreview()" />
+          </div>
+          <div class="form-group" style="max-width:120px;">
+            <label>Posição Inicial</label>
+            <input type="number" id="labelStartPosInput" value="1" min="1" max="60" onchange="scheduleLabelPreview()" title="Para reaproveitar folhas adesivas já usadas" />
+          </div>
+        </div>
+        <div class="form-row" style="align-items:flex-end;">
+          <div class="form-group" style="max-width:120px;">
+            <label>Ajuste X (mm)</label>
+            <input type="number" step="0.5" id="labelOffsetXInput" value="0" onchange="scheduleLabelPreview()" title="Desloca esquerda (-) ou direita (+)" />
+          </div>
+          <div class="form-group" style="max-width:120px;">
+            <label>Ajuste Y (mm)</label>
+            <input type="number" step="0.5" id="labelOffsetYInput" value="0" onchange="scheduleLabelPreview()" title="Desloca cima (-) ou baixo (+)" />
+          </div>
+          <div class="form-group" style="max-width:190px;">
+            <label>Logo no cabeçalho</label>
+            <select id="labelLogoMode" onchange="scheduleLabelPreview()">
+              <option value="none" selected>Sem logo (somente texto)</option>
+              <option value="school">Logo da Escola (P&amp;B)</option>
+              <option value="custom">Enviar outro logo...</option>
+            </select>
+          </div>
+          <div class="form-group" id="labelCustomLogoWrap" style="display:none;">
+            <label>Arquivo do Logo</label>
+            <input type="file" accept="image/*" onchange="uploadLabelCustomLogo(event)" />
+          </div>
+          <div class="form-group" style="max-width:150px;">
+            <label style="display:flex;align-items:center;gap:6px;margin-top:8px;">
+              <input type="checkbox" id="labelShowBrandChk" style="width:auto;" checked onchange="scheduleLabelPreview()" /> Mostrar Marca
+            </label>
+          </div>
+        </div>
+        <div id="labelSelectedNumsSummary" class="muted-hint" style="margin:4px 0 8px;padding:6px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;max-height:64px;overflow-y:auto;"></div>
+        <div class="eq-label-preview-wrap" id="labelPreviewMount"></div>
+        <p class="muted-hint" style="margin:8px 0 12px;">
+          💡 <strong>Dica:</strong> Na janela de impressão, selecione <strong>Escala: 100% (Tamanho real)</strong>, <strong>Margens: Nenhuma</strong> e desmarque <strong>Cabeçalhos e rodapés</strong>.
+        </p>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">Fechar</button>
+          <button type="button" id="labelPrintBtn" class="btn btn-primary" onclick="printEquipmentLabels()">🖨️ Imprimir Selecionadas (0)</button>
+        </div>
+      `);
+      updateLabelSelectionCount();
+      renderLabelPreview();
+    }
+
+    function toggleAllLabelEquips(checked) {
+      document.querySelectorAll('.lbl-eq-chk').forEach(c => c.checked = checked);
+      scheduleLabelPreview();
+    }
+    function toggleLabelGroup(groupName, checked) {
+      document.querySelectorAll(`.lbl-eq-chk[data-group="${groupName}"]`).forEach(c => c.checked = checked);
+      scheduleLabelPreview();
+    }
+    async function uploadLabelCustomLogo(event) {
+      const f = event.target.files?.[0];
+      if (!f) return;
+      window._labelCustomLogo = await compressImage(f, 160, 120, 0.85);
+      scheduleLabelPreview();
+    }
+
+    function buildLabelQrText(eq) {
+      const clean = (v) => String(v || '').replace(/[\r\n\t]+/g, ' ').replace(/^https?:\/\//i, '').trim();
+      const serial = clean(eq.serial);
+      const asset = clean(eq.asset_tag);
+      const num = clean(eq.num);
+
+      // Sem ":" para evitar que leitores de celular interpretem como URL (http://)
+      if (serial && serial !== '-') return `SN ${serial}`;
+      if (asset && asset !== '-') return `PATR ${asset}`;
+      return `NUM ${num || eq.id}`;
+    }
+
+    function buildLabelItems() {
+      const presetId = document.getElementById('labelPresetSelect')?.value || 'a4_3x7';
+      const preset = LABEL_PRESETS.find(p => p.id === presetId) || LABEL_PRESETS[0];
+      const copies = Math.max(1, parseInt(document.getElementById('labelCopiesInput')?.value || '1', 10));
+      const startPos = Math.max(1, parseInt(document.getElementById('labelStartPosInput')?.value || '1', 10));
+
+      const ordered = getOrderedEquipmentsForLabels();
+      const selected = window._labelSingleId
+        ? ordered.filter(e => Number(e.id) === window._labelSingleId)
+        : (() => {
+            const keys = new Set([...document.querySelectorAll('.lbl-eq-chk:checked')].map(el => el.dataset.key || getLabelEquipKey({ id: el.value, num: el.dataset.num, serial: el.dataset.serial })));
+            return ordered.filter(e => keys.has(getLabelEquipKey(e)));
+          })();
+
+      const items = [];
+      if (preset.mode === 'sheet' && startPos > 1) {
+        const blanks = Math.min(startPos - 1, preset.cols * preset.rows - 1);
+        for (let b = 0; b < blanks; b++) items.push(null);
+      }
+      selected.forEach(eq => { for (let c = 0; c < copies; c++) items.push(eq); });
+      return { preset, selected, items };
+    }
+
+    function createLabelElement(eq, preset, { logoSrc, showBrand, scale, titlePt, linePt, qrBoxMm }) {
+      const cell = document.createElement('div');
+      if (!eq) {
+        cell.className = 'eq-label eq-label-blank';
+        cell.style.cssText = `width:${preset.widthMm}mm;height:${preset.heightMm}mm;border-color:transparent;background:transparent;box-sizing:border-box;overflow:hidden;`;
+        return cell;
+      }
+      const qrSrc = getQrDataUrl(buildLabelQrText(eq));
+      cell.className = 'eq-label';
+      cell.style.cssText = `width:${preset.widthMm}mm;height:${preset.heightMm}mm;max-width:${preset.widthMm}mm;max-height:${preset.heightMm}mm;min-width:0;overflow:hidden;box-sizing:border-box;`;
+      cell.innerHTML = `
+        <div class="eq-label-qr" style="width:${qrBoxMm}mm;height:${preset.heightMm}mm;padding:1mm;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-sizing:border-box;overflow:hidden;">
+          <div style="width:${qrBoxMm - 2}mm;height:${qrBoxMm - 2}mm;display:flex;align-items:center;justify-content:center;">
+            ${qrSrc ? `<img src="${qrSrc}" style="width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;display:block;" alt="QR" />` : ''}
+          </div>
+        </div>
+        <div class="eq-label-info" style="flex:1;min-width:0;max-width:100%;overflow:hidden;">
+          <div class="eq-label-header">
+            ${logoSrc ? `<img class="eq-label-logo" src="${logoSrc}" alt="Logo" />` : ''}
+            <span class="eq-label-title" style="font-size:${titlePt}pt;">${escapeHtml(eq.category || 'EQUIPAMENTO')}</span>
+          </div>
+          <div class="eq-label-details" style="font-size:${linePt}pt;">
+            <div class="eq-label-line">Nº: ${escapeHtml(eq.num || '-')}</div>
+            ${showBrand ? `<div class="eq-label-line">Marca: ${escapeHtml(eq.brand || '-')}</div>` : ''}
+            <div class="eq-label-line">Mod: ${escapeHtml(eq.model || '-')}</div>
+            <div class="eq-label-line">S/N: ${escapeHtml(eq.serial || '-')}</div>
+            ${eq.asset_tag && eq.asset_tag !== '-' ? `<div class="eq-label-line">Patr.: ${escapeHtml(eq.asset_tag)}</div>` : ''}
+            ${eq.iccid ? `<div class="eq-label-line" style="font-size:${(5.5 * scale).toFixed(1)}pt;">ICCID: ${escapeHtml(eq.iccid)}</div>` : ''}
+          </div>
+        </div>`;
+      return cell;
+    }
+
+    
+    window._lblPreviewTimer = null;
+    function scheduleLabelPreview() {
+      clearTimeout(window._lblPreviewTimer);
+      window._lblPreviewTimer = setTimeout(() => {
+        if (typeof renderLabelPreview === 'function') renderLabelPreview();
+      }, 250);
+    }
+
+    function renderLabelPreview() {
+      const mount = document.getElementById('labelPreviewMount');
+      if (!mount) return;
+      const { preset, selected, items } = buildLabelItems();
+      const showBrand = !!document.getElementById('labelShowBrandChk')?.checked;
+      const logoMode = document.getElementById('labelLogoMode')?.value || 'none';
+      const offsetX = parseFloat(document.getElementById('labelOffsetXInput')?.value || '0') || 0;
+      const offsetY = parseFloat(document.getElementById('labelOffsetYInput')?.value || '0') || 0;
+      const customWrap = document.getElementById('labelCustomLogoWrap');
+      if (customWrap) customWrap.style.display = logoMode === 'custom' ? 'block' : 'none';
+
+      if (!selected.length) {
+        mount.innerHTML = '<p class="muted-hint" style="padding:14px;text-align:center;">Marque os equipamentos desejados (ou digite uma faixa como <strong>1-5</strong> e clique em <em>Selecionar Faixa</em>) para visualizar e imprimir.</p>';
         return;
       }
 
-      const blanks = Array(isRoll ? 0 : skipCount).fill(null);
-      const fullList = blanks.concat(list);
-      const pages = [];
-      for (let i = 0; i < fullList.length; i += perPage) {
-        pages.push(fullList.slice(i, i + perPage));
-      }
+      const sc = window.appState.activeSchool;
+      let logoSrc = '';
+      if (logoMode === 'school') logoSrc = sc?.crest || '';
+      else if (logoMode === 'custom') logoSrc = window._labelCustomLogo || '';
 
-      container.style.display = 'flex';
-      container.style.flexDirection = 'column';
-      container.style.gap = '12px';
-      container.style.background = 'transparent';
-      container.style.padding = '0';
+      const scale = preset.fontScale || 1.0;
+      const titlePt = (7.0 * scale).toFixed(1);
+      const linePt = (6.3 * scale).toFixed(1);
+      const qrBoxMm = preset.qrMm || Math.min(16, Math.floor(preset.heightMm * 0.55));
+      const padLeft = Math.max(0, preset.marginLeftMm + offsetX);
+      const padTop = Math.max(0, preset.marginTopMm + offsetY);
+      const padRight = Math.max(0, (preset.marginRightMm ?? preset.marginLeftMm) - offsetX);
 
-      let globalIdx = 0;
-      const qrJobs = [];
-      container.innerHTML = pages.map((pageItems, pIdx) => {
-        const sheetStyle = isRoll
-          ? `width:${w}mm;height:${h}mm;padding:0;display:grid;grid-template-columns:${w}mm;grid-template-rows:${h}mm;background:#fff;margin:0 auto;`
-          : `width:210mm;min-height:297mm;padding:${padY}mm ${padX}mm 0 ${padX}mm;box-sizing:border-box;display:grid;grid-template-columns:repeat(${cols}, ${w}mm);grid-auto-rows:${h}mm;column-gap:${gapX}mm;row-gap:${gapY}mm;background:#fff;margin:0 auto;`;
-        const cells = pageItems.map(eq => {
-          if (!eq) {
-            return `<div class="eq-label" style="width:${w}mm;height:${h}mm;visibility:hidden;"></div>`;
-          }
-          const idx = globalIdx++;
-          qrJobs.push({ id: `eq-qr-${pIdx}-${idx}`, text: buildLabelQrText(eq) });
-          const headerText = escapeHtml(eq.category || 'EQUIPAMENTO');
-          const lines = [];
-          if (showNum && eq.num && eq.num !== '-') lines.push(`Nº ${escapeHtml(eq.num)}`);
-          if (showBrand && eq.brand && eq.brand !== '-') lines.push(escapeHtml(eq.brand));
-          if (showModel && eq.model && eq.model !== '-') lines.push(escapeHtml(eq.model));
-          if (showSerial && eq.serial && eq.serial !== '-') lines.push(`S/N: ${escapeHtml(eq.serial)}`);
-          if (showAsset && eq.asset_tag && eq.asset_tag !== '-') lines.push(`Patr: ${escapeHtml(eq.asset_tag)}`);
-          if (showImei && eq.imei && eq.imei !== '-') lines.push(`IMEI: ${escapeHtml(eq.imei)}`);
-          if (showLine && eq.line && eq.line !== '-') lines.push(`Linha: ${escapeHtml(eq.line)}`);
-          if (showDept && eq.department && eq.department !== '-') lines.push(`Depto: ${escapeHtml(eq.department)}`);
-          return `
-            <div class="eq-label" style="width:${w}mm;height:${h}mm;">
-              <div class="eq-label-qr" style="width:${qrBoxMm}mm;padding:${scale.qrPad};">
-                <div id="eq-qr-${pIdx}-${idx}"></div>
-              </div>
-              <div class="eq-label-info">
-                <div class="eq-label-header">
-                  ${hasLogo ? `<img src="${logoSrc}" class="eq-label-logo" style="max-height:${logoMaxH}mm;" alt="Logo" onerror="this.style.display='none'" />` : ''}
-                  <span class="eq-label-title" style="font-size:${scale.title};">${headerText}</span>
-                </div>
-                <div class="eq-label-details">
-                  ${lines.map(l => `<span class="eq-label-line" style="font-size:${scale.line};">${l}</span>`).join('')}
-                </div>
-              </div>
-            </div>`;
-        }).join('');
-        return `<div class="eq-sheet-page" style="${sheetStyle}">${cells}</div>`;
-      }).join('');
+      // Limita pré-visualização à 1ª folha (perPage) para manter desempenho instantâneo
+      const perPage = Math.max(1, (preset.cols || 1) * (preset.rows || 1));
+      const previewItems = items.slice(0, perPage);
 
-      if (typeof QRCode !== 'undefined') {
-        qrJobs.forEach(job => {
-          const el = document.getElementById(job.id);
-          if (!el) return;
-          el.innerHTML = '';
-          new QRCode(el, { text: job.text, width: qrPx, height: qrPx, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
-        });
-      }
+      const gridStyle = [
+        `grid-template-columns: repeat(${preset.cols}, ${preset.widthMm}mm)`,
+        `grid-template-rows: repeat(${preset.rows}, ${preset.heightMm}mm)`,
+        `column-gap: ${preset.gapXMm}mm`,
+        `row-gap: ${preset.gapYMm}mm`,
+        `padding: ${padTop}mm ${padRight}mm 0 ${padLeft}mm`,
+        `width: ${preset.pageW}mm`,
+        `box-sizing: border-box`,
+        `overflow: hidden`
+      ].join(';');
+
+      const noticeHtml = items.length > perPage
+        ? `<div class="muted-hint" style="margin-bottom:6px;">Exibindo pré-visualização da <strong>1ª folha (${perPage} etiquetas)</strong>. Na impressão serão geradas todas as <strong>${items.length}</strong> etiquetas.</div>`
+        : '';
+
+      mount.innerHTML = `${noticeHtml}<div class="eq-print-area" id="eqPrintGrid" style="${gridStyle}"></div>`;
+      const grid = document.getElementById('eqPrintGrid');
+      const frag = document.createDocumentFragment();
+      previewItems.forEach(eq => frag.appendChild(createLabelElement(eq, preset, { logoSrc, showBrand, scale, titlePt, linePt, qrBoxMm })));
+      grid.appendChild(frag);
     }
+
     function printEquipmentLabels() {
-      const src = document.getElementById('labelPrintContainer');
-      if (!src || !src.innerHTML.trim()) return alert('Nenhuma etiqueta selecionada para impressão.');
-      let mount = document.getElementById('labelPrintMount');
-      if (!mount) {
-        mount = document.createElement('div');
-        mount.id = 'labelPrintMount';
-        document.body.appendChild(mount);
+      const { preset, selected, items } = buildLabelItems();
+      if (!selected.length || !items.length) return alert('Selecione ao menos 1 equipamento para imprimir.');
+
+      const showBrand = !!document.getElementById('labelShowBrandChk')?.checked;
+      const logoMode = document.getElementById('labelLogoMode')?.value || 'none';
+      const offsetX = parseFloat(document.getElementById('labelOffsetXInput')?.value || '0') || 0;
+      const offsetY = parseFloat(document.getElementById('labelOffsetYInput')?.value || '0') || 0;
+      const sc = window.appState.activeSchool;
+      let logoSrc = '';
+      if (logoMode === 'school') logoSrc = sc?.crest || '';
+      else if (logoMode === 'custom') logoSrc = window._labelCustomLogo || '';
+
+      const scale = preset.fontScale || 1.0;
+      const titlePt = (7.0 * scale).toFixed(1);
+      const linePt = (6.3 * scale).toFixed(1);
+      const qrBoxMm = preset.qrMm || Math.min(16, Math.floor(preset.heightMm * 0.55));
+      const padLeft = Math.max(0, preset.marginLeftMm + offsetX);
+      const padTop = Math.max(0, preset.marginTopMm + offsetY);
+      const padRight = Math.max(0, (preset.marginRightMm ?? preset.marginLeftMm) - offsetX);
+
+      const dyn = document.getElementById('dynamicPageStyle');
+      if (dyn) {
+        if (preset.mode === 'thermal') {
+          dyn.textContent = `@media print { @page { size: ${preset.widthMm}mm ${preset.heightMm}mm; margin: 0; } }`;
+        } else {
+          dyn.textContent = `@media print { @page { size: ${preset.pageW}mm ${preset.pageH}mm; margin: 0; } }`;
+        }
       }
-      mount.innerHTML = src.outerHTML;
-      const canvases = src.querySelectorAll('canvas');
-      const mountTargets = mount.querySelectorAll('.eq-label-qr > div');
-      canvases.forEach((cv, i) => {
-        if (!mountTargets[i]) return;
-        const img = document.createElement('img');
-        img.src = cv.toDataURL('image/png');
-        img.style.width = '100%';
-        img.style.height = '100%';
-        img.style.objectFit = 'contain';
-        mountTargets[i].innerHTML = '';
-        mountTargets[i].appendChild(img);
-      });
-      mount.style.display = 'block';
+
+      let printMount = document.getElementById('labelPrintMount');
+      if (!printMount) {
+        printMount = document.createElement('div');
+        printMount.id = 'labelPrintMount';
+        printMount.style.display = 'none';
+        document.body.appendChild(printMount);
+      }
+
+      const perPage = Math.max(1, (preset.cols || 1) * (preset.rows || 1));
+      printMount.innerHTML = '';
+
+      for (let i = 0; i < items.length; i += perPage) {
+        const page = document.createElement('div');
+        page.className = 'eq-sheet-page';
+        page.style.cssText = [
+          `width:${preset.pageW}mm`,
+          `height:${preset.pageH}mm`,
+          `padding:${padTop}mm ${padRight}mm 0 ${padLeft}mm`,
+          `grid-template-columns:repeat(${preset.cols}, ${preset.widthMm}mm)`,
+          `grid-template-rows:repeat(${preset.rows}, ${preset.heightMm}mm)`,
+          `column-gap:${preset.gapXMm}mm`,
+          `row-gap:${preset.gapYMm}mm`,
+          `background:#fff`,
+          `box-sizing:border-box`,
+          `overflow:hidden`
+        ].join(';');
+
+        items.slice(i, i + perPage).forEach(eq => {
+          page.appendChild(createLabelElement(eq, preset, { logoSrc, showBrand, scale, titlePt, linePt, qrBoxMm }));
+        });
+        printMount.appendChild(page);
+      }
+
       document.body.classList.add('printing-labels');
       setTimeout(() => {
         window.print();
-        setTimeout(() => {
-          document.body.classList.remove('printing-labels');
-          mount.style.display = 'none';
-          mount.innerHTML = '';
-        }, 500);
-      }, 200);
+        document.body.classList.remove('printing-labels');
+        if (dyn) dyn.textContent = '';
+        printMount.innerHTML = '';
+      }, 250);
     }
-
-    /* ================= INIT ================= */
-    window.addEventListener('DOMContentLoaded', () => {
-      try {
-        const saved = localStorage.getItem(SESSION_KEY);
-        if (saved) {
-          const u = JSON.parse(saved);
-          const dbUser = window.appState.db.users.find(x => x.id === u.id);
-          if (dbUser) { window.appState.user = dbUser; enterApp(); }
-        }
-      } catch (e) {}
-    });
   </script>
 </body>
 </html>
