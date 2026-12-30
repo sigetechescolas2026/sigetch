@@ -999,9 +999,9 @@
       const src = users.length ? users : (db.staff || []);
       return src.map(u => {
         const name = escapeHtml(u.name || '');
-        const role = u.role ?  () : (u.category ?  () : '');
-        const sel = (String(u.name||'') === String(selectedValue||'')) ? ' selected' : '';
-        return <option value="" data-userid=""></option>;
+        const role = u.role ? ` (${escapeHtml(u.role)})` : (u.category ? ` (${escapeHtml(u.category)})` : '');
+        const sel = (String(u.name || '') === String(selectedValue || '')) ? ' selected' : '';
+        return `<option value="${name}" data-userid="${escapeHtml(u.id || '')}"${sel}>${name}${role}</option>`;
       }).join('');
     }
 
@@ -1503,7 +1503,7 @@
           <td><span class="badge ${c.status === 'ATIVO' ? 'badge-use' : 'badge-ok'}">${escapeHtml(c.status)}</span></td>
           <td style="display:flex;gap:4px;flex-wrap:wrap;">
             <button class="btn btn-secondary btn-sm" onclick="previewCustodyTerm(${c.id})">🧾 Pré-visualizar / Imprimir</button>
-            ${c.status === 'ATIVO' ? <button class="btn btn-success btn-sm" onclick="closeCustody(${c.id})">Baixa / Check-in</button> : ''}
+            ${c.status === 'ATIVO' ? `<button class="btn btn-success btn-sm" onclick="closeCustody(${c.id})">Baixa / Check-in</button>` : ''}
           </td>
         </tr>`).join('') || '<tr><td colspan="7" class="muted-hint">Nenhum termo emitido.</td></tr>';
 document.getElementById('auditLogsTableBody').innerHTML = window.appState.audit.map(a => `
