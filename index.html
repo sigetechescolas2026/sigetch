@@ -2395,9 +2395,7 @@ document.getElementById('auditLogsTableBody').innerHTML = window.appState.audit.
         count++;
       });
       if (blocked.length) {
-        alert(`Os seguintes itens foram BLOQUEADOS pois o S/N não foi encontrado na base da escola ativa:
-${blocked.join('
-')}`);
+        alert(`Os seguintes itens foram BLOQUEADOS pois o S/N não foi encontrado na base da escola ativa:\n${blocked.join('\n')}`);
       }
       if (count > 0) {
         addAudit('DEVOLUCAO_LOTE_INTERESCOLAR', '-', `${count} equipamento(s) devolvido(s) em lote`);
