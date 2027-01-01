@@ -46,12 +46,10 @@
       width: 48px; height: 48px; border-radius: 8px;
       background: #fff; padding: 4px;
       display: flex; align-items: center; justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
+      overflow: hidden; flex-shrink: 0;
     }
     .brand-logo img {
-      max-width: 100%; max-height: 100%; width: auto; height: auto;
-      object-fit: contain; object-position: center; display: block;
+      width: 100%; height: 100%; object-fit: contain; display: block;
     }
     .brand h1 { font-size: 1.2rem; font-weight: 700; }
     .brand small { display: block; font-size: 0.75rem; color: #cbd5e1; }
@@ -138,7 +136,7 @@
     .kpi-sub { font-size: 0.8rem; color: var(--text-muted); }
 
     label { display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 4px; }
-    input[type="text"], input[type="date"], input[type="number"], select, textarea {
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
       width: 100%;
       padding: 9px 11px;
       border: 1px solid #cbd5e1;
@@ -225,7 +223,6 @@
       padding: 12px 16px;
       margin-bottom: 14px;
       font-size: 0.88rem;
-      line-height: 1.55;
     }
 
     /* Equipment Box inside Student Row */
@@ -249,15 +246,13 @@
       background: #fff; padding: 6px;
       display: flex; align-items: center; justify-content: center;
       overflow: hidden;
-      flex-shrink: 0;
     }
     .logo-preview-box img {
-      max-width: 100%; max-height: 100%; width: auto; height: auto;
-      object-fit: contain; object-position: center; display: block;
+      width: 100%; height: 100%; object-fit: contain; display: block;
     }
 
     .cr80-card {
-      width: 340px; max-width: 100%; min-height: 214px;
+      width: 340px; height: 214px;
       border-radius: 12px;
       border: 1px solid #cbd5e1;
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
@@ -270,29 +265,23 @@
     }
     .cr80-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .cr80-logo-wrap {
-      width: 104px; height: 44px;
+      width: 104px; height: 42px;
       background: #fff; border-radius: 6px; padding: 3px 5px;
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
     }
     .cr80-logo-wrap img {
-      max-width: 100%; max-height: 100%; width: auto; height: auto;
-      object-fit: contain; object-position: center; display: block;
+      width: 100%; height: 100%; object-fit: contain; display: block;
     }
     .cr80-footer {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      display: flex; align-items: center; justify-content: space-between;
       font-size: 0.72rem; color: #cbd5e1; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 6px;
     }
     .cr80-footer-logo {
       width: 72px; height: 24px; background: #fff; border-radius: 4px; padding: 2px 4px;
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
     }
     .cr80-footer-logo img {
-      max-width: 100%; max-height: 100%; width: auto; height: auto;
-      object-fit: contain; object-position: center; display: block;
+      width: 100%; height: 100%; object-fit: contain; display: block;
     }
   </style>
 </head>
@@ -344,7 +333,7 @@
             </div>
             <div>
               <label for="schedQty">Qtd. de Equipamentos</label>
-              <input type="number" min="1" id="schedQty" placeholder="Ex: 26" value="4" />
+              <input type="number" id="schedQty" min="1" step="1" placeholder="Ex: 26" value="4" />
             </div>
           </div>
 
@@ -385,7 +374,6 @@
         <div class="page-header">
           <h2>🏫 Controle em Sala &amp; Alocação</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-outline" onclick="returnClassActive()">Devolver Turma Atual (<span id="btnReturnClassCount">0</span>)</button>
             <button class="btn btn-success" onclick="returnAllActive()">✓ Devolver Todos (<span id="btnReturnAllCount">0</span>)</button>
           </div>
         </div>
@@ -400,7 +388,7 @@
           <div class="kpi-card">
             <div class="kpi-label">Em Uso Agora</div>
             <div class="kpi-value" id="kpiInUse" style="color:var(--warning);">0</div>
-            <div class="kpi-sub">nesta turma</div>
+            <div class="kpi-sub">equipamentos</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">Devolvidos Hoje</div>
@@ -430,7 +418,7 @@
             </div>
             <div>
               <label for="eqScannerInput">Scanner USB / Código do Equipamento</label>
-              <input type="text" id="eqScannerInput" placeholder="Ex: NB-01 + Enter" onkeydown="handleScannerKey(event)" />
+              <input type="text" id="eqScannerInput" placeholder="Ex: NB-01 (mantido ativo)" onkeydown="handleScannerKey(event)" />
             </div>
           </div>
 
@@ -473,12 +461,11 @@
               <input type="text" id="adminSchoolName" />
             </div>
             <div>
-              <label for="adminLogoFile">Enviar Logo (PNG/JPG/SVG • máx. 1,5 MB)</label>
+              <label for="adminLogoFile">Enviar Logo (PNG/JPG/SVG — máx. 2 MB)</label>
               <input type="file" id="adminLogoFile" accept="image/*" onchange="handleLogoUpload(event)" />
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div>
               <button class="btn btn-primary" onclick="saveSchoolBrand()">Salvar Identidade</button>
-              <button class="btn btn-outline" onclick="resetDefaultLogo()">Restaurar Logo Padrão</button>
             </div>
           </div>
 
@@ -538,6 +525,8 @@
       'Noite': ['1ª Aula', '2ª Aula', '3ª Aula', '4ª Aula', '5ª Aula']
     };
 
+    const todayISO = () => new Date().toISOString().slice(0, 10);
+
     let db = {
       activeSchoolId: 'sch_1',
       schools: [
@@ -588,7 +577,7 @@
       schedules: [
         {
           id: 'sc_1',
-          date: new Date().toISOString().slice(0, 10),
+          date: todayISO(),
           class_id: 'cls_1',
           teacher_name: 'Marcia Alves',
           shift: 'Manhã',
@@ -597,7 +586,8 @@
           status: 'retirado_gestao'
         }
       ],
-      returnedToday: 0
+      returnedToday: 0,
+      returnedTodayDate: todayISO()
     };
 
     let schedShift = 'Manhã';
@@ -605,14 +595,12 @@
     let ctrlShift = 'Manhã';
     let ctrlSelectedLessons = ['1ª Aula', '2ª Aula'];
 
-    // Utilitário de segurança contra injeção HTML / XSS
-    function escapeHtml(str) {
-      return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    function syncReturnedTodayDate() {
+      const today = todayISO();
+      if (db.returnedTodayDate !== today) {
+        db.returnedToday = 0;
+        db.returnedTodayDate = today;
+      }
     }
 
     function loadDB() {
@@ -623,11 +611,12 @@
           if (parsed && parsed.schools && parsed.classes) db = parsed;
         }
       } catch (e) { console.warn('Usando dados iniciais:', e); }
+      syncReturnedTodayDate();
     }
 
     function saveDB() {
       try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {
-        console.warn('Erro ao salvar no localStorage:', e);
+        alert('Aviso: não foi possível salvar no armazenamento local (espaço insuficiente).');
       }
     }
 
@@ -645,53 +634,28 @@
       if (tabId === 'administracao') renderAdminModule();
     }
 
-    // Abre o Controle em Sala sincronizando Turma, Turno e Aulas do agendamento
-    function openScheduleInControl(scId) {
-      const sc = db.schedules.find(x => x.id === scId);
-      if (sc) {
-        ctrlShift = SHIFTS[sc.shift] ? sc.shift : 'Manhã';
-        ctrlSelectedLessons = Array.isArray(sc.lessons) && sc.lessons.length > 0 ? [...sc.lessons] : ['1ª Aula'];
-        switchTab('controle', document.querySelectorAll('.nav-btn')[1]);
-        const clsSel = document.getElementById('ctrlClassSelect');
-        if (clsSel && db.classes.some(c => c.id === sc.class_id)) {
-          clsSel.value = sc.class_id;
-        }
-        renderControlTable();
-      } else {
-        switchTab('controle', document.querySelectorAll('.nav-btn')[1]);
-      }
-    }
-
     // --- SHIFT & PILL RENDERING ---
     function renderShiftPills(shiftContainerId, pillContainerId, currentShift, selectedArr, onChangeShift, onToggleLesson) {
       const sBox = document.getElementById(shiftContainerId);
       const pBox = document.getElementById(pillContainerId);
       sBox.innerHTML = Object.keys(SHIFTS).map(sh =>
-        `<button type="button" class="shift-tab ${sh === currentShift ? 'active' : ''}" onclick="${onChangeShift}('${sh}')">${escapeHtml(sh)}</button>`
+        `<button type="button" class="shift-tab ${sh === currentShift ? 'active' : ''}" onclick="${onChangeShift}('${sh}')">${sh}</button>`
       ).join('');
 
       pBox.innerHTML = SHIFTS[currentShift].map(lesson => {
         const isSel = selectedArr.includes(lesson);
-        return `<button type="button" class="lesson-pill ${isSel ? 'selected' : ''}" onclick="${onToggleLesson}('${lesson}')">${isSel ? '✓ ' : ''}${escapeHtml(lesson)}</button>`;
+        return `<button type="button" class="lesson-pill ${isSel ? 'selected' : ''}" onclick="${onToggleLesson}('${lesson}')">${isSel ? '✓ ' : ''}${lesson}</button>`;
       }).join('');
     }
 
-    function setSchedShift(sh) {
-      schedShift = sh;
-      schedSelectedLessons = ['1ª Aula'];
-      renderShiftPills('schedShiftTabs', 'schedLessonPills', schedShift, schedSelectedLessons, 'setSchedShift', 'toggleSchedLesson');
-    }
+    function setSchedShift(sh) { schedShift = sh; schedSelectedLessons = ['1ª Aula']; renderShiftPills('schedShiftTabs', 'schedLessonPills', schedShift, schedSelectedLessons, 'setSchedShift', 'toggleSchedLesson'); }
     function toggleSchedLesson(l) {
       if (schedSelectedLessons.includes(l)) schedSelectedLessons = schedSelectedLessons.filter(x => x !== l);
       else schedSelectedLessons.push(l);
       renderShiftPills('schedShiftTabs', 'schedLessonPills', schedShift, schedSelectedLessons, 'setSchedShift', 'toggleSchedLesson');
     }
 
-    function setCtrlShift(sh) {
-      ctrlShift = sh;
-      ctrlSelectedLessons = ['1ª Aula'];
-      renderShiftPills('ctrlShiftTabs', 'ctrlLessonPills', ctrlShift, ctrlSelectedLessons, 'setCtrlShift', 'toggleCtrlLesson');
-    }
+    function setCtrlShift(sh) { ctrlShift = sh; ctrlSelectedLessons = ['1ª Aula']; renderShiftPills('ctrlShiftTabs', 'ctrlLessonPills', ctrlShift, ctrlSelectedLessons, 'setCtrlShift', 'toggleCtrlLesson'); }
     function toggleCtrlLesson(l) {
       if (ctrlSelectedLessons.includes(l)) ctrlSelectedLessons = ctrlSelectedLessons.filter(x => x !== l);
       else ctrlSelectedLessons.push(l);
@@ -704,11 +668,11 @@
       const prev = sel.value;
       sel.innerHTML = db.classes.map(c => {
         const count = (c.students || []).length;
-        return `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} (${count} alunos) — ${escapeHtml(c.teacher_name)}</option>`;
+        return `<option value="${c.id}">${c.name} (${count} alunos) — ${c.teacher_name}</option>`;
       }).join('');
       if (prev && db.classes.some(c => c.id === prev)) sel.value = prev;
       if (!document.getElementById('schedDate').value) {
-        document.getElementById('schedDate').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('schedDate').value = todayISO();
       }
     }
 
@@ -725,16 +689,16 @@
           : '<span class="tag tag-amber">Agendado</span>';
         return `
           <tr>
-            <td>${escapeHtml(sc.date)}</td>
-            <td><strong>${escapeHtml(cls ? cls.name : '—')}</strong> <span class="tag tag-blue">${count} alunos</span></td>
-            <td>${escapeHtml(sc.teacher_name)}</td>
-            <td>${escapeHtml(sc.shift)} • ${escapeHtml((sc.lessons || []).join(', '))}</td>
-            <td>${escapeHtml(sc.qty)}</td>
+            <td>${sc.date}</td>
+            <td><strong>${cls ? cls.name : '—'}</strong> <span class="tag tag-blue">${count} alunos</span></td>
+            <td>${sc.teacher_name}</td>
+            <td>${sc.shift} • ${sc.lessons.join(', ')}</td>
+            <td>${sc.qty}</td>
             <td>${stTag}</td>
             <td>
               ${sc.status !== 'retirado_gestao'
-                ? `<button class="btn btn-success btn-sm" onclick="markSchedulePickedUp('${escapeHtml(sc.id)}')">Liberar p/ Sala</button>`
-                : `<button class="btn btn-outline btn-sm" onclick="openScheduleInControl('${escapeHtml(sc.id)}')">Abrir Controle</button>`}
+                ? `<button class="btn btn-success btn-sm" onclick="markSchedulePickedUp('${sc.id}')">Liberar p/ Sala</button>`
+                : `<button class="btn btn-outline btn-sm" onclick="switchTab('controle', document.querySelectorAll('.nav-btn')[1])">Abrir Controle</button>`}
             </td>
           </tr>
         `;
@@ -744,10 +708,19 @@
     function createSchedule() {
       const classId = document.getElementById('schedClassSelect').value;
       const date = document.getElementById('schedDate').value;
-      const qty = Math.max(1, parseInt(document.getElementById('schedQty').value, 10) || 1);
+      const qtyRaw = document.getElementById('schedQty').value;
+      const qty = parseInt(qtyRaw, 10);
       const cls = db.classes.find(c => c.id === classId);
       if (!cls || schedSelectedLessons.length === 0) {
         alert('Selecione uma turma e pelo menos uma aula.');
+        return;
+      }
+      if (!date) {
+        alert('Informe a data do agendamento.');
+        return;
+      }
+      if (isNaN(qty) || qty < 1) {
+        alert('Informe uma quantidade válida de equipamentos (mínimo 1).');
         return;
       }
       db.schedules.unshift({
@@ -768,16 +741,40 @@
       const sc = db.schedules.find(x => x.id === scId);
       if (!sc) return;
       sc.status = 'retirado_gestao';
+
+      // Integração automática: envia equipamentos disponíveis para Lote Docente
+      const available = db.equipments.filter(eq => eq.status === 'disponivel').slice(0, sc.qty);
+      available.forEach((eq, idx) => {
+        eq.status = 'lote_docente';
+        db.loans.push({
+          id: 'ln_batch_' + Date.now() + '_' + idx,
+          equipment_id: eq.id,
+          class_id: sc.class_id,
+          student_id: null,
+          student_name: 'Lote Docente',
+          shift: sc.shift,
+          lessons: [...sc.lessons],
+          obs: '',
+          status: 'em_uso',
+          created_at: new Date().toISOString()
+        });
+      });
+
+      if (available.length < sc.qty) {
+        alert(`Agendamento liberado! Atenção: apenas ${available.length} de ${sc.qty} equipamento(s) estavam disponíveis e foram enviados para o Lote Docente.`);
+      }
+
       saveDB();
       renderScheduleModule();
     }
 
     // --- MÓDULO 2: CONTROLE EM SALA & ALOCAÇÃO ---
     function renderControlModule() {
+      syncReturnedTodayDate();
       const clsSel = document.getElementById('ctrlClassSelect');
       const currentVal = clsSel.value;
       clsSel.innerHTML = db.classes.map(c =>
-        `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} (${(c.students || []).length} alunos)</option>`
+        `<option value="${c.id}">${c.name} (${(c.students || []).length} alunos)</option>`
       ).join('');
       if (currentVal && db.classes.some(c => c.id === currentVal)) clsSel.value = currentVal;
 
@@ -793,40 +790,27 @@
       const activeLoans = db.loans.filter(l => l.status === 'em_uso');
       const batchLoans = activeLoans.filter(l => l.student_name === 'Lote Docente' || !l.student_id);
       const assignedLoans = activeLoans.filter(l => l.student_id && l.class_id === classId);
-      const releasedSchedules = db.schedules.filter(s => s.status === 'retirado_gestao' && s.class_id === classId);
 
       // KPIs
       document.getElementById('kpiTotalStudents').textContent = cls ? cls.students.length : 0;
       document.getElementById('kpiInUse').textContent = assignedLoans.length;
       document.getElementById('kpiReturnedToday').textContent = db.returnedToday || 0;
       document.getElementById('kpiBatchCount').textContent = batchLoans.length;
-      document.getElementById('btnReturnClassCount').textContent = assignedLoans.length;
       document.getElementById('btnReturnAllCount').textContent = activeLoans.length;
 
       // Banner de Lote / Agendamentos retirados pela Gestão
       const banner = document.getElementById('batchBanner');
-      const bannerParts = [];
       if (batchLoans.length > 0) {
         const codes = batchLoans.map(b => {
           const eq = db.equipments.find(e => e.id === b.equipment_id);
-          return eq ? `<strong>${escapeHtml(eq.type)} Nº ${escapeHtml(eq.number)}</strong> (${escapeHtml(eq.code)})` : escapeHtml(b.equipment_id);
+          return eq ? `<strong>${eq.type} Nº ${eq.number}</strong> (${eq.code})` : b.equipment_id;
         }).join(', ');
-        bannerParts.push(`<strong>📦 Equipamentos retirados pela Gestão disponíveis para vincular:</strong> ${codes}. Ao selecionar no campo do aluno, o sistema <em>transfere</em> o registro automaticamente sem duplicidade.`);
-      }
-      if (releasedSchedules.length > 0) {
-        const schText = releasedSchedules.map(s =>
-          `${escapeHtml(s.shift)} (${escapeHtml((s.lessons || []).join(', '))}) — <strong>${escapeHtml(s.qty)} equip.</strong>`
-        ).join(' | ');
-        bannerParts.push(`<strong>🗓️ Agendamento liberado para esta turma:</strong> ${schText}`);
-      }
-      if (bannerParts.length > 0) {
         banner.style.display = 'block';
-        banner.innerHTML = bannerParts.join('<br />');
+        banner.innerHTML = `<strong>📦 Equipamentos retirados pela Gestão disponíveis para vincular:</strong> ${codes}. Ao selecionar no campo do aluno, o sistema <em>transfere</em> o registro automaticamente sem duplicidade.`;
       } else {
         banner.style.display = 'none';
       }
 
-      // Equipamentos disponíveis ou em Lote Docente (selecionáveis sem duplicidade)
       const selectableEqs = db.equipments.filter(eq =>
         eq.status === 'disponivel' || eq.status === 'lote_docente'
       );
@@ -846,15 +830,15 @@
           eqCell = `
             <div class="eq-assigned-box">
               <div class="eq-assigned-head">
-                <strong>${escapeHtml(eq ? eq.type : 'Equip.')}</strong>
-                <span class="tag tag-amber">Nº ${escapeHtml(eq ? eq.number : '?')}</span>
-                <span style="color:#64748b;">[SN: ${escapeHtml(eq ? eq.sn : '—')}]</span>
-                <span class="tag tag-blue">${escapeHtml(loan.shift)} • ${escapeHtml((loan.lessons || []).join(', '))}</span>
+                <strong>${eq ? eq.type : 'Equip.'}</strong>
+                <span class="tag tag-amber">Nº ${eq ? eq.number : '?'}</span>
+                <span style="color:#64748b;">[SN: ${eq ? eq.sn : '—'}]</span>
+                <span class="tag tag-blue">${loan.shift} • ${loan.lessons.join(', ')}</span>
               </div>
               <div class="eq-obs-row">
-                <input type="text" value="${escapeHtml(loan.obs || '')}" placeholder="Obs: sem internet, danificado..."
-                  onchange="updateLoanObs('${escapeHtml(loan.id)}', this.value)" />
-                <button class="btn btn-success btn-sm" onclick="returnSingleLoan('${escapeHtml(loan.id)}')">Devolver</button>
+                <input type="text" value="${loan.obs || ''}" placeholder="Obs: sem internet, danificado..."
+                  onchange="updateLoanObs('${loan.id}', this.value)" />
+                <button class="btn btn-success btn-sm" onclick="returnSingleLoan('${loan.id}')">Devolver</button>
               </div>
             </div>
           `;
@@ -862,15 +846,15 @@
         } else {
           const opts = selectableEqs.map(eq => {
             const label = eq.status === 'lote_docente' ? ' [Lote Gestão]' : '';
-            return `<option value="${escapeHtml(eq.id)}">${escapeHtml(eq.type)} Nº ${escapeHtml(eq.number)} (${escapeHtml(eq.code)})${label}</option>`;
+            return `<option value="${eq.id}">${eq.type} Nº ${eq.number} (${eq.code})${label}</option>`;
           }).join('');
           eqCell = `
             <div style="display:flex;gap:8px;align-items:center;">
-              <select id="sel_eq_${escapeHtml(st.id)}">
+              <select id="sel_eq_${st.id}">
                 <option value="">— Selecione um equipamento —</option>
                 ${opts}
               </select>
-              <button class="btn btn-primary btn-sm" onclick="assignEquipment('${escapeHtml(st.id)}', '${escapeHtml(classId)}')">Vincular</button>
+              <button class="btn btn-primary btn-sm" onclick="assignEquipment('${st.id}', '${classId}')">Vincular</button>
             </div>
           `;
           actionCell = `<span class="tag">Sem equipamento</span>`;
@@ -879,12 +863,12 @@
         return `
           <tr>
             <td>
-              <strong>${escapeHtml(st.name)}</strong><br />
-              <small style="color:#64748b;">RA: ${escapeHtml(st.ra)}</small>
+              <strong>${st.name}</strong><br />
+              <small style="color:#64748b;">RA: ${st.ra}</small>
             </td>
             <td>
-              <span class="tag tag-blue">${escapeHtml(cls ? cls.name : '—')}</span><br />
-              <span class="tag" style="margin-top:4px;">${escapeHtml(ctrlShift)}</span>
+              <span class="tag tag-blue">${cls ? cls.name : '—'}</span><br />
+              <span class="tag" style="margin-top:4px;">${ctrlShift}</span>
             </td>
             <td>${eqCell}</td>
             <td>${actionCell}</td>
@@ -893,7 +877,6 @@
       }).join('');
     }
 
-    // Transferência inteligente de Lote Docente -> Aluno (sem duplicidade)
     function assignEquipment(studentId, classId) {
       const sel = document.getElementById('sel_eq_' + studentId);
       const eqId = sel ? sel.value : '';
@@ -937,6 +920,7 @@
     }
 
     function returnSingleLoan(loanId) {
+      syncReturnedTodayDate();
       const loan = db.loans.find(l => l.id === loanId);
       if (!loan) return;
       loan.status = 'devolvido';
@@ -947,25 +931,11 @@
       renderControlTable();
     }
 
-    function returnClassActive() {
-      const classId = document.getElementById('ctrlClassSelect').value;
-      const active = db.loans.filter(l => l.status === 'em_uso' && l.student_id && l.class_id === classId);
-      if (active.length === 0) return;
-      if (!confirm(`Confirmar devolução de ${active.length} equipamento(s) vinculados à turma atual?`)) return;
-      active.forEach(l => {
-        l.status = 'devolvido';
-        const eq = db.equipments.find(e => e.id === l.equipment_id);
-        if (eq) eq.status = 'disponivel';
-        db.returnedToday = (db.returnedToday || 0) + 1;
-      });
-      saveDB();
-      renderControlTable();
-    }
-
     function returnAllActive() {
+      syncReturnedTodayDate();
       const active = db.loans.filter(l => l.status === 'em_uso');
       if (active.length === 0) return;
-      if (!confirm(`ATENÇÃO: Confirmar devolução de TODOS os ${active.length} equipamento(s) em uso (incluindo outras turmas e lote)?`)) return;
+      if (!confirm(`Confirmar a devolução de todos os ${active.length} equipamento(s) em uso / lote?`)) return;
       active.forEach(l => {
         l.status = 'devolvido';
         const eq = db.equipments.find(e => e.id === l.equipment_id);
@@ -983,9 +953,7 @@
       if (!code) return;
       const eq = db.equipments.find(x => x.code.toUpperCase() === code || x.sn === code);
       if (!eq) { alert('Equipamento não encontrado: ' + code); return; }
-      const loan = db.loans.find(l => l.equipment_id === eq.id && l.status === 'em_uso');
-      const extra = loan ? `\nPosse atual: ${loan.student_name}` : '\nPronto para vincular a um aluno.';
-      alert(`Scanner OK: ${eq.type} Nº ${eq.number} (${eq.code})\nStatus: ${eq.status}${extra}`);
+      alert(`Scanner OK: ${eq.type} Nº ${eq.number} (${eq.code}) — Status: ${eq.status}`);
     }
 
     // --- MÓDULO 3: ADMINISTRAÇÃO & CARTEIRINHAS ---
@@ -1007,8 +975,8 @@
     function handleLogoUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      if (file.size > 1.5 * 1024 * 1024) {
-        alert('Aviso: Esta imagem tem mais de 1,5 MB e pode exceder o limite do navegador (localStorage). Prefira uma imagem menor em PNG/JPG/SVG.');
+      if (file.size > 2 * 1024 * 1024) {
+        alert('A imagem excede o limite de 2 MB. Escolha um arquivo menor para não sobrecarregar o armazenamento do navegador.');
         e.target.value = '';
         return;
       }
@@ -1020,15 +988,6 @@
         saveDB();
       };
       reader.readAsDataURL(file);
-    }
-
-    function resetDefaultLogo() {
-      const sch = getActiveSchool();
-      sch.logo = DEFAULT_LOGO;
-      applyBrandImages(sch.name, DEFAULT_LOGO);
-      saveDB();
-      const input = document.getElementById('adminLogoFile');
-      if (input) input.value = '';
     }
 
     function saveSchoolBrand() {
