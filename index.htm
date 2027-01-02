@@ -205,9 +205,9 @@
       gap: 10px; border-bottom: 2.5px solid #f59e0b; min-height: 68px;
     }
     .cr80-crest-wrap {
-      width: 48px; height: 48px; border-radius: 8px; background: rgba(255,255,255,0.96);
+      width: 48px; height: 48px; border-radius: 8px; background: transparent;
       display: flex; align-items: center; justify-content: center; overflow: hidden;
-      padding: 2px; flex-shrink: 0;
+      padding: 0; flex-shrink: 0;
     }
     .cr80-crest-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .cr80-school-info { flex: 1; text-align: left; min-width: 0; }
@@ -237,6 +237,11 @@
       text-align: center; position: relative;
     }
     .cr80-photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cr80-cam-badge {
+      position: absolute; top: 4px; right: 4px; width: 20px; height: 20px;
+      border-radius: 50%; background: rgba(6,24,44,0.78); color: #fff;
+      font-size: 10px; display: flex; align-items: center; justify-content: center;
+    }
     .cr80-photo-overlay {
       position: absolute; inset: auto 0 0 0; background: rgba(6,24,44,0.78);
       color: #fff; font-size: 8.5px; padding: 2px 3px; text-align: center;
@@ -298,6 +303,7 @@
       body.printing-cards .app-view { display: none !important; }
       body.printing-cards #view-cards { display: block !important; }
       body.printing-cards #cardsPreviewContainer { display: flex !important; flex-direction: column !important; align-items: center !important; gap: 2.5mm !important; }
+      body.printing-cards .cr80-top-actions, body.printing-cards .cr80-photo-overlay, body.printing-cards .cr80-cam-badge { display: none !important; }
       body.printing-cards .cr80-item { margin: 0 !important; page-break-inside: avoid !important; break-inside: avoid !important; }
       body.printing-cards .cr80-pair { display: flex !important; flex-wrap: nowrap !important; gap: 4mm !important; margin: 0 !important; justify-content: center !important; }
       body.printing-cards .cr80-card {
@@ -726,6 +732,12 @@
               <button type="button" class="btn btn-success btn-sm" onclick="sendClassroomReportWhatsApp()">📲 WhatsApp</button>
               <button type="button" id="batchReturnLoansBtn" class="btn btn-warning btn-sm" onclick="returnAllLoans()">↩️ Baixa em Lote</button>
             </div>
+          </div>
+          <div id="loansKpiGrid" class="kpi-grid" style="margin-bottom:14px;">
+            <div class="kpi-card"><span class="kpi-dot" style="background:#6366f1;"></span><span class="kpi-label">Alunos Cadastrados</span><div id="loanKpiStudents" class="kpi-value">0</div></div>
+            <div class="kpi-card"><span class="kpi-dot" style="background:#f59e0b;"></span><span class="kpi-label">Em Uso Agora</span><div id="loanKpiInUse" class="kpi-value" style="color:#d97706;">0</div></div>
+            <div class="kpi-card"><span class="kpi-dot" style="background:#16a34a;"></span><span class="kpi-label">Devolvidos Hoje</span><div id="loanKpiReturned" class="kpi-value" style="color:#16a34a;">0</div></div>
+            <div class="kpi-card"><span class="kpi-dot" style="background:#3b82f6;"></span><span class="kpi-label">Alunos Atendidos</span><div id="loanKpiServed" class="kpi-value" style="color:#2563eb;">0</div></div>
           </div>
           <div id="mgmtLoanControls" class="card-box hidden" style="border-left:4px solid #f59e0b;background:#fffbeb;">
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
@@ -1232,6 +1244,9 @@
     function saveDB(db) {
       try {
         localStorage.setItem(DB_KEY, JSON.stringify(db));
+        if (window.SIGE_BACKEND && window.SIGE_BACKEND.isSupabaseReady()) {
+          window.SIGE_BACKEND.syncSave(db);
+        }
         return true;
       } catch (err) {
         console.error('[SIGE-Tech] Erro ao salvar no localStorage:', err);
@@ -3061,7 +3076,7 @@
       if (cSel) {
         const prevClass = cSel.value;
         const classes = mgmt ? window.appState.classes : getClassesForCurrentUser(false);
-        cSel.innerHTML = classes.map(c => `<option value="${c.id}">${escapeHtml(c.name)}${mgmt && c.teacher_name ? ' — ' + escapeHtml(c.teacher_name) : ''}</option>`).join('') || '<option value="">Nenhuma turma vinculada</option>';
+        cSel.innerHTML = classes.map(c => `<option value="${c.id}">${escapeHtml(c.name)} (${(c.students || []).length} aluno${(c.students || []).length === 1 ? '' : 's'})${mgmt && c.teacher_name ? ' — ' + escapeHtml(c.teacher_name) : ''}</option>`).join('') || '<option value="">Nenhuma turma vinculada</option>';
         if (prevClass && classes.some(c => String(c.id) === String(prevClass))) cSel.value = prevClass;
       }
       if (eSel) {
@@ -3095,6 +3110,16 @@
           return `<option value="${e.id}">${sched ? '📅 [Agendado] ' : '✅ [Disponível] '}Nº ${escapeHtml(e.num)} ${escapeHtml(e.category)} - ${escapeHtml(e.brand)} ${escapeHtml(e.model || '')}</option>`;
         }).join('') || '<option value="">Nenhum disponível (Hard Lock ativo)</option>';
       }
+      // Atualiza KPIs do Controle em Sala
+      const allStCount = (window.appState.classes || []).reduce((acc, c) => acc + ((c.students || []).length), 0);
+      const loansSlice = window.appState.loans || [];
+      const inUseCount = loansSlice.filter(l => !l.returned_at).length;
+      const retCount = loansSlice.filter(l => !!l.returned_at).length;
+      const servedCount = new Set(loansSlice.filter(l => l.student_name && l.student_name !== '-' && l.student_name !== 'Lote Docente').map(l => String(l.student_id || l.student_name))).size;
+      const elS = document.getElementById('loanKpiStudents'); if (elS) elS.textContent = allStCount;
+      const elU = document.getElementById('loanKpiInUse'); if (elU) elU.textContent = inUseCount;
+      const elR = document.getElementById('loanKpiReturned'); if (elR) elR.textContent = retCount;
+      const elP = document.getElementById('loanKpiServed'); if (elP) elP.textContent = servedCount;
       populateLoanStudents();
     }
     function populateLoanStudents() {
@@ -3943,6 +3968,7 @@
                 <div class="cr80-body">
                   <div class="cr80-photo-box" onclick="manageStudentPhoto(${cls.id}, '${st.id}')" title="Clique para carregar ou excluir">
                     ${st.photo ? `<img src="${st.photo}" alt="Foto" />` : 'FOTO<br>3×4'}
+                    <span class="cr80-cam-badge no-print" title="Trocar foto">📷</span>
                     <span class="cr80-photo-overlay no-print">Alterar | Excluir</span>
                   </div>
                   <div class="cr80-student-data">
